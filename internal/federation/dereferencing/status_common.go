@@ -164,9 +164,11 @@ func (d *Dereferencer) retrieveStatusable(
 		return nil, nil, nil, gtserror.SetMalformed(err)
 	}
 
-	// We want attributedTo, URI, URL, and
-	// final URI to all share the same host.
-	uris = append(uris, finalURI)
+	// URLs can be prettymuch whatever,
+	// but we definitely want ActivityPub
+	// URI, finalURI, and attributedTo
+	// to all share the same host.
+	uris = []*url.URL{jsonldID, finalURI}
 	uris = append(uris, ap.GetAttributedTo(statusable)...)
 	sameHost, err := util.SameHost(uris...)
 	if err != nil {
