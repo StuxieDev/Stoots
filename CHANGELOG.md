@@ -6,6 +6,14 @@ fork adds on top. The format is based on [Keep a Changelog](https://keepachangel
 is always the GoToSocial release it's based on, so it follows GoToSocial's own versioning: **pre-stable**
 [Semantic Versioning](https://semver.org) on `0.x.y` for now. All times UTC.
 
+## Unreleased
+
+### Added
+
+- A GitHub Actions workflow that builds the fork's Docker image, `ghcr.io/stuxiedev/gotosocial:<version>`: GoToSocial's
+  official image for the same version with its `gotosocial` program replaced by the fork's, after running the alias
+  tests.
+
 ## v0.22.3 — 2026-11-28
 
 Based on GoToSocial **v0.22.3**.

@@ -16,8 +16,9 @@ the same ActivityPub URI, so a server can only alias names to accounts it also v
 
 - **Base:** GoToSocial v0.22.3. The fork is rebased onto each new GoToSocial release until GoToSocial handles aliases
   itself.
-- **Building:** exactly as GoToSocial's own [CONTRIBUTING.md](CONTRIBUTING.md#building-gotosocial) describes,
-  including its Docker image.
+- **Building:** exactly as GoToSocial's own [CONTRIBUTING.md](CONTRIBUTING.md#building-gotosocial) describes.
+- **Docker image:** `ghcr.io/stuxiedev/gotosocial:<version>`, built by the [Image workflow](.github/workflows/image.yml):
+  GoToSocial's official image for the same version, with its `gotosocial` program replaced by the fork's.
 - **Licence:** GoToSocial's own, the [GNU AGPL v3 or later](LICENSE). The fork's changes are under the same licence,
   © GoToSocial Authors and Leo Ridgwell (StuxieDev).
 
