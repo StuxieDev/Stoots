@@ -596,6 +596,33 @@ func (d *Dereferencer) enrichAccount(
 			// or the stub account we were passed.
 			fallthrough
 
+		case account.Username != accUsername:
+			// We looked this account up by an alias
+			// username, and webfinger resolved it to
+			// the account's real username. Check if we
+			// already have the real account stored, so
+			// we don't create a duplicate of it.
+			if account.Username != accUsername {
+				alreadyAcc, err := d.state.DB.GetAccountByUsernameDomain(ctx, accUsername, accDomain)
+				if err != nil && !errors.Is(err, db.ErrNoEntries) {
+					return nil, nil, gtserror.Newf("db error getting account after webfinger alias: %w", err)
+				}
+
+				if alreadyAcc != nil {
+					// We had the real account
+					// stored, proceed with it.
+					account = alreadyAcc
+				} else {
+					// Use the real username
+					// on the stub account.
+					account.Username = accUsername
+				}
+			}
+
+			// Fallthrough to set webfinger
+			// info on the account.
+			fallthrough
+
 		default:
 			// Update account with latest info.
 			account.URI = accURI.String()
