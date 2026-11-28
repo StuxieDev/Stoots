@@ -1,0 +1,69 @@
+name: Image
+
+# Builds the fork's Docker image: GoToSocial's official image for the same version,
+# with its gotosocial program replaced by the fork's. The web assets are GoToSocial's
+# own, unchanged. Published to ghcr.io/stuxiedev/gotosocial:<VERSION.md>.
+#
+# Runs when a v* tag is pushed, or by hand from the Actions tab.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Read the version
+        id: version
+        run: echo "version=$(tr -d '[:space:]' < VERSION.md)" >> "$GITHUB_OUTPUT"
+
+      - name: Test the alias fix
+        run: go test ./internal/federation/dereferencing/
+
+      - name: Build gotosocial
+        env:
+          VERSION: ${{ steps.version.outputs.version }}+stuxiedev
+        run: ./scripts/build.sh
+
+      - name: Write the Dockerfile
+        run: |
+          cat > Dockerfile.fork <<DOCKERFILE
+          FROM docker.io/superseriousbusiness/gotosocial:${{ steps.version.outputs.version }}
+          COPY --chown=1000:1000 gotosocial /gotosocial/gotosocial
+          DOCKERFILE
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        id: push
+        with:
+          context: .
+          file: Dockerfile.fork
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/stuxiedev/gotosocial:${{ steps.version.outputs.version }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/StuxieDev/gotosocial
+            org.opencontainers.image.description=GoToSocial ${{ steps.version.outputs.version }} with StuxieDev's webfinger alias fix
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+
+      - name: Summary
+        run: |
+          echo "Published ghcr.io/stuxiedev/gotosocial:${{ steps.version.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Pinned: ghcr.io/stuxiedev/gotosocial@${{ steps.push.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
