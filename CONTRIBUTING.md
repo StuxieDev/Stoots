@@ -19,7 +19,7 @@ The fork uses three branches: **`test` → `staging` → `main`**.
 Nothing is pushed straight to `staging` or `main`.
 
 **Moving to a new GoToSocial release:** on `test`, rebase the fork's commits onto the new release's tag, run the tests
-(`go test ./...`, on Linux), note the new base in CHANGELOG.md, bump VERSION.md and release as above.
+(`go test ./...`, on Linux), set VERSION.md to the new GoToSocial version, add its CHANGELOG.md entry and release as above.
 
 ---
 
