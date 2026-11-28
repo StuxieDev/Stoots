@@ -1,3 +1,36 @@
+<p align="center">
+  <img src="https://codeberg.org/superseriousbusiness/gotosocial/raw/branch/main/docs/overrides/public/sloth.webp" width="160" alt="GoToSocial">
+</p>
+
+# StuxieDev's GoToSocial fork
+
+This is [GoToSocial](https://codeberg.org/superseriousbusiness/gotosocial) with one fix on top, kept by
+[StuxieDev](https://stuxie.dev). It is **not** an official GoToSocial release: for GoToSocial itself, its documentation and its support, go to
+[codeberg.org/superseriousbusiness/gotosocial](https://codeberg.org/superseriousbusiness/gotosocial).
+
+**What's different:** remote accounts can be found by a webfinger alias. Some servers answer a lookup for one name
+(`@hello@stuxie.dev`) with another account (`@stuxiedev@stuxie.dev`). Mastodon follows these; GoToSocial rejects
+them. This fork webfingers the returned account too, and only accepts it when that lookup names the same account at
+the same ActivityPub URI, so a server can only alias names to accounts it also vouches for. See
+[CHANGELOG.md](CHANGELOG.md).
+
+- **Base:** GoToSocial v0.22.3. The fork is rebased onto each new GoToSocial release until GoToSocial handles aliases
+  itself.
+- **Building:** exactly as GoToSocial's own [CONTRIBUTING.md](CONTRIBUTING.md#building-gotosocial) describes,
+  including its Docker image.
+- **Licence:** GoToSocial's own, the [GNU AGPL v3 or later](LICENSE). The fork's changes are under the same licence,
+  © GoToSocial Authors and Leo Ridgwell (StuxieDev).
+
+### Versioning
+
+The fork has its own version in [VERSION.md](VERSION.md) (it says which GoToSocial release it's based on in
+[CHANGELOG.md](CHANGELOG.md)). It's **pre-stable**, on [Semantic Versioning](https://semver.org) `0.x.y`, until its
+first stable release switches it to [Date Versioning](https://datevers.ing) (`YY.MM.DD`) for good. Releases are made
+with `./commit.sh` (or `commit.bat`) on the `test` branch, which tags `v` plus the version in VERSION.md. See
+[CONTRIBUTING.md](CONTRIBUTING.md#branches-and-going-live) for how changes go live.
+
+---
+
 <!--overview-start-->
 # GoToSocial <!-- omit in toc -->
 

@@ -1,3 +1,28 @@
+# Contributing to StuxieDev's GoToSocial fork <!-- omit in toc -->
+
+This fork only carries the changes listed in [CHANGELOG.md](CHANGELOG.md) on top of GoToSocial. Anything that isn't
+specific to the fork belongs upstream, in [GoToSocial](https://codeberg.org/superseriousbusiness/gotosocial), under
+its own guidelines below.
+
+## Branches and going live <!-- omit in toc -->
+
+The fork uses three branches: **`test` → `staging` → `main`**.
+
+- **`test`** is where work and every release happen. Make changes there (or on a branch merged into it), update
+  [CHANGELOG.md](CHANGELOG.md) and [VERSION.md](VERSION.md), then run `./commit.sh` (or `commit.bat`): it commits,
+  tags `v` plus the version, and refuses to run on `staging` or `main`. Push with `git push origin test --tags`.
+- **`staging`** changes only through a merged pull request from `test`:
+  `gh pr create --base staging --head test`.
+- **`main`** is what the servers run, and changes only through a merged pull request from `staging`:
+  `gh pr create --base main --head staging`.
+
+Nothing is pushed straight to `staging` or `main`.
+
+**Moving to a new GoToSocial release:** on `test`, rebase the fork's commits onto the new release's tag, run the tests
+(`go test ./...`, on Linux), note the new base in CHANGELOG.md, bump VERSION.md and release as above.
+
+---
+
 # Contribution Guidelines <!-- omit in toc -->
 
 Hey! Welcome to the CONTRIBUTING.md for GoToSocial :) Thanks for taking a look, that kicks ass.
