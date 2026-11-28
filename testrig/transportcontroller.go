@@ -544,6 +544,59 @@ func WebfingerResponse(req *http.Request) (
 				},
 			},
 		}
+	case "https://turnip.farm/.well-known/webfinger?resource=acct%3Aturnips%40turnip.farm":
+		// Alias: turnips@turnip.farm is
+		// another name for turniplover6969.
+		wfr = &apimodel.WellKnownResponse{
+			Subject: "acct:turniplover6969@turnip.farm",
+			Links: []apimodel.Link{
+				{
+					Rel:  "self",
+					Type: applicationActivityJSON,
+					Href: "https://turnip.farm/users/turniplover6969",
+				},
+			},
+		}
+	case "https://turnip.farm/.well-known/webfinger?resource=acct%3Aimposter%40turnip.farm":
+		// Bad alias: claims to be foss_satan, but points at
+		// turniplover6969, which foss_satan's own webfinger
+		// doesn't confirm.
+		wfr = &apimodel.WellKnownResponse{
+			Subject: "acct:foss_satan@fossbros-anonymous.io",
+			Links: []apimodel.Link{
+				{
+					Rel:  "self",
+					Type: applicationActivityJSON,
+					Href: "https://turnip.farm/users/turniplover6969",
+				},
+			},
+		}
+	case "https://turnip.farm/.well-known/webfinger?resource=acct%3Adodgy%40turnip.farm":
+		// Alias the server vouches for, but whose actor
+		// disagrees: dodgy@ and notturnips@ both point at
+		// turniplover6969, whose actor calls itself
+		// turniplover6969, not notturnips.
+		wfr = &apimodel.WellKnownResponse{
+			Subject: "acct:notturnips@turnip.farm",
+			Links: []apimodel.Link{
+				{
+					Rel:  "self",
+					Type: applicationActivityJSON,
+					Href: "https://turnip.farm/users/turniplover6969",
+				},
+			},
+		}
+	case "https://turnip.farm/.well-known/webfinger?resource=acct%3Anotturnips%40turnip.farm":
+		wfr = &apimodel.WellKnownResponse{
+			Subject: "acct:notturnips@turnip.farm",
+			Links: []apimodel.Link{
+				{
+					Rel:  "self",
+					Type: applicationActivityJSON,
+					Href: "https://turnip.farm/users/turniplover6969",
+				},
+			},
+		}
 	case "https://fossbros-anonymous.io/.well-known/webfinger?resource=acct%3Afoss_satan%40fossbros-anonymous.io":
 		wfr = &apimodel.WellKnownResponse{
 			Subject: "acct:foss_satan@fossbros-anonymous.io",

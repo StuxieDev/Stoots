@@ -22,6 +22,7 @@ import (
 	"context"
 	"errors"
 	"net/url"
+	"strings"
 	"time"
 
 	"code.superseriousbusiness.org/activity/pub"
@@ -549,6 +550,11 @@ func (d *Dereferencer) enrichAccount(
 		return nil, nil, gtserror.Newf("couldn't create transport: %w", err)
 	}
 
+	// Set if webfinger resolved the requested username as an
+	// alias of another username (see fingerRemoteAccount); the
+	// dereferenced actor must then name itself by that username.
+	var aliasOf string
+
 	if account.Username != "" {
 		// A username was provided so we can attempt to webfinger,
 		// this ensures up-to-date account domain, and handles some
@@ -594,6 +600,34 @@ func (d *Dereferencer) enrichAccount(
 			// account, so fallthrough to set webfinger
 			// info on either the account we just found,
 			// or the stub account we were passed.
+			fallthrough
+
+		case account.Username != accUsername:
+			// We looked this account up by an alias
+			// username, and webfinger resolved it to
+			// the account's real username. Check if we
+			// already have the real account stored, so
+			// we don't create a duplicate of it.
+			if account.Username != accUsername {
+				aliasOf = accUsername
+				alreadyAcc, err := d.state.DB.GetAccountByUsernameDomain(ctx, accUsername, accDomain)
+				if err != nil && !errors.Is(err, db.ErrNoEntries) {
+					return nil, nil, gtserror.Newf("db error getting account after webfinger alias: %w", err)
+				}
+
+				if alreadyAcc != nil {
+					// We had the real account
+					// stored, proceed with it.
+					account = alreadyAcc
+				} else {
+					// Use the real username
+					// on the stub account.
+					account.Username = accUsername
+				}
+			}
+
+			// Fallthrough to set webfinger
+			// info on the account.
 			fallthrough
 
 		default:
@@ -725,6 +759,21 @@ func (d *Dereferencer) enrichAccount(
 		// returned error, so we don't need to do it here.
 		err := gtserror.Newf("error converting %s to gts model: %w", uri, err)
 		return nil, nil, err
+	}
+
+	if aliasOf != "" {
+		// We got here through a webfinger alias, so make
+		// sure the actor agrees it's the account the alias
+		// pointed at: if it gives a preferred username, that
+		// must be the username webfinger confirmed for it.
+		if preferred := ap.ExtractPreferredUsername(apubAcc); //
+		preferred != "" && !strings.EqualFold(preferred, aliasOf) {
+			err := gtserror.Newf(
+				"actor %s has preferred username %q, but webfinger aliased it as %q",
+				uri, preferred, aliasOf,
+			)
+			return nil, nil, gtserror.SetUnretrievable(err)
+		}
 	}
 
 	if account.Username == "" {

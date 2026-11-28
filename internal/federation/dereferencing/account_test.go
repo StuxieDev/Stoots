@@ -524,6 +524,98 @@ func (suite *AccountTestSuite) TestDereferenceRemoteAccountWithAvatarDescription
 	})
 }
 
+func (suite *AccountTestSuite) TestDereferenceRemoteAccountByWebfingerAlias() {
+	fetchingAccount := suite.testAccounts["local_account_1"]
+
+	// turnips@turnip.farm is an alias that
+	// webfinger resolves to turniplover6969.
+	account, _, err := suite.dereferencer.GetAccountByUsernameDomain(
+		suite.T().Context(),
+		fetchingAccount.Username,
+		"turnips",
+		"turnip.farm",
+	)
+	suite.NoError(err)
+	suite.NotNil(account)
+	suite.Equal("turniplover6969", account.Username)
+	suite.Equal("turnip.farm", account.Domain)
+	suite.Equal("https://turnip.farm/users/turniplover6969", account.URI)
+
+	// The account is stored under
+	// its real username, not the alias.
+	dbAccount, err := suite.db.GetAccountByUsernameDomain(suite.T().Context(), "turniplover6969", "turnip.farm")
+	suite.NoError(err)
+	suite.Equal(account.ID, dbAccount.ID)
+
+	_, err = suite.db.GetAccountByUsernameDomain(suite.T().Context(), "turnips", "turnip.farm")
+	suite.ErrorIs(err, db.ErrNoEntries)
+}
+
+func (suite *AccountTestSuite) TestDereferenceKnownRemoteAccountByWebfingerAlias() {
+	fetchingAccount := suite.testAccounts["local_account_1"]
+
+	// Look up turniplover6969 by its real
+	// username first, so it's in the database.
+	knownAccount, _, err := suite.dereferencer.GetAccountByUsernameDomain(
+		suite.T().Context(),
+		fetchingAccount.Username,
+		"turniplover6969",
+		"turnip.farm",
+	)
+	suite.NoError(err)
+	suite.NotNil(knownAccount)
+
+	// Looking it up again by its alias should
+	// return the stored account, not a duplicate.
+	account, _, err := suite.dereferencer.GetAccountByUsernameDomain(
+		suite.T().Context(),
+		fetchingAccount.Username,
+		"turnips",
+		"turnip.farm",
+	)
+	suite.NoError(err)
+	suite.NotNil(account)
+	suite.Equal(knownAccount.ID, account.ID)
+	suite.Equal("turniplover6969", account.Username)
+}
+
+func (suite *AccountTestSuite) TestDereferenceRemoteAccountByUnconfirmedWebfingerAlias() {
+	fetchingAccount := suite.testAccounts["local_account_1"]
+
+	// imposter@turnip.farm claims to be foss_satan at a
+	// URI that foss_satan's own webfinger doesn't confirm.
+	account, _, err := suite.dereferencer.GetAccountByUsernameDomain(
+		suite.T().Context(),
+		fetchingAccount.Username,
+		"imposter",
+		"turnip.farm",
+	)
+	suite.Error(err)
+	suite.Nil(account)
+}
+
+func (suite *AccountTestSuite) TestDereferenceRemoteAccountByWebfingerAliasActorDisagrees() {
+	fetchingAccount := suite.testAccounts["local_account_1"]
+
+	// dodgy@turnip.farm is an alias of notturnips@turnip.farm,
+	// and notturnips@'s own webfinger confirms it, but the
+	// actor both point at calls itself turniplover6969.
+	account, _, err := suite.dereferencer.GetAccountByUsernameDomain(
+		suite.T().Context(),
+		fetchingAccount.Username,
+		"dodgy",
+		"turnip.farm",
+	)
+	suite.ErrorContains(err, `webfinger aliased it as "notturnips"`)
+	suite.Nil(account)
+
+	// Nothing is stored under either name.
+	_, err = suite.db.GetAccountByUsernameDomain(suite.T().Context(), "notturnips", "turnip.farm")
+	suite.ErrorIs(err, db.ErrNoEntries)
+	_, err = suite.db.GetAccountByUsernameDomain(suite.T().Context(), "dodgy", "turnip.farm")
+	suite.ErrorIs(err, db.ErrNoEntries)
+}
+
 func TestAccountTestSuite(t *testing.T) {
 	suite.Run(t, new(AccountTestSuite))
 }
