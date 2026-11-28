@@ -23,9 +23,9 @@ the same ActivityPub URI, so a server can only alias names to accounts it also v
 
 ### Versioning
 
-The fork has its own version in [VERSION.md](VERSION.md) (it says which GoToSocial release it's based on in
-[CHANGELOG.md](CHANGELOG.md)). It's **pre-stable**, on [Semantic Versioning](https://semver.org) `0.x.y`, until its
-first stable release switches it to [Date Versioning](https://datevers.ing) (`YY.MM.DD`) for good. Releases are made
+The fork's version in [VERSION.md](VERSION.md) is always the GoToSocial release it's based on: v0.22.3 is GoToSocial
+v0.22.3 plus the changes in [CHANGELOG.md](CHANGELOG.md). It follows GoToSocial's own versioning, which is
+**pre-stable** [Semantic Versioning](https://semver.org) on `0.x.y` for now. Releases are made
 with `./commit.sh` (or `commit.bat`) on the `test` branch, which tags `v` plus the version in VERSION.md. See
 [CONTRIBUTING.md](CONTRIBUTING.md#branches-and-going-live) for how changes go live.
 

@@ -2,11 +2,11 @@
 
 All notable changes to **StuxieDev's GoToSocial fork** are documented here. The changes GoToSocial itself makes are in
 [GoToSocial's releases](https://codeberg.org/superseriousbusiness/gotosocial/releases); this file only covers what the
-fork adds on top. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The fork is
-**pre-stable** and uses [Semantic Versioning](https://semver.org) on `0.x.y`; its first stable release will switch to
-[Date Versioning](https://datevers.ing) (`YY.MM.DD`, the UTC release date) for good. All times UTC.
+fork adds on top. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The fork's version
+is always the GoToSocial release it's based on, so it follows GoToSocial's own versioning: **pre-stable**
+[Semantic Versioning](https://semver.org) on `0.x.y` for now. All times UTC.
 
-## v0.1.0 — 2026-11-28
+## v0.22.3 — 2026-11-28
 
 Based on GoToSocial **v0.22.3**.
 
