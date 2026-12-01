@@ -99,7 +99,7 @@ type InstanceConfigurationMediaAttachments struct {
 	ImageSizeLimit int `json:"image_size_limit"`
 	// Max allowed image size in pixels as height*width.
 	//
-	// GtS doesn't set a limit on this, but for compatibility
+	// Stoots doesn't set a limit on this, but for compatibility
 	// we give Mastodon's 4096x4096px value here.
 	//
 	// example: 16777216
@@ -114,7 +114,7 @@ type InstanceConfigurationMediaAttachments struct {
 	VideoFrameRateLimit int `json:"video_frame_rate_limit"`
 	// Max allowed video size in pixels as height*width.
 	//
-	// GtS doesn't set a limit on this, but for compatibility
+	// Stoots doesn't set a limit on this, but for compatibility
 	// we give Mastodon's 4096x4096px value here.
 	//
 	// example: 16777216

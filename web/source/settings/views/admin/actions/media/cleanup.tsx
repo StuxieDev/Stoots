@@ -49,7 +49,7 @@ export default function Cleanup({}) {
 					from storage in this way will be recached when needed.
 				</p>
 				<a
-					href="https://docs.gotosocial.org/en/stable/admin/media_caching/"
+					href="https://docs.stoots.stuxie.dev/admin/media_caching/"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"

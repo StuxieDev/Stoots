@@ -70,7 +70,7 @@ func main() {
 	config.SetProtocol("http")
 	config.SetHost("localhost:8080")
 	config.SetStorageBackend("disk")
-	config.SetStorageLocalBasePath("/tmp/gotosocial")
+	config.SetStorageLocalBasePath("/tmp/stoots")
 	config.SetDbType("sqlite")
 	config.SetDbAddress(":memory:")
 

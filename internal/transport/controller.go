@@ -73,7 +73,7 @@ func NewController(state *state.State, federatingDB *federatingdb.DB, client pub
 		fedDB:     federatingDB,
 		client:    client,
 		trspCache: cache.NewTTL[string, *transport](0, 100, 0),
-		userAgent: fmt.Sprintf("gotosocial/%s (+%s://%s)", version, proto, host),
+		userAgent: fmt.Sprintf("stoots/%s (+%s://%s)", version, proto, host),
 	}
 
 	return c

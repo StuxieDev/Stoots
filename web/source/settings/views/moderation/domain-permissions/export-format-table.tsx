@@ -32,7 +32,7 @@ export default function ExportFormatTable() {
 					<tr>
 						<th>Domain</th>
 						<th>Public comment</th>
-						<th>GoToSocial</th>
+						<th>Stoots</th>
 						<th>Mastodon</th>
 					</tr>
 				</thead>

@@ -33,7 +33,7 @@ instance-languages: []
 #                allowed will be able to interact with this instance.
 #
 # For more details on blocklist and allowlist modes, check the documentation at:
-# https://docs.gotosocial.org/en/latest/admin/federation_modes
+# https://docs.stoots.stuxie.dev/admin/federation_modes
 #
 # Options: ["blocklist", "allowlist"]
 # Default: "blocklist"
@@ -98,7 +98,7 @@ instance-expose-peers: false
 # will still be able to query these endpoints using an OAuth token.
 #
 # WARNING: Setting to 'true' may result in your instance being targeted by blocklist scrapers.
-# See: https://docs.gotosocial.org/en/latest/admin/domain_blocks/#block-announce-bots
+# See: https://docs.stoots.stuxie.dev/admin/domain_blocks/#block-announce-bots
 #
 # Options: [true, false]
 # Default: false
@@ -154,7 +154,7 @@ instance-expose-public-timeline: false
 # Default: false
 instance-expose-custom-emojis: false
 
-# Bool. This flag tweaks whether GoToSocial will deliver ActivityPub messages
+# Bool. This flag tweaks whether Stoots will deliver ActivityPub messages
 # to the shared inbox of a recipient, if one is available, instead of delivering
 # each message to each actor who should receive a message individually.
 #
@@ -170,7 +170,7 @@ instance-deliver-to-shared-inboxes: true
 # Bool. This flag will inject a Mastodon version into the version field that
 # is included in /api/v1/instance. This version is often used by Mastodon clients
 # to do API feature detection. By injecting a Mastodon compatible version, it is
-# possible to cajole those clients to behave correctly with GoToSocial.
+# possible to cajole those clients to behave correctly with Stoots.
 #
 # Options: [true, false]
 # Default: false

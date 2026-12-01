@@ -1,28 +1,28 @@
-# GtS CLI Tool
+# Stoots CLI Tool
 
-GoToSocial compiles to an executable binary.
+Stoots compiles to an executable binary.
 
-The standard way of using this binary is to run a server with the `gotosocial server start` command.
+The standard way of using this binary is to run a server with the `stoots server start` command.
 
 However, this binary can also be used as an admin tool, and for debugging.
 
-Here's the full output of `gotosocial --help`, without the big list of global config options.
+Here's the full output of `stoots --help`, without the big list of global config options.
 
 ```text
-GoToSocial - a fediverse social media server
+Stoots - a fediverse social media server
 
-For help, see: https://docs.gotosocial.org.
+For help, see: https://docs.stoots.stuxie.dev.
 
-Code: https://codeberg.org/superseriousbusiness/gotosocial
+Code: https://github.com/StuxieDev/Stoots
 
 Usage:
-  gotosocial [command]
+  stoots [command]
 
 Available Commands:
-  admin       gotosocial admin-related tasks
-  debug       gotosocial debug-related tasks
+  admin       stoots admin-related tasks
+  debug       stoots debug-related tasks
   help        Help about any command
-  server      gotosocial server-related tasks
+  server      stoots server-related tasks
 ```
 
 Under `Available Commands`, you can see the standard `server` command. But there are also commands doing admin and debugging etc, which will be explained in this document.
@@ -31,7 +31,7 @@ Under `Available Commands`, you can see the standard `server` command. But there
     
     For all of these commands, you will still need to set the global options correctly so that the CLI tool knows how to connect to your database, which database to use, which host and account domain to use, etc.
     
-    You can set these options using environment variables, passing them as CLI flags (eg., `gotosocial [commands] --host example.org`), or by just pointing the CLI tool towards your config file (eg., `gotosocial --config-path ./config.yaml [commands]`).
+    You can set these options using environment variables, passing them as CLI flags (eg., `stoots [commands] --host example.org`), or by just pointing the CLI tool towards your config file (eg., `stoots --config-path ./config.yaml [commands]`).
 
 !!! Info
     
@@ -45,28 +45,28 @@ Under `Available Commands`, you can see the standard `server` command. But there
     
     This is normal and indicates that the commands ran as expected.
 
-!!! Warning "Restarting GtS after running admin commands"
+!!! Warning "Restarting Stoots after running admin commands"
     
-    Because of the way internal caching works in GoToSocial, you may need to restart GoToSocial after running some of these commands in order for the effect of the command to "take". We are still looking for a way to make this unnecessary. In the meantime, commands that require a restart after running the command are highlighted below.
+    Because of the way internal caching works in Stoots, you may need to restart Stoots after running some of these commands in order for the effect of the command to "take". We are still looking for a way to make this unnecessary. In the meantime, commands that require a restart after running the command are highlighted below.
 
-## gotosocial admin
+## stoots admin
 
 Contains `account`, `export`, `import`, and `media` subcommands.
 
-### gotosocial admin account create
+### stoots admin account create
 
 This command can be used to create a new account on your instance.
 
 !!! Warning
     You must have launched the server at least once before running this command, to initialize essential entries in the database.
 
-`gotosocial admin account create --help`:
+`stoots admin account create --help`:
 
 ```text
 create a new local account
 
 Usage:
-  gotosocial admin account create [flags]
+  stoots admin account create [flags]
 
 Flags:
       --email string      the email address of this account
@@ -78,14 +78,14 @@ Flags:
 Example:
 
 ```bash
-gotosocial admin account create \
+stoots admin account create \
    --username some_username \
    --email someuser@example.org \
    --password 'somelongandcomplicatedpassword' \
    --config-path config.yaml
 ```
 
-### gotosocial admin account confirm
+### stoots admin account confirm
 
 This command can be used to confirm a user+account on your instance, allowing them to log in and use the account.
 
@@ -93,13 +93,13 @@ This command can be used to confirm a user+account on your instance, allowing th
     
     If the account was created using `admin account create` it is not necessary to run `confirm` on the account, it will be confirmed already.
 
-`gotosocial admin account confirm --help`:
+`stoots admin account confirm --help`:
 
 ```text
 confirm an existing local account manually, thereby skipping email confirmation
 
 Usage:
-  gotosocial admin account confirm [flags]
+  stoots admin account confirm [flags]
 
 Flags:
   -h, --help              help for confirm
@@ -109,24 +109,24 @@ Flags:
 Example:
 
 ```bash
-gotosocial admin account confirm --username some_username --config-path config.yaml
+stoots admin account confirm --username some_username --config-path config.yaml
 ```
 
-### gotosocial admin account promote
+### stoots admin account promote
 
 This command can be used to promote a user to admin.
 
 !!! Warning "Server restart required"
     
-    In order for the change to "take", this command requires a restart of GoToSocial after running the command.
+    In order for the change to "take", this command requires a restart of Stoots after running the command.
 
-`gotosocial admin account promote --help`:
+`stoots admin account promote --help`:
 
 ```text
 promote a local account to admin
 
 Usage:
-  gotosocial admin account promote [flags]
+  stoots admin account promote [flags]
 
 Flags:
   -h, --help              help for promote
@@ -136,24 +136,24 @@ Flags:
 Example:
 
 ```bash
-gotosocial admin account promote --username some_username --config-path config.yaml
+stoots admin account promote --username some_username --config-path config.yaml
 ```
 
-### gotosocial admin account demote
+### stoots admin account demote
 
 This command can be used to demote a user from admin to normal user.
 
 !!! Warning "Server restart required"
     
-    In order for the change to "take", this command requires a restart of GoToSocial after running the command.
+    In order for the change to "take", this command requires a restart of Stoots after running the command.
 
-`gotosocial admin account demote --help`:
+`stoots admin account demote --help`:
 
 ```text
 demote a local account from admin to normal user
 
 Usage:
-  gotosocial admin account demote [flags]
+  stoots admin account demote [flags]
 
 Flags:
   -h, --help              help for demote
@@ -163,24 +163,24 @@ Flags:
 Example:
 
 ```bash
-gotosocial admin account demote --username some_username --config-path config.yaml
+stoots admin account demote --username some_username --config-path config.yaml
 ```
 
-### gotosocial admin account disable
+### stoots admin account disable
 
 This command can be used to disable an account on your instance: prevent it from signing in or doing anything, without deleting data.
 
 !!! Warning "Server restart required"
     
-    In order for the change to "take", this command requires a restart of GoToSocial after running the command.
+    In order for the change to "take", this command requires a restart of Stoots after running the command.
 
-`gotosocial admin account disable --help`:
+`stoots admin account disable --help`:
 
 ```text
 set 'disabled' to true on a local account to prevent it from signing in or posting etc, but don't delete anything
 
 Usage:
-  gotosocial admin account disable [flags]
+  stoots admin account disable [flags]
 
 Flags:
   -h, --help              help for disable
@@ -190,24 +190,24 @@ Flags:
 Example:
 
 ```bash
-gotosocial admin account disable --username some_username --config-path config.yaml
+stoots admin account disable --username some_username --config-path config.yaml
 ```
 
-### gotosocial admin account enable
+### stoots admin account enable
 
 This command can be used to reenable an account on your instance, undoing a previous `disable` command.
 
 !!! Warning "Server restart required"
     
-    In order for the change to "take", this command requires a restart of GoToSocial after running the command.
+    In order for the change to "take", this command requires a restart of Stoots after running the command.
 
-`gotosocial admin account enable --help`:
+`stoots admin account enable --help`:
 
 ```text
 undo a previous disable command by setting 'disabled' to false on a local account
 
 Usage:
-  gotosocial admin account enable [flags]
+  stoots admin account enable [flags]
 
 Flags:
   -h, --help              help for enable
@@ -217,24 +217,24 @@ Flags:
 Example:
 
 ```bash
-gotosocial admin account enable --username some_username --config-path config.yaml
+stoots admin account enable --username some_username --config-path config.yaml
 ```
 
-### gotosocial admin account password
+### stoots admin account password
 
 This command can be used to set a new password on the given local account.
 
 !!! Warning "Server restart required"
     
-    In order for the change to "take", this command requires a restart of GoToSocial after running the command.
+    In order for the change to "take", this command requires a restart of Stoots after running the command.
 
-`gotosocial admin account password --help`:
+`stoots admin account password --help`:
 
 ```text
 set a new password for the given local account
 
 Usage:
-  gotosocial admin account password [flags]
+  stoots admin account password [flags]
 
 Flags:
   -h, --help              help for password
@@ -245,22 +245,22 @@ Flags:
 Example:
 
 ```bash
-gotosocial admin account password --username some_username --password some_really_good_password --config-path config.yaml
+stoots admin account password --username some_username --password some_really_good_password --config-path config.yaml
 ```
 
-### gotosocial admin export
+### stoots admin export
 
-This command can be used to export data from your GoToSocial instance into a file, for backup/storage.
+This command can be used to export data from your Stoots instance into a file, for backup/storage.
 
 The file format will be a series of newline-separated JSON objects.
 
-`gotosocial admin export --help`:
+`stoots admin export --help`:
 
 ```text
 export data from the database to file at the given path
 
 Usage:
-  gotosocial admin export [flags]
+  stoots admin export [flags]
 
 Flags:
   -h, --help          help for export
@@ -270,7 +270,7 @@ Flags:
 Example:
 
 ```bash
-gotosocial admin export --path example.json --config-path config.yaml
+stoots admin export --path example.json --config-path config.yaml
 ```
 
 `example.json`:
@@ -292,23 +292,23 @@ gotosocial admin export --path example.json --config-path config.yaml
 {"type":"instance","id":"01BZDDRPAB8J645ABY31HHF68Y","createdAt":"2021-09-08T10:00:54.763912Z","domain":"localhost:8080","title":"localhost:8080","uri":"http://localhost:8080","reputation":0}
 ```
 
-### gotosocial admin import
+### stoots admin import
 
-This command can be used to import data from a file into your GoToSocial database.
+This command can be used to import data from a file into your Stoots database.
 
-If GoToSocial tables don't yet exist in the database, they will be created.
+If Stoots tables don't yet exist in the database, they will be created.
 
 If any conflicts occur while importing (an already exists while attempting to import a specific account, for example), then the process will be aborted.
 
 The file format should be a series of newline-separated JSON objects (see above).
 
-`gotosocial admin import --help`:
+`stoots admin import --help`:
 
 ```text
 import data from a file into the database
 
 Usage:
-  gotosocial admin import [flags]
+  stoots admin import [flags]
 
 Flags:
   -h, --help          help for import
@@ -318,10 +318,10 @@ Flags:
 Example:
 
 ```bash
-gotosocial admin import --path example.json --config-path config.yaml
+stoots admin import --path example.json --config-path config.yaml
 ```
 
-### gotosocial admin media list-attachments
+### stoots admin media list-attachments
 
 Can be used to list the storage paths of local, remote, or all media attachments on your instance (including headers and avatars).
 
@@ -331,13 +331,13 @@ If neither `local-only` or `remote-only` are set, all media attachments on your 
 
 You may want to run this with `GTS_LOG_LEVEL` set to `warn` or `error`, otherwise it will log a lot of info messages you probably don't need.
 
-`gotosocial admin media list-attachments --help`:
+`stoots admin media list-attachments --help`:
 
 ```text
 list local, remote, or all attachments
 
 Usage:
-  gotosocial admin media list-attachments [flags]
+  stoots admin media list-attachments [flags]
 
 Flags:
   -h, --help          help for list-attachments
@@ -348,17 +348,17 @@ Flags:
 Example output:
 
 ```text
-/gotosocial/062G5WYKY35KKD12EMSM3F8PJ8/attachment/original/01PFPMWK2FF0D9WMHEJHR07C3R.jpg
-/gotosocial/01F8MH1H7YV1Z7D2C8K2730QBF/attachment/original/01PFPMWK2FF0D9WMHEJHR07C3Q.jpg
-/gotosocial/01F8MH5ZK5VRH73AKHQM6Y9VNX/attachment/original/01FVW7RXPQ8YJHTEXYPE7Q8ZY0.jpg
-/gotosocial/01F8MH1H7YV1Z7D2C8K2730QBF/attachment/original/01F8MH8RMYQ6MSNY3JM2XT1CQ5.jpg
-/gotosocial/01F8MH1H7YV1Z7D2C8K2730QBF/attachment/original/01F8MH7TDVANYKWVE8VVKFPJTJ.gif
-/gotosocial/01F8MH17FWEB39HZJ76B6VXSKF/attachment/original/01F8MH6NEM8D7527KZAECTCR76.jpg
-/gotosocial/01F8MH1H7YV1Z7D2C8K2730QBF/attachment/original/01F8MH58A357CV5K7R7TJMSH6S.jpg
-/gotosocial/01F8MH1H7YV1Z7D2C8K2730QBF/attachment/original/01CDR64G398ADCHXK08WWTHEZ5.gif
+/stoots/062G5WYKY35KKD12EMSM3F8PJ8/attachment/original/01PFPMWK2FF0D9WMHEJHR07C3R.jpg
+/stoots/01F8MH1H7YV1Z7D2C8K2730QBF/attachment/original/01PFPMWK2FF0D9WMHEJHR07C3Q.jpg
+/stoots/01F8MH5ZK5VRH73AKHQM6Y9VNX/attachment/original/01FVW7RXPQ8YJHTEXYPE7Q8ZY0.jpg
+/stoots/01F8MH1H7YV1Z7D2C8K2730QBF/attachment/original/01F8MH8RMYQ6MSNY3JM2XT1CQ5.jpg
+/stoots/01F8MH1H7YV1Z7D2C8K2730QBF/attachment/original/01F8MH7TDVANYKWVE8VVKFPJTJ.gif
+/stoots/01F8MH17FWEB39HZJ76B6VXSKF/attachment/original/01F8MH6NEM8D7527KZAECTCR76.jpg
+/stoots/01F8MH1H7YV1Z7D2C8K2730QBF/attachment/original/01F8MH58A357CV5K7R7TJMSH6S.jpg
+/stoots/01F8MH1H7YV1Z7D2C8K2730QBF/attachment/original/01CDR64G398ADCHXK08WWTHEZ5.gif
 ```
 
-### gotosocial admin media list-emojis
+### stoots admin media list-emojis
 
 Can be used to list the storage paths of local, remote, or all emojis on your instance.
 
@@ -368,13 +368,13 @@ If neither `local-only` or `remote-only` are set, all emojis on your instance wi
 
 You may want to run this with `GTS_LOG_LEVEL` set to `warn` or `error`, otherwise it will log a lot of info messages you probably don't need.
 
-`gotosocial admin media list-emojis --help`:
+`stoots admin media list-emojis --help`:
 
 ```text
 list local, remote, or all emojis
 
 Usage:
-  gotosocial admin media list-emojis [flags]
+  stoots admin media list-emojis [flags]
 
 Flags:
   -h, --help          help for list-emojis
@@ -385,27 +385,27 @@ Flags:
 Example output:
 
 ```text
-/gotosocial/01AY6P665V14JJR0AFVRT7311Y/emoji/original/01GD5KP5CQEE1R3X43Y1EHS2CW.png
-/gotosocial/01AY6P665V14JJR0AFVRT7311Y/emoji/original/01F8MH9H8E4VG3KDYJR9EGPXCQ.png
+/stoots/01AY6P665V14JJR0AFVRT7311Y/emoji/original/01GD5KP5CQEE1R3X43Y1EHS2CW.png
+/stoots/01AY6P665V14JJR0AFVRT7311Y/emoji/original/01F8MH9H8E4VG3KDYJR9EGPXCQ.png
 ```
 
-### gotosocial admin media prune orphaned
+### stoots admin media prune orphaned
 
-This command can be used to prune orphaned media from your GoToSocial.
+This command can be used to prune orphaned media from your Stoots.
 
-Orphaned media is defined as media that is in storage under a key that matches the format used by GoToSocial, but which does not have a corresponding database entry. This is useful for excising files that may be remaining from a previous installation, or files that were placed in storage mistakenly.
+Orphaned media is defined as media that is in storage under a key that matches the format used by Stoots, but which does not have a corresponding database entry. This is useful for excising files that may be remaining from a previous installation, or files that were placed in storage mistakenly.
 
 !!! Warning "Requires a stopped server"
     
-    This command only works when GoToSocial is not running, since it acquires an exclusive lock on storage.
+    This command only works when Stoots is not running, since it acquires an exclusive lock on storage.
     
-    Stop GoToSocial first before running this command!
+    Stop Stoots first before running this command!
 
 ```text
 prune orphaned media from storage
 
 Usage:
-  gotosocial admin media prune orphaned [flags]
+  stoots admin media prune orphaned [flags]
 
 Flags:
       --dry-run   perform a dry run and only log number of items eligible for pruning (default true)
@@ -417,18 +417,18 @@ By default, this command performs a dry run, which will log how many items can b
 Example (dry run):
 
 ```bash
-gotosocial admin media prune orphaned
+stoots admin media prune orphaned
 ```
 
 Example (for real):
 
 ```bash
-gotosocial admin media prune orphaned --dry-run=false
+stoots admin media prune orphaned --dry-run=false
 ```
 
-### gotosocial admin media prune remote
+### stoots admin media prune remote
 
-This command can be used to prune unused/stale remote media from your GoToSocial.
+This command can be used to prune unused/stale remote media from your Stoots.
 
 Stale media means avatars/headers/status attachments from remote instances that are older than `media-remote-cache-days`.
 
@@ -438,15 +438,15 @@ Unused media means avatars/headers/status attachments which are not currently in
 
 !!! Warning "Requires a stopped server"
     
-    This command only works when GoToSocial is not running, since it acquires an exclusive lock on storage.
+    This command only works when Stoots is not running, since it acquires an exclusive lock on storage.
     
-    Stop GoToSocial first before running this command!
+    Stop Stoots first before running this command!
 
 ```text
 prune unused/stale remote media from storage, older than given number of days
 
 Usage:
-  gotosocial admin media prune remote [flags]
+  stoots admin media prune remote [flags]
 
 Flags:
       --dry-run   perform a dry run and only log number of items eligible for pruning (default true)
@@ -458,11 +458,11 @@ By default, this command performs a dry run, which will log how many items can b
 Example (dry run):
 
 ```bash
-gotosocial admin media prune remote
+stoots admin media prune remote
 ```
 
 Example (for real):
 
 ```bash
-gotosocial admin media prune remote --dry-run=false
+stoots admin media prune remote --dry-run=false
 ```

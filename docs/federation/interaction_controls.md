@@ -1,6 +1,6 @@
 # Interaction Controls
 
-GoToSocial includes extensions to the ActivityStreams / ActivityPub protocol using the following types and properties to add interaction controls, interaction authorizations, and authorization validation:
+Stoots includes extensions to the ActivityStreams / ActivityPub protocol using the following types and properties to add interaction controls, interaction authorizations, and authorization validation:
 
 - `interactionPolicy` object property.
   - Sub-policies `canLike`, `canReply`, `canAnnounce`.
@@ -26,11 +26,11 @@ The usage of these types and properties to provide users with interaction contro
     For better or worse, interaction controls can offer only a best-effort, partial, technological solution to what is more or less an issue of social behavior and boundaries.
 
 !!! info "Deprecated `always` and `approvalRequired` properties"
-    Previous versions of this document used the properties `always` and `approvalRequired`. These are now deprecated in favor of `automaticApproval` and `manualApproval`. GoToSocial versions before v0.20.0 send and receive only these deprecated properties. GoToSocial v0.20.0 sends and receives both the deprecated and the new properties. GoToSocial v0.21.0 onwards uses only the new properties. 
+    Previous versions of this document used the properties `always` and `approvalRequired`. These are now deprecated in favor of `automaticApproval` and `manualApproval`. Older servers may send and receive only these deprecated properties, or both sets; Stoots uses only the new properties. 
 
 ## Interaction Policy
 
-GoToSocial uses the property `interactionPolicy` on posts, in order to indicate to remote instances what sort of interactions are (conditionally) permitted to be processed and stored, for any given post.
+Stoots uses the property `interactionPolicy` on posts, in order to indicate to remote instances what sort of interactions are (conditionally) permitted to be processed and stored, for any given post.
 
 `interactionPolicy` is an object property attached to the post-like `Object`s `Note`, `Article`, `Question`, etc, with the following format:
 
@@ -177,7 +177,7 @@ That is, **by setting `interactionPolicy.*` on a post, an instance indicates to 
 
 This means that implementations must always explicitly set all sub-policies on an `interactionPolicy` for which they have implemented interaction controls themselves, and with which they would like other servers to comply, *even when the values do not differ from the [implicit defaults](#defaults-per-sub-policy)*.
 
-For example, if a server understands and wishes to enforce the `canLike`, `canReply`, and `canAnnounce` sub-policies (as is the case with GoToSocial), then they should explicitly set those sub-policies on an outgoing post. This indicates to remote servers that the origin server knows about interaction controls, does enforcement, and knows how to handle appropriate `Reject` / `Accept` messages for each sub-policy.
+For example, if a server understands and wishes to enforce the `canLike`, `canReply`, and `canAnnounce` sub-policies (as is the case with Stoots), then they should explicitly set those sub-policies on an outgoing post. This indicates to remote servers that the origin server knows about interaction controls, does enforcement, and knows how to handle appropriate `Reject` / `Accept` messages for each sub-policy.
 
 Another example: if a server only implements the `canReply` interaction sub-policy, but not `canLike` or `canAnnounce`, then they should always set `interactionPolicy.canReply`, and leave the other two sub-policies out of the `interactionPolicy` to indicate that they cannot understand or enforce them.
 
@@ -222,11 +222,11 @@ Another example. The following `interactionPolicy` on a post by `https://example
 ```
 
 !!! note
-    To avoid mischief, GoToSocial makes implicit assumptions about who can/can't interact, even if a policy specifies nobody. See [implicit assumptions](#implicit-assumptions).
+    To avoid mischief, Stoots makes implicit assumptions about who can/can't interact, even if a policy specifies nobody. See [implicit assumptions](#implicit-assumptions).
 
 ### Implicit Assumptions
 
-For common-sense safety reasons, GoToSocial makes, and will always apply, two implicit assumptions about interaction policies.
+For common-sense safety reasons, Stoots makes, and will always apply, two implicit assumptions about interaction policies.
 
 #### 1. Mentioned + replied-to actors can always reply
 
@@ -234,17 +234,17 @@ Actors mentioned in, or replied to by, a post should **ALWAYS** be able to reply
 
 This is to prevent a would-be harasser from mentioning someone in an abusive post, and leaving no recourse to the mentioned user to reply.
 
-As such, when sending out interaction policies, GoToSocial will **ALWAYS** add the URIs of mentioned users to the `canReply.automaticApproval` array, unless they are already covered by the ActivityStreams magic public URI.
+As such, when sending out interaction policies, Stoots will **ALWAYS** add the URIs of mentioned users to the `canReply.automaticApproval` array, unless they are already covered by the ActivityStreams magic public URI.
 
-Likewise, when enforcing received interaction policies, GoToSocial will **ALWAYS** behave as though the URIs of mentioned users were present in the `canReply.automaticApproval` array, even if they weren't.
+Likewise, when enforcing received interaction policies, Stoots will **ALWAYS** behave as though the URIs of mentioned users were present in the `canReply.automaticApproval` array, even if they weren't.
 
 #### 2. An actor can always interact in any way with their own post
 
 **Secondly**, an actor should **ALWAYS** be able to reply to their own post, like their own post, and boost their own post without requiring approval, **UNLESS** that post is itself currently pending approval.
 
-As such, when sending out interaction policies, GoToSocial will **ALWAYS** add the URI of the post author to the `canLike.automaticApproval`, `canReply.automaticApproval`, and `canAnnounce.automaticApproval` arrays, **UNLESS** they are already covered by the ActivityStreams magic public URI.
+As such, when sending out interaction policies, Stoots will **ALWAYS** add the URI of the post author to the `canLike.automaticApproval`, `canReply.automaticApproval`, and `canAnnounce.automaticApproval` arrays, **UNLESS** they are already covered by the ActivityStreams magic public URI.
 
-Likewise, when enforcing received interaction policies, GoToSocial will **ALWAYS** behave as though the URI of the post author themself is present in each `automaticApproval` field, even if it wasn't.
+Likewise, when enforcing received interaction policies, Stoots will **ALWAYS** behave as though the URI of the post author themself is present in each `automaticApproval` field, even if it wasn't.
 
 ### Conflicting / Duplicate Values
 
@@ -568,7 +568,7 @@ Once an `Accept` has been received by a server in response to an interaction req
 
 To prove that an interaction has been `Accepted`, and is **approved**, the interacting server should at this point distribute the interaction according to its addressing, **with the authorization attached in the relevant authorization field**.
 
-At the time of writing, there are three authorization fields used by GoToSocial: `likeAuthorization`, `replyAuthorization`, and `announceAuthorization`. 
+At the time of writing, there are three authorization fields used by Stoots: `likeAuthorization`, `replyAuthorization`, and `announceAuthorization`. 
 
 Following the above example, say that `@someone@example.org` has sent an `Accept` to `@boobslover6969@boobs.example.com` in response to their `ReplyRequest`, the server of `@boobslover6969@boobs.example.com` should now distribute the `Create` activity for the reply note to followers as normal, and include the value of the `result` field of the `Accept` in the `replyAuthorization` field of the note, as follows:
 
@@ -606,7 +606,7 @@ The presence of the `replyAuthorization` proves to other servers that the reply 
 
 Servers that are capable of responding to `LikeRequest`, `ReplyRequest`, and `AnnounceRequest` types must serve the resulting interaction authorizations at the URI of the ID of the authorization, so that remote instances may dereference and verify them.
 
-GoToSocial uses three interaction authorization object types: `LikeAuthorization`, `ReplyAuthorization`, and `AnnounceAuthorization`. These objects each have a property `interactionTarget` and `interactingObject`, which will be set to the URI of the `object` of an interaction request, and the URI of the `id` of the interaction, respectively.
+Stoots uses three interaction authorization object types: `LikeAuthorization`, `ReplyAuthorization`, and `AnnounceAuthorization`. These objects each have a property `interactionTarget` and `interactingObject`, which will be set to the URI of the `object` of an interaction request, and the URI of the `id` of the interaction, respectively.
 
 For example, a `ReplyAuthorization` that authorizes a reply by `@boobslover6969@boobs.example.com` to a post by `@someone@example.org` would look as follows:
 
@@ -692,7 +692,7 @@ Unfortunately, this leads to situations where whole threads of conversation may 
 
 To remedy this, it is **very strongly recommended** that implementers of interaction controls provide a code path for handling so-called "impolite" interaction requests like the `Create` `Note` described above, which may otherwise be conditionally permitted but which have not gone through the request and approval flow.
 
-GoToSocial, for example, stores so-called "impolite" interactions in the database, and shows them to the interactee as a pending interaction request that can be accepted or rejected, just as a normal interaction request would be. In this case, the "impolite" `Create` `Note` above from Server B would appear to Actor A on Server A *as though* it had been sent as a polite `ReplyRequest`.
+Stoots, for example, stores so-called "impolite" interactions in the database, and shows them to the interactee as a pending interaction request that can be accepted or rejected, just as a normal interaction request would be. In this case, the "impolite" `Create` `Note` above from Server B would appear to Actor A on Server A *as though* it had been sent as a polite `ReplyRequest`.
 
 If Actor A refuses the "impolite" interaction request, then the reply is dropped from Server A and will not appear in the replies collection of the post by Actor A.
 

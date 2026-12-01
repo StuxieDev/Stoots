@@ -39,7 +39,7 @@ const combinedReducers = combineReducers({
 });
 
 const persistedReducer = persistReducer({
-	key: "gotosocial-settings",
+	key: "stoots-settings",
 	storage: require("redux-persist/lib/storage").default,
 	stateReconciler: require("redux-persist/lib/stateReconciler/autoMergeLevel1").default,
 	whitelist: ["login"],

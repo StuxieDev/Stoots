@@ -1,6 +1,6 @@
 # Outgoing HTTP proxy
 
-GoToSocial supports canonical environment variables for configuring the use of an HTTP proxy for outgoing requets:
+Stoots supports canonical environment variables for configuring the use of an HTTP proxy for outgoing requets:
 
 * `HTTP_PROXY`
 * `HTTPS_PROXY`

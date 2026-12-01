@@ -102,7 +102,7 @@ func SetTimeFormat(str string) {
 
 // EnableSyslog will enabling logging to the syslog at given address.
 func EnableSyslog(proto, addr string) error {
-	sysout, err := syslog.Dial(proto, addr, 0, "gotosocial")
+	sysout, err := syslog.Dial(proto, addr, 0, "stoots")
 	if err != nil {
 		return err
 	}

@@ -176,7 +176,7 @@ func (tfs *tempFileSeeker) Close() error {
 // function when they're done with the TempFileSeeker, to release +
 // clean up the temporary file.
 func TempFileSeeker(r io.Reader) (io.ReadSeekCloser, error) {
-	tmp, err := os.CreateTemp(os.TempDir(), "gotosocial-")
+	tmp, err := os.CreateTemp(os.TempDir(), "stoots-")
 	if err != nil {
 		return nil, err
 	}

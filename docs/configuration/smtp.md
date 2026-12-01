@@ -1,15 +1,15 @@
 # Email Config (smtp)
 
-GoToSocial supports sending emails to users via the [Simple Mail Transfer Protocol](https://wikipedia.org/wiki/Simple_Mail_Transfer_Protocol) or **smtp**.
+Stoots supports sending emails to users via the [Simple Mail Transfer Protocol](https://wikipedia.org/wiki/Simple_Mail_Transfer_Protocol) or **smtp**.
 
-Configuring GoToSocial to send emails is not required in order to have a running instance. However, it is useful for doing things like sending confirmation emails and notifications, and it is necessary for handling new signups via the sign up page.
+Configuring Stoots to send emails is not required in order to have a running instance. However, it is useful for doing things like sending confirmation emails and notifications, and it is necessary for handling new signups via the sign up page.
 
-In order to make GoToSocial email sending work, you need an smtp-compatible mail service running somewhere, either as a server on the same machine that GoToSocial is running on, or via an external service like [Mailgun](https://mailgun.com). It may also be possible to use a free personal email address for sending emails, if your email provider supports smtp (check with them--most do), but you might run into trouble sending lots of emails.
+In order to make Stoots email sending work, you need an smtp-compatible mail service running somewhere, either as a server on the same machine that Stoots is running on, or via an external service like [Mailgun](https://mailgun.com). It may also be possible to use a free personal email address for sending emails, if your email provider supports smtp (check with them--most do), but you might run into trouble sending lots of emails.
 
 To validate your configuration, you can use the "Administration -> Actions -> Email" section of the settings panel to send a test email.
 
 !!! warning
-    Pending an smtp library update, currently only email providers that work with STARTTLS will work with GoToSocial. STARTTLS is generally available over **port 587**.
+    Pending an smtp library update, currently only email providers that work with STARTTLS will work with Stoots. STARTTLS is generally available over **port 587**.
     
     For more info, see:
     
@@ -18,10 +18,10 @@ To validate your configuration, you can use the "Administration -> Actions -> Em
     - [Port 587](https://www.mailgun.com/blog/deliverability/smtp-port-587/)
 
 !!! info
-    For safety reasons, the smtp library used by GoToSocial will refuse to send authentication credentials over an unencrypted connection, unless the mail provider is running on localhost.
+    For safety reasons, the smtp library used by Stoots will refuse to send authentication credentials over an unencrypted connection, unless the mail provider is running on localhost.
 
 !!! info
-    If your SMTP server offers `STARTTLS` in its EHLO response GoToSocial will try to use it. The SMTP server must hence also have valid SSL certificates. If you're sending mail via localhost and don't want to set up certificates make sure that your SMTP server doesn't announce STARTTLS support. In postfix this can be done via `-o smtpd_tls_security_level=none`.
+    If your SMTP server offers `STARTTLS` in its EHLO response Stoots will try to use it. The SMTP server must hence also have valid SSL certificates. If you're sending mail via localhost and don't want to set up certificates make sure that your SMTP server doesn't announce STARTTLS support. In postfix this can be done via `-o smtpd_tls_security_level=none`.
 
 ## Settings
 
@@ -82,7 +82,7 @@ smtp-from-display-name: ""
 smtp-disclose-recipients: false
 ```
 
-Note that if you don't set `Host`, then email sending via smtp will be disabled, and the other settings will be ignored. GoToSocial will still log (at trace level) emails that *would* have been sent if smtp was enabled.
+Note that if you don't set `Host`, then email sending via smtp will be disabled, and the other settings will be ignored. Stoots will still log (at trace level) emails that *would* have been sent if smtp was enabled.
 
 ## When are emails sent?
 

@@ -124,7 +124,7 @@ func (p *Processor) TwoFactorQRCodeURIGet(
 	}
 
 	// see: https://github.com/google/google-authenticator/wiki/Key-Uri-Format
-	issuer := config.GetHost() + " - GoToSocial"
+	issuer := config.GetHost() + " - Stoots"
 	return &url.URL{
 		Scheme: "otpauth",
 		Host:   "totp",

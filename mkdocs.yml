@@ -1,10 +1,12 @@
-site_name: GoToSocial Documentation
-site_url: https://docs.gotosocial.org
+site_name: Stoots Documentation
+site_url: https://docs.stoots.stuxie.dev
 theme:
   name: material
   language: en
   font: false
   custom_dir: docs/overrides
+  logo: assets/stoots-logo.svg
+  favicon: assets/stoots-logo.svg
   features:
     - header.autohide
     - content.code.copy
@@ -18,16 +20,16 @@ theme:
       toggle:
         icon: material/brightness-4
         name: Switch to dark mode
-repo_url: https://codeberg.org/superseriousbusiness/gotosocial
+repo_url: https://github.com/StuxieDev/Stoots
 edit_uri: edit/main/docs/
-copyright: GoToSocial is licensed under the GNU AGPL v3 LICENSE. Copyright (C) GoToSocial Authors admin@gotosocial.org
+copyright: Stoots is licensed under the GNU AGPL v3. Copyright (C) StuxieDev; portions Copyright (C) GoToSocial Authors.
 plugins:
   - search:
       lang: en
   - social:
       cards: true
       cards_layout_options:
-        background_color: "#fd6a00"
+        background_color: "#e22c5b"
         color: "#fafaff"
       cache_dir: "./docs/.cache/plugin/social"
   - swagger-ui-tag:
@@ -35,14 +37,6 @@ plugins:
       syntaxHighlightTheme: obsidian
   - include-markdown
 
-extra:
-  alternate:
-    - name: English
-      link: /en/
-      lang: en
-    - name: 中文
-      link: /zh-cn/
-      lang: zh
 
 extra_css:
   - public/css/colours.css
@@ -67,8 +61,6 @@ markdown_extensions:
   - pymdownx.tabbed:
       alternate_style: true
 
-exclude_docs: |
-  locales/**
 
 nav:
   - "Home": "index.md"
@@ -86,6 +78,7 @@ nav:
   - "Getting Started":
       - "getting_started/index.md"
       - "getting_started/releases.md"
+      - "getting_started/migrating.md"
       - "Installation":
         - "getting_started/installation/index.md"
         - "getting_started/installation/metal.md"

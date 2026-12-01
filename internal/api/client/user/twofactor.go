@@ -28,7 +28,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-const OIDCTwoFactorHelp = "two factor authentication request cannot be processed by GoToSocial as this instance is running with OIDC enabled; you must use 2FA provided by your OIDC provider"
+const OIDCTwoFactorHelp = "two factor authentication request cannot be processed by Stoots as this instance is running with OIDC enabled; you must use 2FA provided by your OIDC provider"
 
 // TwoFactorQRCodePngGETHandler swagger:operation GET /api/v1/user/2fa/qr.png TwoFactorQRCodePngGet
 //
@@ -38,7 +38,7 @@ const OIDCTwoFactorHelp = "two factor authentication request cannot be processed
 //
 // If 2fa is already enabled for this user, the QR code (with its secret) will not be shared again. Instead, code 409 Conflict will be returned. To get a fresh secret, first disable 2fa using POST /api/v1/user/2fa/disable, and then call this endpoint again.
 //
-// If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in GtS, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
+// If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in Stoots, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
 //
 //	---
 //	tags:
@@ -129,7 +129,7 @@ func (m *Module) TwoFactorQRCodePngGETHandler(c *gin.Context) {
 //
 // If 2fa is already enabled for this user, the QR code URI (with its secret) will not be shared again. Instead, code 409 Conflict will be returned. To get a fresh secret, first disable 2fa using POST /api/v1/user/2fa/disable, and then call this endpoint again.
 //
-// If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in GtS, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
+// If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in Stoots, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
 //
 //	---
 //	tags:
@@ -210,7 +210,7 @@ func (m *Module) TwoFactorQRCodeURIGETHandler(c *gin.Context) {
 //
 // If 2fa is already enabled for this user, code 409 Conflict will be returned.
 //
-// If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in GtS, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
+// If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in Stoots, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
 //
 //	---
 //	tags:
@@ -311,7 +311,7 @@ func (m *Module) TwoFactorEnablePOSTHandler(c *gin.Context) {
 //
 // If 2fa is already disabled for this user, code 409 Conflict will be returned.
 //
-// If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in GtS, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
+// If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in Stoots, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
 //
 //	---
 //	tags:

@@ -1,6 +1,6 @@
 # Domain Limits
 
-Via the settings panel, GoToSocial allows you to create "domain limits" to modify how your instance handles posts, follow requests, media, and accounts from remote domains.
+Via the settings panel, Stoots allows you to create "domain limits" to modify how your instance handles posts, follow requests, media, and accounts from remote domains.
 
 This gives you the power to "fine-tune" federation with a problematic domain, without having to resort to putting a full [domain block](./domain_blocks.md) in place to cut off federation entirely.
 

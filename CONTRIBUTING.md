@@ -1,235 +1,73 @@
-# Contribution Guidelines <!-- omit in toc -->
+<p align="center"><img src="web/assets/logo.png" width="72" alt="Stoots"></p>
 
-Hey! Welcome to the CONTRIBUTING.md for GoToSocial :) Thanks for taking a look, that kicks ass.
+# Contributing to Stoots <!-- omit in toc -->
 
-These contribution guidelines were adapted from / inspired by those of Gitea (https://github.com/go-gitea/gitea/blob/main/CONTRIBUTING.md). Thanks Gitea!
+Thanks for helping make Stoots better! Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Table of Contents  <!-- omit in toc -->
+## Bug reports and ideas
 
-- [Introduction](#introduction)
-- [Bug reports and feature requests](#bug-reports-and-feature-requests)
-- [Pull requests](#pull-requests)
-  - [Code](#code)
-  - [Documentation](#documentation)
-- [Development](#development)
-  - [Golang forking quirks](#golang-forking-quirks)
-  - [Building GoToSocial](#building-gotosocial)
-    - [Binary](#binary)
-    - [Docker](#docker)
-      - [With GoReleaser](#with-goreleaser)
-      - [Manually](#manually)
-  - [Stylesheet / Web dev](#stylesheet-web-dev)
-    - [Live Reloading](#live-reloading)
-  - [Project Structure](#project-structure)
-    - [Finding your way around the code](#finding-your-way-around-the-code)
-  - [Style / Linting / Formatting](#style-linting-formatting)
-  - [Testing](#testing)
-    - [Standalone Testrig with Pinafore](#standalone-testrig-with-pinafore)
-      - [Configuring the Standalone Testrig](#configuring-the-standalone-testrig)
-    - [Running automated tests](#running-automated-tests)
-      - [SQLite](#sqlite)
-      - [Postgres](#postgres)
-    - [CLI Tests](#cli-tests)
-    - [Federation](#federation)
-  - [Updating Swagger docs](#updating-swagger-docs)
-  - [CI/CD configuration](#ci-cd-configuration)
-- [Other Useful Stuff](#other-useful-stuff)
-  - [Running migrations on a Postgres DB backup locally](#running-migrations-on-a-postgres-db-backup-locally)
-
-## Introduction
-
-This document contains important information that will help you to write a successful contribution to GoToSocial. Please read it carefully before opening a pull request!
-
-## Bug reports and feature requests
-
-Currently, we use Codeberg's issue system for tracking bug reports and feature requests.
-
-You can view all open issues [here](https://codeberg.org/superseriousbusiness/gotosocial/issues "The Codeberg Issues page for GoToSocial").
-
-Before opening a new issue, whether bug or feature request, **please search carefully through both open and closed issues to make sure it hasn't been addressed already**. You can use Codeberg's keyword issue search for this. If your issue is a duplicate of an existing issue, it will be closed.
-
-Before you open a feature request issue, please consider the following:
-
-- Does this feature fit within the scope of GoToSocial? Since we are a small team, we are wary of [feature creep](https://en.wikipedia.org/wiki/Feature_creep "Wikipedia article on Feature Creep"), which can cause maintenance issues.
-- Will this feature be generally useful for many users of the software, or is it handy for only a very specific use case?
-- Will this feature have a negative impact on the performance of the software? If so, is the tradeoff worth it?
-- Does this feature require loosening API security restrictions in some way? If so, it will need a good justification.
-- Does this feature belong in GoToSocial's server backend, or is it something that a client could implement instead?
-
-We tend to prioritize feature requests related to accessibility, fedi interoperability, and client compatibility.
+Open a [GitHub issue](https://github.com/StuxieDev/Stoots/issues). For bugs, say which version you're running (shown in your server's footer and at `/api/v1/instance`), what you did, what you expected and what happened instead. Please report security problems privately, as [SECURITY.md](SECURITY.md) explains.
 
 ## Pull requests
 
-We welcome pull requests from new and existing contributors, with the following provisos:
+- Open an issue first for anything big, so we can agree on the approach before you put the time in.
+- Branch off `test` and open your pull request into `test`.
+- Keep each pull request to one change, with tests for new behaviour and `gofmt`-formatted code.
+- New source files carry the Stoots header (`Stoots` / `Copyright (C) StuxieDev hello@stuxie.dev` / the AGPL text). Files that already have a copyright header keep it.
+- Add a line to the next release's section of [CHANGELOG.md](CHANGELOG.md) if your change is something people will notice.
 
-- You have read and agree to our [Code of Conduct](./CODE_OF_CONDUCT.md).
-- The pull request addresses an existing issue or bug (please link to the relevant issue in your pull request), or is related to documentation.
-- If your pull request introduces significant new code paths, you are willing to do some maintenance work on those code paths, and address bugs. We do not appreciate drive-by pull requests that introduce a significant maintenance burden!
-- The pull request is of decent quality. We are a small team and unfortunately we don't have a lot of time to help shepherd pull requests, or help with basic coding questions. If you're unsure, don't bite off more than you can chew: start with a small feature or bugfix for your first PR, and work your way up.
+## Branches and going live
 
-If you have small questions or comments before/during the pull request process, you can [join our Matrix space](https://matrix.to/#/#gotosocial-space:superseriousbusiness.org "GoToSocial Matrix space") at `#gotosocial-space:superseriousbusiness.org`.
+- **`main` is what's live.** Nothing is pushed to it directly: it only changes when a pull request from `staging` is merged, and each merge publishes that release's container image, binaries and GitHub release.
+- **`staging` is the last check before live.** It only changes when a pull request from `test` is merged, and each merge publishes `ghcr.io/stuxiedev/stoots:staging`.
+- **Work happens on `test`**, or on a feature branch off `test` that's merged back into it. Releases are made on `test` too; `commit.sh` / `commit.bat` refuse to run on `staging` or `main`.
+- **Going live:** push `test` with its tag (`git push origin test --tags`), open a pull request into staging (`gh pr create --base staging --head test`), check staging once it's merged, then open one from staging into main (`gh pr create --base main --head staging`). Pull requests are merged only with the owner's go-ahead.
 
-Please read the appropriate section below for the kind of pull request you plan to open.
+## Releasing
 
-### Code
+Stoots is pre-stable, on SemVer `0.x.y`. Declaring the first stable release is the owner's call; when it happens, that release and every one after it uses Date Versioning (`YY.MM.DD`, `-1`, `-2`… for later releases the same UTC day). There's no `1.0.0`.
 
-To keep things manageable for maintainers, the process for opening pull requests against the GoToSocial repository works roughly as follows:
-
-1. Open an issue for the feature, bug, or issue your pull request will address, or comment on an existing issue to let everyone know you want to work on it.
-2. Use the open issue to discuss your design with us, gather feedback, and resolve any concerns about the implementation.
-3. Write your code! Make sure all existing tests pass. Add tests where appropriate. Run linters and formatters. Update documentation.
-4. Open your pull request. You can do this as a draft, if you want to gather more feedback on code-in-progress.
-5. Let us know that your pull request is ready to be reviewed.
-6. Wait for review.
-7. Address review comments, make changes to the code where appropriate. It's OK to push back on review comments if you have a sensible reason--we're all learning, after all--but please do so with patience and grace.
-8. Get your code merged, rejoice!
-
-To make your code easier to review, try to split your pull request into sensibly-sized commits, but don't worry too much about making it totally perfect: we always squash merge anyways.
-
-If your pull request ends up being massive, consider splitting it into smaller discrete pull requests to make it easier to review and reason about.
-
-Make sure your pull request only contains code that's relevant to the feature you're trying to implement, or the bug you're trying to address. Don't include refactors of unrelated parts of the code in your pull request: make a separate PR for that!
-
-If you open a code pull request without following the above process, we may close it and ask you to follow the process instead.
-
-### Documentation
-
-The process for documentation pull requests is a bit looser than the process for code.
-
-If you see something in the documentation that's missing, wrong, or unclear, feel free to open a pull request addressing it; you don't necessarily need to open an issue first, but please explain why you're opening the PR in the PR comment.
-
-We support a [Conda](https://docs.conda.io/en/latest/)-based workflow for hacking, building & publishing the documentation. Here's how you can get started locally:
-
-* Install [`miniconda`](https://www.anaconda.com/docs/getting-started/miniconda/main)
-* Create your conda environment: `conda env create -f ./docs/environment.yml`
-* Activate the environment: `conda activate gotosocial-docs`
-* Serve locally: `mkdocs serve`
-
-Then you can visit [localhost:8000](http://127.0.0.1:8000/) in your browser to view.
-
-When adding a new page, you need to include it in the [`mkdocs.yml`](mkdocs.yml) so it shows in the sidebar in the right section.
-
-If you don't use Conda, you can read the `docs/environment.yml` to see which dependencies are required and `pip install` them manually. It's advisable to do this in a virtual environment, which you can create with something like `python3 -m venv /path-to/store-the-venv`. You can then call `/path-to/store-the-venv/bin/pip`, `/path-to/store-the-venv/bin/mkdocs` etc.
-
-In order to upgrade dependencies, use `conda update --update-all` in the activated environment. You can then update the `environment.yml` with:
-
-```sh
-conda env export -n gotosocial-docs --from-history --override-channels -c conda-forge -c nodefaults -f ./docs/environment.yml
-```
-
-Beware that `conda env export` will add a `prefix` entry to the environment.yml file, and drop the `pip` dependencies, so make sure to remove the prefix and add the `pip` dependencies back in.
+1. Add the release to [CHANGELOG.md](CHANGELOG.md), with sections in the order Added, Changed, Fixed, Removed, Security, Deprecated.
+2. Put the new version in [VERSION.md](VERSION.md).
+3. Update the README if anything there changed.
+4. Run `./commit.sh` (or `commit.bat`) on `test`. It commits, and tags the release `v<version>`.
+5. Follow the going-live steps above.
 
 ## Development
 
-### Golang forking quirks
-
-One of the quirks of Golang is that it relies on the source management path being the same as the one used within `go.mod` and in package imports within individual Go files. This makes working with forks a bit awkward. The solution to this is to fork, then clone the upstream repository, then set `origin` of the upstream repository to that of your fork.
-
-See [this blog post](https://blog.sgmansfield.com/2016/06/working-with-forks-in-go/) for more details.
-
-In case this post disappears, here are the steps (slightly modified):
-
->
-> Fork the repository on Codeberg or set up whatever other remote git repo you will be using. In this case, I would go to Codeberg and fork the repository.
->
-> Now clone the upstream repo (not the fork):
->
-> `mkdir -p ~/go/src/code.superseriousbusiness.org && git clone git@codeberg.org:superseriousbusiness/gotosocial ~/go/src/code.superseriousbusiness.org/gotosocial`
->
-> Navigate to the top level of the upstream repository on your computer:
->
-> `cd ~/go/src/code.superseriousbusiness.org/gotosocial`
->
-> Rename the current origin remote to upstream:
->
-> `git remote rename origin upstream`
->
-> Add your fork as origin:
->
-> `git remote add origin git@codeberg.org:username/gotosocial`
->
-
-Be sure to run `git fetch` before building the project for the first time.
-
-### Building GoToSocial
+### Building Stoots
 
 #### Binary
 
-To get started, you first need to have Go installed. Check the top of the `go.mod` file to see which version of Go you need to install, and see [here](https://golang.org/doc/install) for installation instructions.
+You need Go installed: the version is at the top of `go.mod` (see [Go's install guide](https://go.dev/doc/install)). Stoots builds on Linux, macOS and FreeBSD; on Windows, use WSL.
 
-Once you've got Go installed, clone this repository into your Go path. Normally, this should be `~/go/src/code.superseriousbusiness.org/gotosocial`.
+```bash
+git clone https://github.com/StuxieDev/Stoots.git
+cd Stoots
+VERSION=dev ./scripts/build.sh
+```
 
-Once you've installed the prerequisites, you can try building the project: `./scripts/build.sh`. This will build the `gotosocial` binary.
-
-If there are no errors, great, you're good to go!
-
-If you see the error `fatal: No names found, cannot describe anything.`, you need to run `git fetch`.
+This builds the `stoots` binary. Go modules come from the `vendor` folder, so the build doesn't download anything.
 
 For automatic re-compiling during development, you can use [nodemon](https://www.npmjs.com/package/nodemon):
 
 ```bash
-nodemon -e go --signal SIGTERM --exec "go run ./cmd/gotosocial --host localhost testrig start || exit 1"
+nodemon -e go --signal SIGTERM --exec "go run ./cmd/stoots --host localhost testrig start || exit 1"
 ```
 
-#### Docker
+#### Container image
 
-For both of the below methods, you need to have [Docker buildx](https://docs.docker.com/build/concepts/overview/#buildx) installed.
-
-##### With GoReleaser
-
-GoToSocial uses the release tooling [GoReleaser](https://goreleaser.com/intro/) to make multiple-architecture + Docker builds simple.
-
-GoReleaser is also used by GoToSocial for building and pushing Docker containers.
-
-Normally, these processes are handled by Drone (see CI/CD above). However, you can also invoke GoReleaser manually for things like building snapshots.
-
-To do this, first [install GoReleaser](https://goreleaser.com/install/).
-
-Then install Node and Yarn as described in [Stylesheet / Web dev](#stylesheet-web-dev).
-
-Finally, to create a snapshot build, do:
+The `Dockerfile` builds everything itself (web assets, API reference, licences and binary), so you only need Docker with [buildx](https://docs.docker.com/build/concepts/overview/#buildx):
 
 ```bash
-goreleaser release --clean --snapshot
+docker buildx build --build-arg VERSION=dev -t stoots:dev .
 ```
 
-If all goes according to plan, you should now have a number of multiple-architecture binaries and tars inside the `./dist` folder, and snapshot Docker images should be built (check your terminal output for version).
-
-##### Manually
-
-If you prefer a simple approach to building a Docker container, with fewer dependencies (Node, Yarn), you can also just build in the following way:
-
-```bash
-./scripts/build.sh && docker buildx build -t superseriousbusiness/gotosocial:latest .
-```
-
-The above command first builds the `gotosocial` binary, then invokes Docker buildx to build the container image.
-
-If you get an error while doing the build that looks like `"/web/assets/swagger.yaml": not found`, then you need to (re)generate the Swagger docs once, see [Updating Swagger docs](#updating-swagger-docs) for the command.
-
-If you want to build a docker image for a different CPU architecture without setting up buildx (for example for ARMv7 aka 32-bit ARM), first modify the Dockerfile by adding the following lines to the top (but don't commit this!):
-
-```dockerfile
-# When using buildx, these variables will be set by the tool:
-# https://docs.docker.com/engine/reference/builder/#automatic-platform-args-in-the-global-scope
-# However, declaring them as global build arguments like this allows them to be set manually with `--build-arg` instead. 
-ARG BUILDPLATFORM
-ARG TARGETPLATFORM
-```
-
-Then, you can use the following command:
-
-```bash
-GOOS=linux GOARCH=arm ./scripts/build.sh && docker build --build-arg BUILDPLATFORM=linux/amd64 --build-arg TARGETPLATFORM=linux/arm/v7 -t superseriousbusiness/gotosocial:latest .
-```
-
-See also: [exhaustive list of GOOS and GOARCH values](https://gist.github.com/lizkes/975ab2d1b5f9d5fdee5d3fa665bcfde6)
-
-And: [exhaustive list of possible values for docker's `--platform`](https://github.com/tonistiigi/binfmt/#build-test-image)
+For another architecture, add `--platform linux/arm64` (or both, `--platform linux/amd64,linux/arm64`, with `--push`).
 
 ### Stylesheet / Web dev
 
-GoToSocial uses Gin templates in the `web/template` folder. Static assets are stored in `web/assets`. Source files for stylesheets and JS bundles (for frontend enhancement, and the settings interface) are stored in `web/source`, and bundled from there to the `web/assets/dist` folder (gitignored).
+Stoots uses Gin templates in the `web/template` folder. Static assets are stored in `web/assets`. Source files for stylesheets and JS bundles (for frontend enhancement, and the settings interface) are stored in `web/source`, and bundled from there to the `web/assets/dist` folder (gitignored).
 
 To bundle changes, you need [Node.js](https://nodejs.org/en/download/) and [Yarn](https://classic.yarnpkg.com/en/docs/install).
 
@@ -253,7 +91,7 @@ yarn --cwd ./web/source build
 
 For a more convenient development environment, you can run a livereloading version of the bundler alongside the [testrig](#testing).
 
-First build the GtS binary with DEBUG=1 to enable the testrig:
+First build the Stoots binary with DEBUG=1 to enable the testrig:
 
 ``` bash
 DEBUG=1 ./scripts/build.sh
@@ -264,7 +102,7 @@ Now open two terminals.
 In the first terminal, run the testrig on port 8081, using the binary you just built:
 
 ```bash
-DEBUG=1 GTS_PORT=8081 ./gotosocial testrig start
+DEBUG=1 GTS_PORT=8081 ./stoots testrig start
 ```
 
 Then start the bundler, which will run on port 8080, and proxy requests to the testrig instance where needed.
@@ -273,13 +111,13 @@ Then start the bundler, which will run on port 8080, and proxy requests to the t
 NODE_ENV=development yarn --cwd ./web/source dev
 ```
 
-You can then log in to the GoToSocial settings panel at `http://localhost:8080/settings` and see your changes reflected in real time as the dev bundler reloads.
+You can then log in to the Stoots settings panel at `http://localhost:8080/settings` and see your changes reflected in real time as the dev bundler reloads.
 
 The livereloading bundler *will not* change the bundled assets in `dist/`, so once you are finished with changes and want to deploy it somewhere, you have to run `node web/source` to generate production-ready bundles.
 
 ### Project Structure
 
-For project structure, GoToSocial follows a standard and widely accepted project layout [defined here](https://github.com/golang-standards/project-layout). As the author writes:
+For project structure, Stoots follows a standard and widely accepted project layout [defined here](https://github.com/golang-standards/project-layout). As the author writes:
 
 > This is a basic layout for Go application projects. It's not an official standard defined by the core Go dev team; however, it is a set of common historical and emerging project layout patterns in the Go ecosystem.
 
@@ -307,13 +145,13 @@ Most of the crucial business logic of the application is found inside the variou
 
 `internal/federation/dereferencing` - Code for making http calls to fetch resources from remote instances.
 
-`internal/gotosocial` - GoToSocial server startup/shutdown logic.
+`internal/stoots` - Stoots server startup/shutdown logic.
 
 `internal/gtserror` - Error models.
 
 `internal/gtsmodel` - Database and internal models. This is where `bundb` annotations live.
 
-`internal/httpclient` - The HTTP client used by GoToSocial for making requests to remote resources.
+`internal/httpclient` - The HTTP client used by Stoots for making requests to remote resources.
 
 `internal/id` - Code for generating IDs (ULIDs) for database models.
 
@@ -331,7 +169,7 @@ Most of the crucial business logic of the application is found inside the variou
 
 `internal/oidc` - Wrapper code/interfaces for OIDC claims and callbacks.
 
-`internal/processing` - Logic for processing messages produced by the federation or client APIs. Much of the core business logic of GoToSocial is contained here.
+`internal/processing` - Logic for processing messages produced by the federation or client APIs. Much of the core business logic of Stoots is contained here.
 
 `internal/regexes` - Regular expressions used for text parsing and matching of URLs, hashtags, mentions, etc.
 
@@ -351,7 +189,7 @@ Most of the crucial business logic of the application is found inside the variou
 
 `internal/typeutils` - Code for converting from internal database models to json, and back, or from ActivityPub format to internal database model format and vice versa. Basically, serdes.
 
-`internal/uris` - Utilities for generating URIs used throughout GoToSocial.
+`internal/uris` - Utilities for generating URIs used throughout Stoots.
 
 `internal/util` - Odds and ends; small utility functions used by more than one package.
 
@@ -363,11 +201,11 @@ Most of the crucial business logic of the application is found inside the variou
 
 ### Style / Linting / Formatting
 
-It is a good idea to read the short official [Effective Go](https://golang.org/doc/effective_go) page before submitting code: this document is the foundation of many a style guide, for good reason, and GoToSocial more or less follows its advice.
+It is a good idea to read the short official [Effective Go](https://golang.org/doc/effective_go) page before submitting code: this document is the foundation of many a style guide, for good reason, and Stoots more or less follows its advice.
 
 Another useful style guide that we try to follow: [this one](https://github.com/bahlo/go-styleguide).
 
-In addition, here are some specific highlights from Uber's Go style guide which agree with what we try to do in GtS:
+In addition, here are some specific highlights from Uber's Go style guide which agree with what we try to do in Stoots:
 
 - [Group Similar Declarations](https://github.com/uber-go/guide/blob/master/style.md#group-similar-declarations).
 - [Reduce Nesting](https://github.com/uber-go/guide/blob/master/style.md#reduce-nesting).
@@ -394,7 +232,7 @@ If there's no output, great! It passed :)
 
 ### Testing
 
-GoToSocial provides a [testrig](https://codeberg.org/superseriousbusiness/gotosocial/tree/main/testrig) with a number of mock packages you can use in integration tests.
+Stoots provides a [testrig](https://github.com/StuxieDev/Stoots/tree/main/testrig) with a number of mock packages you can use in integration tests.
 
 One thing that *isn't* mocked is the Database interface because it's just easier to use an in-memory SQLite database than to mock everything out.
 
@@ -402,12 +240,12 @@ One thing that *isn't* mocked is the Database interface because it's just easier
 
 You can launch a testrig as a standalone server running at localhost, which you can connect to using something like [Pinafore](https://github.com/nolanlawson/pinafore/).
 
-To do this, first build the gotosocial binary with `DEBUG=1 ./scripts/build.sh`.
+To do this, first build the stoots binary with `DEBUG=1 ./scripts/build.sh`.
 
 Then, launch the testrig with the `DEBUG` environment variable set by invoking the binary as follows:
 
 ```bash
-DEBUG=1 ./gotosocial testrig start
+DEBUG=1 ./stoots testrig start
 ```
 
 To run Pinafore locally in dev mode, first clone the [Pinafore](https://github.com/nolanlawson/pinafore/) repository, and then run the following commands in the cloned directory:
@@ -447,11 +285,11 @@ Using these variables you can also (albeit awkwardly) test migrations from one s
 For example, to test SQLite migrations:
 
 1. Switch to main branch.
-2. Build the debug binary, and then start the testrig with `DEBUG=1 GTS_LOG_LEVEL=trace GTS_DB_ADDRESS=./sqlite.test.db GTS_TESTRIG_SKIP_DB_TEARDOWN=1 ./gotosocial testrig start`. This instructs the testrig to use trace logging, use an actual file for the SQLite db, and to skip tearing it down when finished.
+2. Build the debug binary, and then start the testrig with `DEBUG=1 GTS_LOG_LEVEL=trace GTS_DB_ADDRESS=./sqlite.test.db GTS_TESTRIG_SKIP_DB_TEARDOWN=1 ./stoots testrig start`. This instructs the testrig to use trace logging, use an actual file for the SQLite db, and to skip tearing it down when finished.
 3. Stop the testrig.
 4. The file `sqlite.test.db` now contains the schema and test models from the main branch.
 5. Switch to the branch with the migration you want to test.
-6. Build the debug binary, and then start the testrig with `DEBUG=1 GTS_LOG_LEVEL=trace GTS_DB_ADDRESS=./sqlite.test.db GTS_TESTRIG_SKIP_DB_SETUP=1 ./gotosocial testrig start`. This instructs the testrig to use trace logging, and to use the already-populated sqlite.test.db file.
+6. Build the debug binary, and then start the testrig with `DEBUG=1 GTS_LOG_LEVEL=trace GTS_DB_ADDRESS=./sqlite.test.db GTS_TESTRIG_SKIP_DB_SETUP=1 ./stoots testrig start`. This instructs the testrig to use trace logging, and to use the already-populated sqlite.test.db file.
 7. You should see logging for migrations.
 
 #### Running automated tests
@@ -482,7 +320,7 @@ We set `-p 1` when running against Postgres because it requires tests to run in 
 
 In [./test/envparsing.sh](./test/envparsing.sh) there's a test for making sure that CLI flags, config, and environment variables get parsed as expected.
 
-Although this test *is* part of the CI/CD testing process, you probably won't need to worry too much about running it yourself. That is, unless you're messing about with code inside the `main` package in `cmd/gotosocial`, or inside the `config` package in `internal/config`.
+Although this test *is* part of the CI/CD testing process, you probably won't need to worry too much about running it yourself. That is, unless you're messing about with code inside the `main` package in `cmd/stoots`, or inside the `config` package in `internal/config`.
 
 #### Federation
 
@@ -504,7 +342,7 @@ You'll additionally need functioning DNS for your two instance names, which you 
 
 ### Updating Swagger docs
 
-GoToSocial uses [go-swagger](https://goswagger.io) to generate Swagger API documentation from code annotations.
+Stoots uses [go-swagger](https://goswagger.io) to generate Swagger API documentation from code annotations.
 
 If you change Swagger annotations on any of the API paths, you can generate a new Swagger file at `./docs/api/swagger.yaml`, and copy that file to web assets, by running:
 
@@ -518,15 +356,7 @@ You shouldn't need to install go-swagger to run this command, as it's already in
 
 ### CI/CD configuration
 
-GoToSocial uses [Woodpecker CI](https://woodpecker-ci.org/) for CI/CD tasks like running tests, linting, and building Docker containers.
-
-These runs are integrated with Codeberg, and will be run on opening a pull request or merging into main.
-
-The `woodpecker` pipeline files are in the `.woodpecker` directory of this repository — these define how and when Woodpecker should run.
-
-The Woodpecker instance for GoToSocial is [here](https://woodpecker.superseriousbusiness.org/repos/2).
-
-Documentation for Woodpecker is [here](https://woodpecker-ci.org/docs/intro).
+The workflows are in `.github/workflows`: `ci.yml` runs the tests and the web bundle on every push to `test` and every pull request, `release.yml` publishes from `staging` and `main`, and `docs.yml` publishes the docs site.
 
 ## Other Useful Stuff
 
@@ -552,13 +382,13 @@ In a separate terminal window, execute a command inside the running container to
 docker exec -it --user postgres postgres psql -X -f /db_dump postgres
 ```
 
-With the Postgres container still running, run GoToSocial and point it towards the container. Use the appropriate `GTS_HOST` (and `GTS_ACCOUNT_DOMAIN`) values for the instance you dumped:
+With the Postgres container still running, run Stoots and point it towards the container. Use the appropriate `GTS_HOST` (and `GTS_ACCOUNT_DOMAIN`) values for the instance you dumped:
   
   ```bash
   GTS_HOST=example.org \
   GTS_DB_TYPE=postgres \
   GTS_DB_POSTGRES_CONNECTION_STRING=postgres://postgres:postgres@localhost:5432/postgres \
-  ./gotosocial migrations run
+  ./stoots migrations run
   ```
 
 When you're done messing around, don't forget to remove any containers that you started up, and remove any lingering volumes with `docker volume prune`, else you might end up filling your disk with unused temporary volumes.

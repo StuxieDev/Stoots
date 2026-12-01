@@ -1,4 +1,4 @@
-name: gotosocial-docs
+name: stoots-docs
 channels:
   - conda-forge
   - nodefaults

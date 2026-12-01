@@ -38,22 +38,22 @@ pacman -Syu caddy
 sudo pkg install caddy
 ```
 
-## Configure GoToSocial
+## Configure Stoots
 
-If GoToSocial is already running, stop it.
+If Stoots is already running, stop it.
 
 ```bash
-sudo systemctl stop gotosocial
+sudo systemctl stop stoots
 ```
-In your GoToSocial config turn off Lets Encrypt by setting `letsencrypt-enabled` to `false`.
+In your Stoots config turn off Lets Encrypt by setting `letsencrypt-enabled` to `false`.
 
-If you are running GoToSocial on port 443, change the `port` value back to the default `8080`.
+If you are running Stoots on port 443, change the `port` value back to the default `8080`.
 
-If the reverse proxy will be running on the same machine, set the `bind-address` to `"localhost"` so that the GoToSocial server is only accessible via loopback. Otherwise it may be possible to bypass your proxy by connecting to GoToSocial directly, which might be undesirable.
+If the reverse proxy will be running on the same machine, set the `bind-address` to `"localhost"` so that the Stoots server is only accessible via loopback. Otherwise it may be possible to bypass your proxy by connecting to Stoots directly, which might be undesirable.
 
 ## Set up Caddy
 
-We will configure Caddy 2 to use GoToSocial on our main domain example.org. Since Caddy takes care of obtaining the Lets Encrypt certificate, we only need to configure it properly once.
+We will configure Caddy 2 to use Stoots on our main domain example.org. Since Caddy takes care of obtaining the Lets Encrypt certificate, we only need to configure it properly once.
 
 In most simple use cases Caddy defaults to a file called Caddyfile. It can reload on changes, or can be configured through an HTTP API for zero downtime, but this is out of our current scope.
 
@@ -62,7 +62,7 @@ sudo mkdir -p /etc/caddy
 sudo vim /etc/caddy/Caddyfile
 ```
 
-While editing the file above, you should replace 'example.org' with your domain. Your domain should occur twice in the current configuration. If you have chosen another port number for GoToSocial other than port 8080, change the port number on the reverse proxy line to match that.
+While editing the file above, you should replace 'example.org' with your domain. Your domain should occur twice in the current configuration. If you have chosen another port number for Stoots other than port 8080, change the port number on the reverse proxy line to match that.
 
 The file you're about to create should look like this:
 
@@ -97,10 +97,10 @@ Everything working? Great! Then restart caddy to load your new config file.
 sudo systemctl restart caddy
 ```
 
-If everything went right, you're now all set to enjoy your GoToSocial instance, so we are going to start it again.
+If everything went right, you're now all set to enjoy your Stoots instance, so we are going to start it again.
 
 ```bash
-sudo systemctl start gotosocial
+sudo systemctl start stoots
 ```
 
 ## Results

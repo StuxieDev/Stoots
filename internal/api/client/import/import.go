@@ -65,7 +65,7 @@ func (m *Module) Route(attachHandler func(method string, path string, f ...gin.H
 //
 // Upload some CSV-formatted data to your account.
 //
-// This can be used to migrate data from a Mastodon-compatible CSV file to a GoToSocial account.
+// This can be used to migrate data from a Mastodon-compatible CSV file to a Stoots account.
 //
 // Uploaded data will be processed asynchronously, and not all entries may be processed depending
 // on domain blocks, user-level blocks, network availability of referenced accounts and statuses, etc.

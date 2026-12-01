@@ -166,7 +166,7 @@ func TestCLIParsing(t *testing.T) {
 			expected: expectedKV(
 				kv.Field{"log-level", "trace"},
 				kv.Field{"account-domain", "peepee.poopoo"},
-				kv.Field{"application-name", "gotosocial"},
+				kv.Field{"application-name", "stoots"},
 			),
 		},
 

@@ -37,7 +37,7 @@ type WebPushSubscription struct {
 	Policy WebPushNotificationPolicy `json:"policy"`
 
 	// Whether the subscription uses RFC or pre-RFC Web Push standards.
-	// For GotoSocial, this is always true.
+	// For Stoots, this is always true.
 	Standard bool `json:"standard"`
 }
 

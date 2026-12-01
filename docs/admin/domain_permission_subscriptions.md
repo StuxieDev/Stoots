@@ -105,13 +105,13 @@ This can be done in one of three ways:
 
 ### 4. Subscribe directly to another instance's blocklist.
 
-Because GoToSocial is able to fetch and parse JSON-formatted lists of domain permissions, it is possible to subscribe directly to another instance's list of blocked domains via their `/api/v1/instance/domain_blocks` (Mastodon) or `/api/v1/instance/peers?filter=suspended` (GoToSocial) endpoint (if exposed).
+Because Stoots is able to fetch and parse JSON-formatted lists of domain permissions, it is possible to subscribe directly to another instance's list of blocked domains via their `/api/v1/instance/domain_blocks` (Mastodon) or `/api/v1/instance/peers?filter=suspended` (Stoots) endpoint (if exposed).
 
-For example, the Mastodon instance `peepee.poopoo.example.org` exposes their block list publicly, and the owner of the GoToSocial instance `instance-h.example.org` decides they quite like the cut of the Mastodon moderator's jib. They create a domain permission subscription of type JSON, and set the URI to `https://peepee.poopoo.example.org/api/v1/instance/domain_blocks`. Every 24 hours, their instance will go fetch the blocklist JSON from the Mastodon instance, and create permissions based on entries discovered therein.
+For example, the Mastodon instance `peepee.poopoo.example.org` exposes their block list publicly, and the owner of the Stoots instance `instance-h.example.org` decides they quite like the cut of the Mastodon moderator's jib. They create a domain permission subscription of type JSON, and set the URI to `https://peepee.poopoo.example.org/api/v1/instance/domain_blocks`. Every 24 hours, their instance will go fetch the blocklist JSON from the Mastodon instance, and create permissions based on entries discovered therein.
 
 ## Example lists per content type
 
-Shown below are examples of the different permission list formats that GoToSocial is able to understand and parse.
+Shown below are examples of the different permission list formats that Stoots is able to understand and parse.
 
 Each list contains three domains, `bumfaces.net`, `peepee.poopoo`, and `nothanks.com`.
 

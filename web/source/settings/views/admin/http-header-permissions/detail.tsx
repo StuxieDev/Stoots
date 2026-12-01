@@ -39,7 +39,7 @@ import BackButton from "../../../components/back-button";
 import MutationButton from "../../../components/form/mutation-button";
 import { DateTimeMinute } from "../../../components/datetime";
 
-const testString = `/* To test this properly, set "flavor" to "Golang", as that's the language GoToSocial uses for regular expressions */
+const testString = `/* To test this properly, set "flavor" to "Golang", as that's the language Stoots uses for regular expressions */
 
 /* Amazon crawler User-Agent example */
 Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_1) AppleWebKit/600.2.5 (KHTML\\, like Gecko) Version/8.0.2 Safari/600.2.5 (Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot)

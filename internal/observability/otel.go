@@ -26,7 +26,7 @@ import (
 )
 
 const (
-	serviceName = "GoToSocial"
+	serviceName = "Stoots"
 )
 
 func Resource() (*resource.Resource, error) {

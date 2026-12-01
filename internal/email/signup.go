@@ -19,7 +19,7 @@ package email
 
 var (
 	newSignupTemplate = "email_new_signup.tmpl"
-	newSignupSubject  = "GoToSocial New Sign-Up"
+	newSignupSubject  = "Stoots New Sign-Up"
 )
 
 type NewSignupData struct {
@@ -43,7 +43,7 @@ func (s *sender) SendNewSignupEmail(toAddresses []string, data NewSignupData) er
 
 var (
 	signupApprovedTemplate = "email_signup_approved.tmpl"
-	signupApprovedSubject  = "GoToSocial Sign-Up Approved"
+	signupApprovedSubject  = "Stoots Sign-Up Approved"
 )
 
 type SignupApprovedData struct {
@@ -61,7 +61,7 @@ func (s *sender) SendSignupApprovedEmail(toAddress string, data SignupApprovedDa
 
 var (
 	signupRejectedTemplate = "email_signup_rejected.tmpl"
-	signupRejectedSubject  = "GoToSocial Sign-Up Rejected"
+	signupRejectedSubject  = "Stoots Sign-Up Rejected"
 )
 
 type SignupRejectedData struct {

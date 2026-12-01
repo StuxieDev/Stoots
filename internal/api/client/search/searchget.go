@@ -118,7 +118,7 @@ import (
 //		name: resolve
 //		type: boolean
 //		description: >-
-//			If searching query is for `@[username]@[domain]`, or a URL, allow the GoToSocial
+//			If searching query is for `@[username]@[domain]`, or a URL, allow the Stoots
 //			instance to resolve the search by making calls to remote instances (webfinger, ActivityPub, etc).
 //		default: false
 //		in: query
@@ -127,7 +127,7 @@ import (
 //		type: boolean
 //		description: >-
 //			If search type includes accounts, and search query is an arbitrary string, show only accounts
-//			that the requesting account follows. If this is set to `true`, then the GoToSocial instance will
+//			that the requesting account follows. If this is set to `true`, then the Stoots instance will
 //			enhance the search by also searching within account notes, not just in usernames and display names.
 //		default: false
 //		in: query

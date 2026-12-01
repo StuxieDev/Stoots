@@ -40,7 +40,7 @@ func (suite *SessionTestSuite) TestDeriveSessionNameLocalhostWithPort() {
 
 	sessionName, err := middleware.SessionName()
 	suite.NoError(err)
-	suite.Equal("gotosocial-localhost", sessionName)
+	suite.Equal("stoots-localhost", sessionName)
 }
 
 func (suite *SessionTestSuite) TestDeriveSessionNameLocalhost() {
@@ -49,7 +49,7 @@ func (suite *SessionTestSuite) TestDeriveSessionNameLocalhost() {
 
 	sessionName, err := middleware.SessionName()
 	suite.NoError(err)
-	suite.Equal("gotosocial-localhost", sessionName)
+	suite.Equal("stoots-localhost", sessionName)
 }
 
 func (suite *SessionTestSuite) TestDeriveSessionNoProtocol() {
@@ -77,7 +77,7 @@ func (suite *SessionTestSuite) TestDeriveSessionOK() {
 
 	sessionName, err := middleware.SessionName()
 	suite.NoError(err)
-	suite.Equal("gotosocial-example.org", sessionName)
+	suite.Equal("stoots-example.org", sessionName)
 }
 
 func (suite *SessionTestSuite) TestDeriveSessionIDNOK() {
@@ -86,7 +86,7 @@ func (suite *SessionTestSuite) TestDeriveSessionIDNOK() {
 
 	sessionName, err := middleware.SessionName()
 	suite.NoError(err)
-	suite.Equal("gotosocial-xn--fid-gna.org", sessionName)
+	suite.Equal("stoots-xn--fid-gna.org", sessionName)
 }
 
 func TestSessionTestSuite(t *testing.T) {

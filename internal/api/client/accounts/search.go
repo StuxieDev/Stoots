@@ -69,7 +69,7 @@ import (
 //		name: resolve
 //		type: boolean
 //		description: >-
-//			If query is for `@[username]@[domain]`, or a URL, allow the GoToSocial instance to resolve
+//			If query is for `@[username]@[domain]`, or a URL, allow the Stoots instance to resolve
 //			the search by making calls to remote instances (webfinger, ActivityPub, etc).
 //		default: false
 //		in: query
@@ -77,7 +77,7 @@ import (
 //		name: following
 //		type: boolean
 //		description: >-
-//			Show only accounts that the requesting account follows. If this is set to `true`, then the GoToSocial instance
+//			Show only accounts that the requesting account follows. If this is set to `true`, then the Stoots instance
 //			will enhance the search by also searching within account notes, not just in usernames and display names.
 //		default: false
 //		in: query

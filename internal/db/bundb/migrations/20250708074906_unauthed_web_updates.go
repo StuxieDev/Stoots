@@ -110,7 +110,7 @@ func init() {
 					hidesToPublicFromUnauthedWeb = true
 					hidesCcPublicFromUnauthedWeb = true
 
-				// Show public only (GtS default).
+				// Show public only (Stoots default).
 				case common.VisibilityPublic:
 					hidesToPublicFromUnauthedWeb = false
 					hidesCcPublicFromUnauthedWeb = true

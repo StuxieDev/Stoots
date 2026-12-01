@@ -3,7 +3,7 @@
 Using the client API requires authentication. This page documents the general flow for retrieving an authentication token with examples for doing this on the CLI using `curl`.
 
 !!! tip
-    If you want to get an API access token via the settings panel instead, without having to use the command line, see the [Application documentation](https://docs.gotosocial.org/en/latest/user_guide/settings/#applications).
+    If you want to get an API access token via the settings panel instead, without having to use the command line, see the [Application documentation](https://docs.stoots.stuxie.dev/user_guide/settings/#applications).
 
 ## Create a new application
 
@@ -27,10 +27,10 @@ The string `urn:ietf:wg:oauth:2.0:oob` is an indication of what is known as out-
     
     In this spirit, "read" is used in the example above, which means that the application will be restricted to only being able to do "read" actions.
     
-    For a list of available scopes, see [the swagger docs](https://docs.gotosocial.org/en/latest/api/swagger/).
+    For a list of available scopes, see [the swagger docs](https://docs.stoots.stuxie.dev/api/swagger/).
 
 !!! warning
-    GoToSocial did not support scoped authorization tokens before version 0.19.0, so if you are using a version of GoToSocial below that, then any token you obtain in this process will be able to perform all actions on your behalf, including admin actions if your account has admin permissions.
+    Stoots did not support scoped authorization tokens before version 0.19.0, so if you are using a version of Stoots below that, then any token you obtain in this process will be able to perform all actions on your behalf, including admin actions if your account has admin permissions.
 
 A successful call returns a response with a `client_id` and `client_secret`, which we are going need to use in the rest of the process. It looks something like this:
 
@@ -49,7 +49,7 @@ A successful call returns a response with a `client_id` and `client_secret`, whi
 
 ## Authorize your application to act on your behalf
 
-We've registered a new application with GoToSocial, but it isn't connected to your account just yet. Now we need to tell GoToSocial that that new application is actually going to act on your behalf. To do this, we need to authenticate with your instance via a browser to initiate the login and permission-granting process.
+We've registered a new application with Stoots, but it isn't connected to your account just yet. Now we need to tell Stoots that that new application is actually going to act on your behalf. To do this, we need to authenticate with your instance via a browser to initiate the login and permission-granting process.
 
 Create a URL with a query string like so, replacing `YOUR_CLIENT_ID` with the `client_id` you received in the previous step, and paste the URL into your browser:
 

@@ -39,4 +39,4 @@ GTS_DB_PASSWORD=${DB_PASS} \
 GTS_DB_DATABASE=${DB_NAME} \
 GTS_LOG_LEVEL=trace \
 GTS_PORT=${GTS_DB_PORT:-${RANDOM}} \
-go run -v -tags='debug nosqlite' ./cmd/gotosocial testrig start
+go run -v -tags='debug nosqlite' ./cmd/stoots testrig start

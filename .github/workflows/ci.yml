@@ -1,0 +1,51 @@
+name: CI
+
+# Tests every push to test and every pull request. The Release workflow runs it too.
+on:
+  push:
+    branches: [test]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Go tests (SQLite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l cmd internal testrig docs)"
+          if [ -n "$unformatted" ]; then echo "Not gofmt-formatted:"; echo "$unformatted"; exit 1; fi
+
+      - name: Test
+        env:
+          GTS_DB_TYPE: sqlite
+          GTS_DB_ADDRESS: ":memory:"
+        run: go test -tags "netgo osusergo static_build" -count 1 -p 2 ./...
+
+  web:
+    name: Web bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Build
+        run: |
+          command -v yarn >/dev/null || npm install -g yarn@1.22.22
+          yarn --cwd ./web/source install --frozen-lockfile
+          yarn --cwd ./web/source ts-patch install
+          yarn --cwd ./web/source build

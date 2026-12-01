@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">Stoots</title>
+  <defs>
+    <linearGradient id="stoots-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e22c5b"/>
+      <stop offset="1" stop-color="#123791"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#stoots-g)" d="M150 40h212c61 0 110 49 110 110v150c0 61-49 110-110 110H214l-96 62c-12 8-27-2-24-16l12-50C66 392 40 350 40 300V150C40 89 89 40 150 40z"/>
+  <path fill="none" stroke="#fff" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"
+        d="M336 144c-22-24-58-34-92-30-40 4-70 28-70 62 0 74 172 46 172 122 0 38-36 62-82 64-38 2-74-12-96-38"/>
+  <circle cx="404" cy="104" r="16" fill="#fff" opacity="0.9"/>
+</svg>

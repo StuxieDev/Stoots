@@ -1,13 +1,13 @@
 # Admin Settings Panel
 
-The GoToSocial admin settings panel uses the [admin API](https://docs.gotosocial.org/en/latest/api/swagger/#operations-tag-admin) to manage your instance. It's combined with the [user settings panel](../user_guide/settings.md) and uses the same OAuth mechanism as normal clients (with scope: admin).
+The Stoots admin settings panel uses the [admin API](https://docs.stoots.stuxie.dev/api/swagger/#operations-tag-admin) to manage your instance. It's combined with the [user settings panel](../user_guide/settings.md) and uses the same OAuth mechanism as normal clients (with scope: admin).
 
 ## Setting admin account permissions and logging in
 
 To use the admin settings panel, your account has to be promoted to admin:
 
 ```bash
-./gotosocial --config-path ./config.yaml admin account promote --username YOUR_USERNAME
+./stoots --config-path ./config.yaml admin account promote --username YOUR_USERNAME
 ```
 
 In order for the promotion to 'take', you may need to restart your instance after running the command.
@@ -159,7 +159,7 @@ Instance administration settings.
 
 ### Instance Settings
 
-![Screenshot of the GoToSocial admin panel, showing the fields to change an instance's settings](../public/admin-settings-instance.png)
+![Screenshot of the Stoots admin panel, showing the fields to change an instance's settings](../public/admin-settings-instance.png)
 
 Here you can set various metadata for your instance, like the displayed name/title, thumbnail image, (short) description, and contact info.
 

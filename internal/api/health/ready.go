@@ -39,9 +39,9 @@ func (m *Module) ready(c *gin.Context) {
 
 // ReadyGETRequest swagger:operation GET /readyz readyGet
 //
-// Returns code 200 with no body if GoToSocial is "ready", ie., able to connect to the database backend and do a simple SELECT.
+// Returns code 200 with no body if Stoots is "ready", ie., able to connect to the database backend and do a simple SELECT.
 //
-// If GtS is not ready, 500 Internal Error will be returned, and an error will be logged (but not returned to the caller, to avoid leaking internals).
+// If Stoots is not ready, 500 Internal Error will be returned, and an error will be logged (but not returned to the caller, to avoid leaking internals).
 //
 //	---
 //	tags:
@@ -58,9 +58,9 @@ func (m *Module) ReadyGETRequest(c *gin.Context) {
 
 // ReadyHEADRequest swagger:operation HEAD /readyz readyHead
 //
-// Returns code 200 with no body if GoToSocial is "ready", ie., able to connect to the database backend and do a simple SELECT.
+// Returns code 200 with no body if Stoots is "ready", ie., able to connect to the database backend and do a simple SELECT.
 //
-// If GtS is not ready, 500 Internal Error will be returned, and an error will be logged (but not returned to the caller, to avoid leaking internals).
+// If Stoots is not ready, 500 Internal Error will be returned, and an error will be logged (but not returned to the caller, to avoid leaking internals).
 //
 //	---
 //	tags:

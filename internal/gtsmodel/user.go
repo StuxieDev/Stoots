@@ -22,7 +22,7 @@ import (
 	"time"
 )
 
-// User represents one signed-up user of this GoToSocial instance.
+// User represents one signed-up user of this Stoots instance.
 //
 // User may not necessarily be approved yet; in other words, this
 // model is used for both active users and signed-up but not yet

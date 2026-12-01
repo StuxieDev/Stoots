@@ -26,7 +26,7 @@ const (
 	RobotsDirectiveDisallowAI     = "noai, noimageai"
 	RobotsDirectivesDisallowIndex = "noindex, nofollow" + ", " + RobotsDirectiveDisallowAI
 	RobotsDirectivesAllowSome     = "noarchive, nositelinkssearchbox, max-image-preview:standard" + ", " + RobotsDirectiveDisallowAI
-	RobotsTxt                     = `# GoToSocial robots.txt -- to edit, see internal/api/util/robots.go
+	RobotsTxt                     = `# Stoots robots.txt -- to edit, see internal/api/util/robots.go
 # More info @ https://developers.google.com/search/docs/crawling-indexing/robots/intro
 
 # AI scrapers and the like.

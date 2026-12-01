@@ -2,7 +2,7 @@
 
 ## Privacy Settings
 
-GoToSocial offers Mastodon-style privacy settings for posts. In order from most to least private, these are:
+Stoots offers Mastodon-style privacy settings for posts. In order from most to least private, these are:
 
 * Direct
 * Mutuals-only
@@ -10,11 +10,11 @@ GoToSocial offers Mastodon-style privacy settings for posts. In order from most 
 * Unlisted
 * Public
 
-Whatever privacy setting you choose for a post, GoToSocial will do the best it can to ensure that your posts don't appear to users on instances that you've blocked, or to users that you've blocked directly.
+Whatever privacy setting you choose for a post, Stoots will do the best it can to ensure that your posts don't appear to users on instances that you've blocked, or to users that you've blocked directly.
 
-Unlike with some other fediverse server implementations, GoToSocial uses a default post setting of `unlisted` rather than `public` for new accounts. Our philosophy here is that posting something public should always be a conscious decision rather than a default.
+Unlike with some other fediverse server implementations, Stoots uses a default post setting of `unlisted` rather than `public` for new accounts. Our philosophy here is that posting something public should always be a conscious decision rather than a default.
 
-Please note that while GoToSocial respects these privacy settings very strictly, other server implementations cannot necessarily be trusted to do so: there are bad actors on the fediverse. As with any social media, you should think carefully about what you post and to whom.
+Please note that while Stoots respects these privacy settings very strictly, other server implementations cannot necessarily be trusted to do so: there are bad actors on the fediverse. As with any social media, you should think carefully about what you post and to whom.
 
 ### Direct
 
@@ -32,7 +32,7 @@ However, `direct` posts are **not** a suitable replacement for end-to-end encryp
 
 Direct posts can be liked/faved, but they cannot be boosted.
 
-Direct posts are **not** accessible via a web URL on your GoToSocial instance.
+Direct posts are **not** accessible via a web URL on your Stoots instance.
 
 ### Mutuals-only
 
@@ -48,7 +48,7 @@ This is useful for when you want to post something that you only want friends to
 
 Mutuals-only posts can be liked/faved, but they cannot be boosted.
 
-Mutuals-only posts are **not** accessible via a web URL on your GoToSocial instance.
+Mutuals-only posts are **not** accessible via a web URL on your Stoots instance.
 
 ### Private/Followers-only
 
@@ -58,7 +58,7 @@ This is useful for when you want to make announcements to people who follow you,
 
 Private/followers-only posts can be liked/faved, but they cannot be boosted.
 
-Private/followers-only posts are **not** accessible via a web URL on your GoToSocial instance.
+Private/followers-only posts are **not** accessible via a web URL on your Stoots instance.
 
 ### Unlisted
 
@@ -68,7 +68,7 @@ Unlisted posts are useful when you want to allow a post to spread, but you don't
 
 Unlisted posts can be liked/faved, and they can be boosted.
 
-Unlike with Mastodon, unlisted posts are **not** accessible via a web URL on your GoToSocial instance!
+Unlike with Mastodon, unlisted posts are **not** accessible via a web URL on your Stoots instance!
 
 ### Public
 
@@ -76,20 +76,20 @@ Posts with a visibility of `public` are *fully* public. That is, they can be see
 
 Public posts can be liked/faved, and they can be boosted.
 
-**Public posts are accessible via a web URL on your GoToSocial instance!**
+**Public posts are accessible via a web URL on your Stoots instance!**
 
 ## Input Types
 
-GoToSocial currently accepts two different types of input for posts (and user bio). The [user settings page](./settings.md) allows you to select between them. These are:
+Stoots currently accepts two different types of input for posts (and user bio). The [user settings page](./settings.md) allows you to select between them. These are:
 
 * `plain`
 * `markdown`
 
-Plain is the default method of posting: GtS accepts some plain looking text, and converts it into some nice HTML by parsing links and mentions etc. If you're used to Mastodon or Twitter or most other social media platforms, this way of writing posts will be immediately familiar.
+Plain is the default method of posting: Stoots accepts some plain looking text, and converts it into some nice HTML by parsing links and mentions etc. If you're used to Mastodon or Twitter or most other social media platforms, this way of writing posts will be immediately familiar.
 
 Markdown is a more complex way of organizing text, which gives you more control over how your text is parsed and formatted.
 
-GoToSocial supports the [Basic Markdown Syntax](https://www.markdownguide.org/basic-syntax), and some of the [Extended Markdown Syntax](https://www.markdownguide.org/extended-syntax/) as well, including fenced code blocks, footnotes, strikethrough, subscript, superscript, and automated URL linking.
+Stoots supports the [Basic Markdown Syntax](https://www.markdownguide.org/basic-syntax), and some of the [Extended Markdown Syntax](https://www.markdownguide.org/extended-syntax/) as well, including fenced code blocks, footnotes, strikethrough, subscript, superscript, and automated URL linking.
 
 You can also include snippets of basic HTML in your markdown!
 
@@ -99,7 +99,7 @@ For a quick reference on Markdown syntax, see the [Markdown Cheat Sheet](https:/
 
 ## Media Attachments
 
-GoToSocial allows you to attach media files to your posts, which most clients will then render in a gallery view at the bottom of your post. By default, you can attach 6 pieces of media to a post, but this may vary depending on the client that you're using, and the configuration of your instance.
+Stoots allows you to attach media files to your posts, which most clients will then render in a gallery view at the bottom of your post. By default, you can attach 6 pieces of media to a post, but this may vary depending on the client that you're using, and the configuration of your instance.
 
 The following file types are (currently) supported:
 
@@ -133,12 +133,12 @@ When a photo or video is taken, most traditional cameras and phone cameras encod
 
 Traditionally, these Exif data points are used by photographers to help them catalogue their own images. Unfortunately, though, they also have [privacy and security implications](https://en.wikipedia.org/wiki/Exif#Privacy_and_security), especially where location data is concerned. If you've ever posted an image online to a platform like Facebook, you may have wondered how Facebook knows where and when the image was taken; this is largely thanks to the location information and timestamp embedded in the Exif data, which Facebook reads from the image in order to assemble a timeline of "places you've been".
 
-To avoid leaking information about your location, GoToSocial makes a best-effort attempt to remove Exif information from media when you upload it, by zeroing out Exif data points.
+To avoid leaking information about your location, Stoots makes a best-effort attempt to remove Exif information from media when you upload it, by zeroing out Exif data points.
 
 !!! danger
-    For your convenience and privacy, GoToSocial currently removes Exif tags from image files when they are uploaded. However, **automated removal of Exif data from mp4 videos is not currently supported** (see [#2577](https://codeberg.org/superseriousbusiness/gotosocial/issues/2577)).
+    For your convenience and privacy, Stoots currently removes Exif tags from image files when they are uploaded. However, **automated removal of Exif data from mp4 videos is not currently supported** (see #2577).
     
-    Before you upload a video to GoToSocial, we recommend ensuring that Exif data tags are already removed from the video. You can find various tools and services online for doing this.
+    Before you upload a video to Stoots, we recommend ensuring that Exif data tags are already removed from the video. You can find various tools and services online for doing this.
     
     To prevent Exif location data being encoded into an image or video in the first place, you can also turn off location tagging (often called geotagging) in the camera app of your device.
 
@@ -149,7 +149,7 @@ To avoid leaking information about your location, GoToSocial makes a best-effort
 
 ## Formatting
 
-When a post is submitted in `plain` format, GoToSocial automatically does some tidying up and formatting of the post in order to convert it to HTML, as described below.
+When a post is submitted in `plain` format, Stoots automatically does some tidying up and formatting of the post in order to convert it to HTML, as described below.
 
 ### Whitespace
 
@@ -279,18 +279,18 @@ Some examples:
 * `#Mosstodon`
 * `#LichenSubscribe`
 
-Hashtags in GoToSocial are case-insensitive, so it doesn't matter if you use uppercase, lowercase, or a mixture of both when writing your hashtag, it will still count as the same hashtag. For example, `#Introduction` and `#introduction` are treated exactly the same.
+Hashtags in Stoots are case-insensitive, so it doesn't matter if you use uppercase, lowercase, or a mixture of both when writing your hashtag, it will still count as the same hashtag. For example, `#Introduction` and `#introduction` are treated exactly the same.
 
 For accessibility reasons, it is considerate to use upper camel case when you're writing hashtags. In other words: capitalize the first letter of every word in the hashtag. So rather than writing `#thisisahashtag`, which is difficult to read visually, and difficult for screenreaders to read out loud, consider writing `#ThisIsAHashtag` instead.
 
-You can include as many hashtags as you like within a GoToSocial post, and each hashtag has a length limit of 100 characters.
+You can include as many hashtags as you like within a Stoots post, and each hashtag has a length limit of 100 characters.
 
 !!! tip
     To end a hashtag, you can simply use a space, for example in the text `this #soup rules`, the hashtag is terminated by a space so `#soup` becomes the hashtag. However, you can also use a pipe character `|`, or the unicode characters `\u200B` (zero-width no-break space) or `\uFEFF` (zero-width space), to create "partial-word" hashtags. For example, with input text `this #so|up rules`, only the `#so` part becomes the hashtag. Likewise, with the input text `this #so​up rules`, which contains an invisible zero-width space after the o and before the u, only the `#so` part becomes the hashtag. See here for more information on zero-width spaces: https://en.wikipedia.org/wiki/Zero-width_space.
 
 ## Input Sanitization
 
-In order not to spread scripts, vulnerabilities, and glitchy HTML all over the place, GoToSocial performs the following types of input sanitization:
+In order not to spread scripts, vulnerabilities, and glitchy HTML all over the place, Stoots performs the following types of input sanitization:
 
 `plain` input type:
 
@@ -303,4 +303,4 @@ In order not to spread scripts, vulnerabilities, and glitchy HTML all over the p
 * Before parsing, any existing HTML in the post body is run through a sanitizer to remove harmful elements.
 * After parsing, all generated HTML is run through a sanitizer to remove harmful elements.
 
-GoToSocial uses [bluemonday](https://github.com/microcosm-cc/bluemonday) for HTML sanitization.
+Stoots uses [bluemonday](https://github.com/microcosm-cc/bluemonday) for HTML sanitization.

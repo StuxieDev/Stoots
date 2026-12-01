@@ -1,6 +1,6 @@
 # Relay Pushes
 
-GoToSocial allows you to create relay push connections, in order to forward your posts to relays which will then broadcast them to all instances that are connected (subscribed) to the relay. By opting in to sending your posts to one or more relays, you make it more likely that your posts will be seen by ActivityPub users who don't follow you directly and might not have encountered you otherwise.
+Stoots allows you to create relay push connections, in order to forward your posts to relays which will then broadcast them to all instances that are connected (subscribed) to the relay. By opting in to sending your posts to one or more relays, you make it more likely that your posts will be seen by ActivityPub users who don't follow you directly and might not have encountered you otherwise.
 
 {%
   include "../.fragments/relay.md"
@@ -38,22 +38,22 @@ The flag checkboxes allow you to customize which of your posts should be pushed 
 <dl>
 
     <dt><strong>Send public visibility posts:</strong></dt>
-    <dd>By checking this flag, you instruct GoToSocial to send your Public posts to the relay. If the box is not checked, then posts you create with Public visibility will never be pushed to the relay.</dd>
+    <dd>By checking this flag, you instruct Stoots to send your Public posts to the relay. If the box is not checked, then posts you create with Public visibility will never be pushed to the relay.</dd>
 
     <dt><strong>Send unlisted visibility posts:</strong></dt>
-    <dd>By checking this flag, you instruct GoToSocial to send your Unlisted (aka Unlocked, aka Quiet Public) posts to the relay. If the box is not checked, then posts with Unlisted visibility will never be pushed to the relay.</dd>
+    <dd>By checking this flag, you instruct Stoots to send your Unlisted (aka Unlocked, aka Quiet Public) posts to the relay. If the box is not checked, then posts with Unlisted visibility will never be pushed to the relay.</dd>
 
     <dt><strong>Never send posts marked as sensitive:</strong></dt>
-    <dd>With this flag checked, GoToSocial will never push a post of yours to the relay connection if that post is marked "sensitive" by a content warning or inclusion of sensitive media attachments.</dd>
+    <dd>With this flag checked, Stoots will never push a post of yours to the relay connection if that post is marked "sensitive" by a content warning or inclusion of sensitive media attachments.</dd>
 
     <dt><strong>Never send posts with media:</strong></dt>
-    <dd>With this flag checked, GoToSocial will never push a post of yours to the relay connection if that post include media attachments.</dd>
+    <dd>With this flag checked, Stoots will never push a post of yours to the relay connection if that post include media attachments.</dd>
 
     <dt><strong>Never send replies/comments:</strong></dt>
-    <dd>With this flag checked, GoToSocial will never send your replies to other accounts' posts to the relay, it will only send top-level posts and self-replies within a thread.</dd>
+    <dd>With this flag checked, Stoots will never send your replies to other accounts' posts to the relay, it will only send top-level posts and self-replies within a thread.</dd>
 
     <dt><strong>Match posts by default:</strong></dt>
-    <dd>With this flag checked, you tell GoToSocial that all of your posts should be matched by default. In other words, all of your posts (of appropriate visibilities) that are not ignored because of other flags will be sent to the relay, unless their content is matched by an exclude matcher. With the flag unchecked, posts of yours will only be pushed to the relay if their content is matched by one or more matchers.</dd>
+    <dd>With this flag checked, you tell Stoots that all of your posts should be matched by default. In other words, all of your posts (of appropriate visibilities) that are not ignored because of other flags will be sent to the relay, unless their content is matched by an exclude matcher. With the flag unchecked, posts of yours will only be pushed to the relay if their content is matched by one or more matchers.</dd>
 
 </dl>
 

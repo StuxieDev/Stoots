@@ -301,7 +301,7 @@ type AdminInstance struct {
 	Domain string `json:"domain"`
 	// Software this instance purports to be running.
 	// May be omitted when the running software cannot be determined.
-	// example: gotosocial
+	// example: stoots
 	Software string `json:"software,omitempty"`
 	// Time when the instance was first seen by this instance.
 	// example: 2022-10-05T09:21:26.419Z

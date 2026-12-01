@@ -1,34 +1,34 @@
 # Container
 
-This guide walks you through getting GoToSocial up and running using the official container images we publish. In this case we'll be using the Docker runtime directly through [Docker Compose](https://docs.docker.com/compose) together with SQLite as the database.
+This guide walks you through getting Stoots up and running using the official container images we publish. In this case we'll be using the Docker runtime directly through [Docker Compose](https://docs.docker.com/compose) together with SQLite as the database.
 
-You can also run GoToSocial using a container orchestration system such as [Kubernetes](https://kubernetes.io/) or [Nomad](https://www.nomadproject.io/), but that is beyond the scope of this guide.
+You can also run Stoots using a container orchestration system such as [Kubernetes](https://kubernetes.io/) or [Nomad](https://www.nomadproject.io/), but that is beyond the scope of this guide.
 
 ## Create a Working Directory
 
-You need a working directory in which your docker-compose file will be located, and a directory for GoToSocial to store data in, so create these directories with the following command:
+You need a working directory in which your docker-compose file will be located, and a directory for Stoots to store data in, so create these directories with the following command:
 
 ```bash
-mkdir -p ~/gotosocial/data
+mkdir -p ~/stoots/data
 ```
 
 Now change to the working directory you created:
 
 ```bash
-cd ~/gotosocial
+cd ~/stoots
 ```
 
 ## Get the latest docker-compose.yaml
 
-Use `wget` to download the latest [docker-compose.yaml](https://codeberg.org/superseriousbusiness/gotosocial/raw/branch/main/example/docker-compose/docker-compose.yaml) example, which we'll customize for our needs:
+Use `wget` to download the latest [docker-compose.yaml](https://github.com/StuxieDev/Stoots/raw/main/example/docker-compose/docker-compose.yaml) example, which we'll customize for our needs:
 
 ```bash
-wget https://codeberg.org/superseriousbusiness/gotosocial/raw/branch/main/example/docker-compose/docker-compose.yaml
+wget https://github.com/StuxieDev/Stoots/raw/main/example/docker-compose/docker-compose.yaml
 ```
 
 ## Edit the docker-compose.yaml
 
-Because GoToSocial can be configured using [Environment Variables](../../configuration/index.md#environment-variables), we can skip mounting a config.yaml file into the container, to make our configuration simpler. We just need to edit the docker-compose.yaml file to change a few things.
+Because Stoots can be configured using [Environment Variables](../../configuration/index.md#environment-variables), we can skip mounting a config.yaml file into the container, to make our configuration simpler. We just need to edit the docker-compose.yaml file to change a few things.
 
 First open the docker-compose.yaml file in your editor of choice. For example:
 
@@ -38,22 +38,22 @@ nano docker-compose.yaml
 
 ### Version
 
-If desired, update the GoToSocial Docker image tag to the version of GtS you want to use:
+If desired, update the Stoots Docker image tag to the version of Stoots you want to use:
 
-* `latest`: the default. This points to the latest stable release of GoToSocial.
+* `latest`: the default. This points to the latest stable release of Stoots.
 * `snapshot`: points to whatever code is currently on the main branch. Not guaranteed to be stable, and may often be broken. Use with caution.
-* `X.Y.Z`: release tag. This points to a specific, stable, release of GoToSocial.
+* `X.Y.Z`: release tag. This points to a specific, stable, release of Stoots.
 
 !!! tip
-    Both the `latest` and `snapshot` tags are moving tags, whereas the `X.Y.Z` tags are immutable. The result of pulling a moving tag might change from day to day. `latest` on one system might not be the same `latest` on a different system. It's recommended to use the `X.Y.Z` tags instead so you always know exactly which version of GoToSocial you're running. The list of releases can be found [right here](https://codeberg.org/superseriousbusiness/gotosocial/releases), with the newest release at the top.
+    Both the `latest` and `snapshot` tags are moving tags, whereas the `X.Y.Z` tags are immutable. The result of pulling a moving tag might change from day to day. `latest` on one system might not be the same `latest` on a different system. It's recommended to use the `X.Y.Z` tags instead so you always know exactly which version of Stoots you're running. The list of releases can be found [right here](https://github.com/StuxieDev/Stoots/releases), with the newest release at the top.
 
 ### Host
 
-Change the `GTS_HOST` environment variable to the domain you are running GoToSocial on.
+Change the `GTS_HOST` environment variable to the domain you are running Stoots on.
 
 ### Server Timezone (optional but recommended)
 
-To ensure that your GoToSocial server displays the correct time on posts and in logs, you can set the timezone of the server by editing the `TZ` environment variable.
+To ensure that your Stoots server displays the correct time on posts and in logs, you can set the timezone of the server by editing the `TZ` environment variable.
 
 1. Remove the `#` before `TZ: UTC` in the environment section.
 2. Change the `UTC` part to your timezone identifier. For a list of these identifiers, see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
@@ -64,9 +64,9 @@ If you don't set this, the default `UTC` will be used.
 
 ### User (optional / probably not necessary)
 
-By default, Dockerized GoToSocial runs with Linux user/group `1000:1000`, which is fine in most cases. If you want to run as a different user/group, you should change the `user` field in the docker-compose.yaml accordingly.
+By default, Dockerized Stoots runs with Linux user/group `1000:1000`, which is fine in most cases. If you want to run as a different user/group, you should change the `user` field in the docker-compose.yaml accordingly.
 
-For example, let's say you created the `~/gotosocial/data` directory for a user with id `1001`, and group id `1001`. If you now try to run GoToSocial without changing the `user` field, it will get a permissions error trying to open its database file in the directory. In this case, you would have to change the `user` field of the docker compose file to `1001:1001`.
+For example, let's say you created the `~/stoots/data` directory for a user with id `1001`, and group id `1001`. If you now try to run Stoots without changing the `user` field, it will get a permissions error trying to open its database file in the directory. In this case, you would have to change the `user` field of the docker compose file to `1001:1001`.
 
 ### LetsEncrypt (optional)
 
@@ -78,13 +78,13 @@ If you want to use [LetsEncrypt](../../configuration/tls.md) for TLS certificate
 
 !!! info "Optional configuration"
     
-    There are many other configuration options documented in the config.yaml file, which you can use to further customize the behavior of your GoToSocial instance. These use sensible defaults where possible, so you don't necessarily need to make any changes to them right now, but here are a few you may be interested in:
+    There are many other configuration options documented in the config.yaml file, which you can use to further customize the behavior of your Stoots instance. These use sensible defaults where possible, so you don't necessarily need to make any changes to them right now, but here are a few you may be interested in:
     
     - `GTS_INSTANCE_LANGUAGES`: array of [BCP47 language tags](https://en.wikipedia.org/wiki/IETF_language_tag) which determines the preferred languages of your instance.
     - `GTS_MEDIA_REMOTE_CACHE_DAYS`: number of days to keep remote media cached in storage.
-    - `GTS_SMTP_*`: settings to allow your GoToSocial instance to connect to an email server and send notification emails.
+    - `GTS_SMTP_*`: settings to allow your Stoots instance to connect to an email server and send notification emails.
 
-    If you decide to set/change any of these variables later on, be sure to restart your GoToSocial instance after making the changes.
+    If you decide to set/change any of these variables later on, be sure to restart your Stoots instance after making the changes.
     
 
 !!! tip
@@ -93,33 +93,33 @@ If you want to use [LetsEncrypt](../../configuration/tls.md) for TLS certificate
 
 ### Wazero Compilation Cache (optional)
 
-On startup, GoToSocial compiles embedded WebAssembly `ffmpeg` and `ffprobe` binaries into [Wazero](https://wazero.io/)-compatible modules, which are used for media processing without requiring any external dependencies.
+On startup, Stoots compiles embedded WebAssembly `ffmpeg` and `ffprobe` binaries into [Wazero](https://wazero.io/)-compatible modules, which are used for media processing without requiring any external dependencies.
 
-To speed up startup time of GoToSocial, you can cache the compiled modules between restarts so that GoToSocial doesn't have to compile them on every startup from scratch.
+To speed up startup time of Stoots, you can cache the compiled modules between restarts so that Stoots doesn't have to compile them on every startup from scratch.
 
 If you'd like to do this in your Docker container, first create a `.cache` directory in your working folder to store the modules:
 
 ```bash
-mkdir -p ~/gotosocial/.cache
+mkdir -p ~/stoots/.cache
 ```
 
 Then, uncomment the second volume in the docker-compose.yaml file by removing the leading `#` symbol, so that instead of
 
 ```yaml
-#- ~/gotosocial/.cache:/gotosocial/.cache
+#- ~/stoots/.cache:/stoots/.cache
 ```
 
 it reads
 
 ```yaml
-- ~/gotosocial/.cache:/gotosocial/.cache
+- ~/stoots/.cache:/stoots/.cache
 ```
 
-This will instruct Docker to mount the `~/gotosocial/.cache` directory at `/gotosocial/.cache` inside the Docker container.
+This will instruct Docker to mount the `~/stoots/.cache` directory at `/stoots/.cache` inside the Docker container.
 
-## Start GoToSocial
+## Start Stoots
 
-With those small changes out of the way, you can now start GoToSocial with the following command:
+With those small changes out of the way, you can now start Stoots with the following command:
 
 ```shell
 docker-compose up -d
@@ -128,14 +128,14 @@ docker-compose up -d
 After running this command, you should get an output like:
 
 ```text
-Creating network "gotosocial_gotosocial" with the default driver
-Creating gotosocial ... done
+Creating network "stoots_stoots" with the default driver
+Creating stoots ... done
 ```
 
-If you want to follow the logs of GoToSocial, you can use:
+If you want to follow the logs of Stoots, you can use:
 
 ```bash
-docker logs -f gotosocial
+docker logs -f stoots
 ```
 
 If everything is OK, you should see something similar to the following:
@@ -153,11 +153,11 @@ time=2022-04-19T09:48:36Z level=info msg=listening on 0.0.0.0:8080
 
 ## Create your first User
 
-Now that GoToSocial is running, you should create at least a user for yourself. How to do so is documented in our [Creating users](../user_creation.md) guide.
+Now that Stoots is running, you should create at least a user for yourself. How to do so is documented in our [Creating users](../user_creation.md) guide.
 
 ### Done
 
-GoToSocial should now be running on your machine! To verify this, open your browser navigate to whatever you set as your `GTS_HOST` value. You should see the GoToSocial landing page. Well done!
+Stoots should now be running on your machine! To verify this, open your browser navigate to whatever you set as your `GTS_HOST` value. You should see the Stoots landing page. Well done!
 
 ## (Optional) Reverse Proxy
 

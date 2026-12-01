@@ -6,15 +6,15 @@ CSS (Cascading Style Sheets) is a coding language used alongside HTML, which det
 >
 > -- [Learn CSS (Mozilla)](https://developer.mozilla.org/en-US/docs/Learn/CSS)
 
-Depending on the settings configured by the admin of your GoToSocial instance, you may be able to upload custom CSS for your account via the User Settings Panel.
+Depending on the settings configured by the admin of your Stoots instance, you may be able to upload custom CSS for your account via the User Settings Panel.
 
-This allows you to customize the appearance of your GoToSocial profile for users visiting it using a web browser.
+This allows you to customize the appearance of your Stoots profile for users visiting it using a web browser.
 
 ## Example - Changing Background Color
 
-Here's a standard GoToSocial profile page:
+Here's a standard Stoots profile page:
 
-![A GoToSocial test profile page. The standard color scheme of grey, blue, and orange.](./../public/cssstandard.png)
+![A Stoots test profile page. The standard color scheme of grey, blue, and orange.](./../public/cssstandard.png)
 
 Let's say we want the background color to be black instead of grey.
 
@@ -30,7 +30,7 @@ We then click on Save Profile Info.
 
 If we go back to our profile page and refresh the page, it now looks like this:
 
-![The same GoToSocial test profile page. The background is now black.](./../public/cssblack.png)
+![The same Stoots test profile page. The background is now black.](./../public/cssblack.png)
 
 If we want to get really fancy, we can add an ombre effect to the background, by using the following CSS code instead:
 
@@ -42,7 +42,7 @@ If we want to get really fancy, we can add an ombre effect to the background, by
 
 After saving the css and refreshing the profile page, the profile now looks like this:
 
-![The same GoToSocial test profile page. The background now starts dark red and fades to purple further down the page.](./../public/cssgradient.png)
+![The same Stoots test profile page. The background now starts dark red and fades to purple further down the page.](./../public/cssgradient.png)
 
 ## Accessibility
 
@@ -56,7 +56,7 @@ The importance of accessible HTML and CSS cannot be overstated. From W3:
 >
 > -- [Introduction To Web Accessibility](https://www.w3.org/WAI/fundamentals/accessibility-intro/)
 
-The standard GoToSocial theme is designed with web accessibility in mind, especially when it comes to layout, color contrasts, font sizes, and so on.
+The standard Stoots theme is designed with web accessibility in mind, especially when it comes to layout, color contrasts, font sizes, and so on.
 
 If you write custom CSS for your profile, it is very important that you make sure that it remains legible and that it behaves as expected. Buttons should look like buttons, links should look like links, text should be presented in a readable font, elements should not jump around the page, etc. Web pages can be pretty and exciting without sacrificing readability, or making things overcomplicated.
 

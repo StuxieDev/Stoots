@@ -1,6 +1,6 @@
 # Federation Modes
 
-GoToSocial currently offers both 'blocklist' and 'allowlist' federation modes, which can be set using the `instance-federation-mode` setting in the config.yaml, or using the `GTS_INSTANCE_FEDERATION_MODE` environment variable. These are described below.
+Stoots currently offers both 'blocklist' and 'allowlist' federation modes, which can be set using the `instance-federation-mode` setting in the config.yaml, or using the `GTS_INSTANCE_FEDERATION_MODE` environment variable. These are described below.
 
 ## Blocklist federation mode (default)
 
@@ -11,7 +11,7 @@ When your instance receives a new request from an instance that is not blocked v
 When your instance encounters a mention or an announce of a status or account it hasn't seen before, it will go fetch the resource if the domain of the resource is not blocked via a domain block entry.
 
 !!! info
-    Blocklist federation mode is the default federation mode for GoToSocial. It's also the default for most other ActivityPub server implementations.
+    Blocklist federation mode is the default federation mode for Stoots. It's also the default for most other ActivityPub server implementations.
 
 ## Allowlist federation mode
 

@@ -20,7 +20,7 @@ package util
 import "strings"
 
 const (
-	// Possible GoToSocial mimetypes.
+	// Possible Stoots mimetypes.
 	AppJSON           = `application/json`
 	AppXML            = `application/xml`
 	appXMLText        = `text/xml` // AppXML is only *recommended* in RFC7303

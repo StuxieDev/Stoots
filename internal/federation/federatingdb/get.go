@@ -36,7 +36,7 @@ var ErrNotImplemented = errors.New("not implemented")
 //
 // The library makes this call only after acquiring a lock first.
 //
-// Implementation notes: in GoToSocial this function should *only*
+// Implementation notes: in Stoots this function should *only*
 // be used for internal dereference calls. Everything coming from the
 // outside goes via the handlers defined in internal/api/activitypub.
 //

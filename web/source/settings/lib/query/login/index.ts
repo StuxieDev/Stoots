@@ -150,7 +150,7 @@ const extended = gtsApi.injectEndpoints({
 					baseUrl: instanceUrl,
 					url: "/api/v1/apps",
 					body: {
-						client_name: "GoToSocial Settings",
+						client_name: "Stoots Settings",
 						scopes: formData.scopes,
 						redirect_uris: SETTINGS_URL,
 						website: SETTINGS_URL

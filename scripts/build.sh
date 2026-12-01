@@ -34,4 +34,4 @@ log_exec env CGO_ENABLED=0 go build -trimpath -v \
                        -tags "${GO_BUILDTAGS}" \
                        -ldflags="${GO_LDFLAGS}" \
                        -gcflags="${GO_GCFLAGS}" \
-                       ./cmd/gotosocial
+                       ./cmd/stoots

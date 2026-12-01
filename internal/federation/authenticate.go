@@ -47,7 +47,7 @@ var (
 )
 
 // PubKeyAuth models authorization information for a remote
-// Actor making a signed HTTP request to this GtS instance
+// Actor making a signed HTTP request to this Stoots instance
 // using a public key.
 type PubKeyAuth struct {
 	// CachedPubKey is the public key found in the db

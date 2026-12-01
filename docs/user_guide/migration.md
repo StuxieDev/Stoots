@@ -1,22 +1,22 @@
 # Migration
 
-GoToSocial supports account migration using the `Move` activity.
+Stoots supports account migration using the `Move` activity.
 
-This allows you to move an account to your GoToSocial account, or to move your GoToSocial account to another account.
+This allows you to move an account to your Stoots account, or to move your Stoots account to another account.
 
-Moving is software agnostic, so you can migrate your account to or from any software that supports the `Move` activity, regardless of the exact software. Eg., you can move your GoToSocial account to a Mastodon account, move your Mastodon account to a GoToSocial account, move your GoToSocial account to or from Akkoma, Misskey, GoToSocial, etc.
+Moving is software agnostic, so you can migrate your account to or from any software that supports the `Move` activity, regardless of the exact software. Eg., you can move your Stoots account to a Mastodon account, move your Mastodon account to a Stoots account, move your Stoots account to or from Akkoma, Misskey, Stoots, etc.
 
 !!! tip
     Depending on the software that a target account is hosted on, target account URIs for both aliasing and moves should look something like `https://mastodon.example.org/users/account_you_are_moving_to`. If you are unsure what format to use, check with the admin of the instance you are moving or aliasing to.
 
 !!! warning
-    GoToSocial uses an account move cooldown of 7 days to prevent excessive instance hopping (and potential block evasion).
+    Stoots uses an account move cooldown of 7 days to prevent excessive instance hopping (and potential block evasion).
     
-    If either one of the accounts involved in a new move attempt have moved in the last seven days, GoToSocial will refuse to trigger a move to or from either account until seven days have passed since the previous move.
+    If either one of the accounts involved in a new move attempt have moved in the last seven days, Stoots will refuse to trigger a move to or from either account until seven days have passed since the previous move.
 
-## Move your GoToSocial account to another account (move *from* GoToSocial)
+## Move your Stoots account to another account (move *from* Stoots)
 
-Using the move account settings, you can trigger the migration of your GoToSocial account to the given target account URI.
+Using the move account settings, you can trigger the migration of your Stoots account to the given target account URI.
 
 In order for the move to be successful:
 
@@ -35,7 +35,7 @@ If necessary, you can retry an account move using the same target account URI. T
 
 !!! danger "Moving your account is an irreversible, permanent action!"
     
-    From the moment you trigger an account move from GoToSocial, you will have only basic read- and delete-level permissions on the account you've moved from.
+    From the moment you trigger an account move from Stoots, you will have only basic read- and delete-level permissions on the account you've moved from.
     
     You will still be able to log in to your old account and see your own posts, faves, bookmarks, blocks, and lists.
     
@@ -45,11 +45,11 @@ If necessary, you can retry an account move using the same target account URI. T
     
     Additionally, you will not be able to view any timelines (home, tag, public, list), or use the search functionality.
 
-## Move an account to your GoToSocial account (move *to* GoToSocial)
+## Move an account to your Stoots account (move *to* Stoots)
 
-To successfully trigger the migration of another account to your GoToSocial account, you must first create an **alias** linking your GoToSocial account back to the account you want to move from, to indicate to the account you're moving from that you also own the GoToSocial account you want to move to.
+To successfully trigger the migration of another account to your Stoots account, you must first create an **alias** linking your Stoots account back to the account you want to move from, to indicate to the account you're moving from that you also own the Stoots account you want to move to.
 
-To do this, you must first log in to the GoToSocial settings panel with your GoToSocial account. Eg., if your GoToSocial instance is at `https://example.org`, you should log in to the settings panel at `https://example.org/settings`.
+To do this, you must first log in to the Stoots settings panel with your Stoots account. Eg., if your Stoots instance is at `https://example.org`, you should log in to the settings panel at `https://example.org/settings`.
 
 From there, go to the "Migration" section, and look at the "Alias Account" subsection:
 
@@ -61,18 +61,18 @@ For example, if you are moving **from** the account "@dumpsterqueer" which is on
 
 Once you have entered your alias, click the "Save account aliases" button. If all goes well, a tick will be shown on the button. If not, an error will be shown which should help you figure out what went wrong.
 
-Once you have created the account alias from your GoToSocial account, pointing back to the account you wish to move **from**, you can use the settings panel on the other account's instance to trigger the move to your GoToSocial account.
+Once you have created the account alias from your Stoots account, pointing back to the account you wish to move **from**, you can use the settings panel on the other account's instance to trigger the move to your Stoots account.
 
 On Mastodon, the "Account migration" settings section looks something like this:
 
 ![The Mastodon "Account migration" settings page.](../public/migration-mastodon.png)
 
-If you were moving to a GoToSocial account from a Mastodon account, you would fill in the "Handle of the new account" field with the `@[username]@[domain]` value of your GoToSocial account. For example, if your GoToSocial account has username "@someone" and it's on the instance "example.org", you would enter `@someone@example.org` here.
+If you were moving to a Stoots account from a Mastodon account, you would fill in the "Handle of the new account" field with the `@[username]@[domain]` value of your Stoots account. For example, if your Stoots account has username "@someone" and it's on the instance "example.org", you would enter `@someone@example.org` here.
 
-Once you have triggered the move from your other account to your GoToSocial account, the only thing you have left to do is accept follow requests from your old account's followers on your new (GoToSocial) account.
-
-!!! tip
-    To save yourself some trouble, consider setting your GoToSocial account to not require approval for new follow requests, just before triggering the migration. Once the migration is complete, turn approval of follow requests back on. Otherwise, you will have to manually approve every migrated follower from your old account.
+Once you have triggered the move from your other account to your Stoots account, the only thing you have left to do is accept follow requests from your old account's followers on your new (Stoots) account.
 
 !!! tip
-    After moving your account, you may wish to import your list of followed accounts from your previous account into your GoToSocial account. [See here](./settings.md#import) for details on how to do this via the settings panel.
+    To save yourself some trouble, consider setting your Stoots account to not require approval for new follow requests, just before triggering the migration. Once the migration is complete, turn approval of follow requests back on. Otherwise, you will have to manually approve every migrated follower from your old account.
+
+!!! tip
+    After moving your account, you may wish to import your list of followed accounts from your previous account into your Stoots account. [See here](./settings.md#import) for details on how to do this via the settings panel.

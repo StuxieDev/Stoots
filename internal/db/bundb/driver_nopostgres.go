@@ -28,5 +28,5 @@ import (
 )
 
 func pgConn(ctx context.Context) (*sql.DB, func() schema.Dialect, error) {
-	return nil, nil, errors.New("gotosocial was compiled without postgres support")
+	return nil, nil, errors.New("stoots was compiled without postgres support")
 }

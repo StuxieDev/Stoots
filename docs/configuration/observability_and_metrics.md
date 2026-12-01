@@ -2,7 +2,7 @@
 
 These settings let you tune and configure certain observability related behaviours.
 
-GoToSocial uses OpenTelemetry. The metrics and trace exporters can be configured using the standard OpenTelemetry SDK environment variables. For a full reference, see [the OpenTelemetry docs](https://opentelemetry.io/docs/languages/sdk-configuration/).
+Stoots uses OpenTelemetry. The metrics and trace exporters can be configured using the standard OpenTelemetry SDK environment variables. For a full reference, see [the OpenTelemetry docs](https://opentelemetry.io/docs/languages/sdk-configuration/).
 
 ## Metrics
 
@@ -10,7 +10,7 @@ Before enabling metrics, [read the guide](../advanced/metrics.md) and ensure you
 
 If you want to expose metrics with (basic) authentication, you'll need to do this with a reverse proxy.
 
-For more information and examples, see the [GtS metrics documentation](https://docs.gotosocial.org/en/latest/advanced/metrics/). 
+For more information and examples, see the [Stoots metrics documentation](https://docs.stoots.stuxie.dev/advanced/metrics/). 
 
 ## Settings
 
@@ -54,9 +54,9 @@ tracing-enabled: false
 # - OTEL_EXPORTER_PROMETHEUS_HOST
 # - OTEL_EXPORTER_PROMETHEUS_PORT
 #
-# For more information, see the GtS metrics documentation here:
+# For more information, see the Stoots metrics documentation here:
 #
-# https://docs.gotosocial.org/en/latest/advanced/metrics/
+# https://docs.stoots.stuxie.dev/advanced/metrics/
 #
 # Default: false
 metrics-enabled: false

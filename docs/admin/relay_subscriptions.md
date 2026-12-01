@@ -2,7 +2,7 @@
 
 ![Admin relay subscription details, showing a relay subscription and matchers.](../public/admin-settings-relay-subscription.png)
 
-GoToSocial allows you (as admin) to create subscriptions to ActivityPub relays in order to populate your instance with posts that you may not otherwise have seen by just following other accounts across the fediverse.
+Stoots allows you (as admin) to create subscriptions to ActivityPub relays in order to populate your instance with posts that you may not otherwise have seen by just following other accounts across the fediverse.
 
 !!! warning
     Relay subscriptions are useful for populating your instance with posts, but bear in mind that more posts stored on your instance means more storage space used. If you subscribe your instance to a busy relay, expect your storage requirements to increase significantly!
@@ -43,10 +43,10 @@ The flag checkboxes allow you to customize which posts should be ingested by the
 <dl>
 
     <dt><strong>Ingest public visibility posts:</strong></dt>
-    <dd>By checking this flag, you instruct GoToSocial to ingest Public posts via this relay subscription. If the box is not checked, then posts with Public visibility will never be ingested by the relay subscription.</dd>
+    <dd>By checking this flag, you instruct Stoots to ingest Public posts via this relay subscription. If the box is not checked, then posts with Public visibility will never be ingested by the relay subscription.</dd>
 
     <dt><strong>Ingest unlisted visibility posts:</strong></dt>
-    <dd>By checking this flag, you instruct GoToSocial to ingest Unlisted (aka Unlocked, aka Quiet Public) posts via this relay subscription. If the box is not checked, then posts with Unlisted visibility will never be ingested by the relay subscription.</dd>
+    <dd>By checking this flag, you instruct Stoots to ingest Unlisted (aka Unlocked, aka Quiet Public) posts via this relay subscription. If the box is not checked, then posts with Unlisted visibility will never be ingested by the relay subscription.</dd>
 
     <dt><strong>Never ingest posts marked as sensitive:</strong></dt>
     <dd>With this flag checked, this relay subscription will <em>never</em> ingest a post that was marked as sensitive by the author, even if such a post would normally be matched and ingested.</dd>
@@ -55,10 +55,10 @@ The flag checkboxes allow you to customize which posts should be ingested by the
     <dd>With this flag checked, this relay subscription will <em>never</em> ingest a post that has media attachments, even if such a post would normally be matched and ingested. This can be useful to avoid ballooning an instance's storage size when it subscribes to a relay that has lots of media posts.</dd>
 
     <dt><strong>Never ingest replies/comments:</strong></dt>
-    <dd>With this flag checked, this relay subscription will <em>never</em> ingest replies or comments that are forwarded to it by the relay. In this context, a reply or comment is a post that replies to the post of another author. Note that even if you check this flag, GoToSocial will still try to dereference comments on top-level posts or self-reply thread posts that are sent to it by the relay.</dd>
+    <dd>With this flag checked, this relay subscription will <em>never</em> ingest replies or comments that are forwarded to it by the relay. In this context, a reply or comment is a post that replies to the post of another author. Note that even if you check this flag, Stoots will still try to dereference comments on top-level posts or self-reply thread posts that are sent to it by the relay.</dd>
 
     <dt><strong>Match posts by default:</strong></dt>
-    <dd>With this flag checked, you tell GoToSocial that all posts sent to it via this relay subscription should be matched by default. In other words, any posts (of appropriate visibilities) that are not ignored because of other flags will be ingested, unless their content is matched by an exclude matcher. With the flag unchecked, posts will only be ingested if their content is matched by one or more matchers.</dd>
+    <dd>With this flag checked, you tell Stoots that all posts sent to it via this relay subscription should be matched by default. In other words, any posts (of appropriate visibilities) that are not ignored because of other flags will be ingested, unless their content is matched by an exclude matcher. With the flag unchecked, posts will only be ingested if their content is matched by one or more matchers.</dd>
 
 </dl>
 

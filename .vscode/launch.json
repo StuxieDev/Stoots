@@ -6,7 +6,7 @@
 			"type": "go",
 			"request": "launch",
 			"mode": "debug",
-			"program": "${workspaceFolder}/cmd/gotosocial",
+			"program": "${workspaceFolder}/cmd/stoots",
 			"args": [
 				"testrig", "start"
 			],
