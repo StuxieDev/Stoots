@@ -1,0 +1,70 @@
+name: Image
+
+# Builds the fork's Docker image: GoToSocial's official image for the given release,
+# with its gotosocial binary replaced by one built from this branch. The web assets
+# are GoToSocial's own, unchanged. Published to ghcr.io/stuxiedev/gotosocial:<version>.
+#
+# Run it by hand from the Actions tab, giving the GoToSocial release to build on.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: GoToSocial release to build on (e.g. 0.22.3)
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Test the alias fix
+        env:
+          GTS_DB_TYPE: sqlite
+          GTS_DB_ADDRESS: ":memory:"
+        run: go test -tags "netgo osusergo static_build" -count 1 ./internal/federation/dereferencing/
+
+      - name: Build gotosocial
+        env:
+          VERSION: ${{ inputs.version }}+stuxiedev
+        run: ./scripts/build.sh
+
+      - name: Write the Dockerfile
+        run: |
+          cat > Dockerfile.fork <<DOCKERFILE
+          FROM docker.io/superseriousbusiness/gotosocial:${{ inputs.version }}
+          COPY --chown=1000:1000 gotosocial /gotosocial/gotosocial
+          DOCKERFILE
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        id: push
+        with:
+          context: .
+          file: Dockerfile.fork
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/stuxiedev/gotosocial:${{ inputs.version }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/StuxieDev/gotosocial
+            org.opencontainers.image.description=GoToSocial ${{ inputs.version }} with a webfinger alias fix
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+
+      - name: Summary
+        run: |
+          echo "Published ghcr.io/stuxiedev/gotosocial:${{ inputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Pinned: ghcr.io/stuxiedev/gotosocial@${{ steps.push.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
