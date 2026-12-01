@@ -47,7 +47,7 @@ type Account struct {
 	UpdatedAt time.Time `bun:"type:timestamptz,nullzero,notnull,default:current_timestamp"`
 
 	// Datetime when the account was last fetched /
-	// dereferenced by this GoToSocial instance.
+	// dereferenced by this Stoots instance.
 	FetchedAt time.Time `bun:"type:timestamptz,nullzero"`
 
 	// Username of the account.

@@ -1,10 +1,6 @@
-The following files and subdirectories in this directory are licensed under the Creative Commons Attribution-ShareAlike 4.0 International License:
+The Stoots name and the following files in this directory are © 2026 StuxieDev, all rights reserved. They are not covered by the GNU AGPL that covers the rest of Stoots, and may not be used for other projects without permission:
 
-- logo.png (sloth logo)
-- logo.webp (sloth logo)
-- logo.svg (sloth logo)
+- logo.png, logo.webp, logo.svg (Stoots logo)
 - ./default_avatars/* (all default avatars)
-
-To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/4.0/ or send a letter to Creative Commons, PO Box 1866, Mountain View, CA 94042, USA.
 
 The plyr.svg file is MIT licensed, and can be found at https://github.com/sampotts/plyr

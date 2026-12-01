@@ -147,7 +147,7 @@ func drainToTmp(rc io.ReadCloser) (string, error) {
 	// Open new temporary file.
 	tmp, err = os.CreateTemp(
 		tmpdir,
-		"gotosocial-*",
+		"stoots-*",
 	)
 	if err != nil {
 		return "", err

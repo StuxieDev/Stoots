@@ -64,7 +64,7 @@ func (t *transport) DereferenceInstance(ctx context.Context, iri *url.URL) (*gts
 	// Try to dereference using /api/v1/instance.
 	//
 	// This will only work with Mastodon-api compatible
-	// instances: Mastodon, some Pleroma instances, GoToSocial.
+	// instances: Mastodon, some Pleroma instances, Stoots.
 	log.Debugf(ctx, "trying to dereference instance %s by /api/v1/instance", iri.Host)
 	i, err = t.dereferenceByAPIV1Instance(ctx, iri, robotsTxt)
 	if err == nil {

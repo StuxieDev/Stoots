@@ -3,7 +3,7 @@ location:
     - path: ssh://<find it in your provider control panel>
       label: <anything but typically the provider, for example borgbase>
   patterns_from:
-  - /etc/borgmatic/gotosocial_patterns
+  - /etc/borgmatic/stoots_patterns
 
 storage:
   compression: auto,zstd
@@ -18,9 +18,9 @@ retention:
 
 hooks:
   before_backup:
-      - /usr/bin/systemctl stop gotosocial
+      - /usr/bin/systemctl stop stoots
   after_backup:
-      - /usr/bin/systemctl start gotosocial
+      - /usr/bin/systemctl start stoots
   sqlite_databases:
-    - name: gotosocial
+    - name: stoots
       path: /path/to/sqlite.db

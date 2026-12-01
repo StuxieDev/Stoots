@@ -2,7 +2,7 @@
 # This will be automatically picked up when golangci-lint is invoked.
 # For all config options, see https://golangci-lint.run/usage/configuration/#config-file
 #
-# For GoToSocial we mostly take the default linters, but we add a few to catch style issues as well.
+# For Stoots we mostly take the default linters, but we add a few to catch style issues as well.
 
 version: "2"
 # options for analysis running
@@ -21,9 +21,14 @@ linters:
   settings:
     # https://golangci-lint.run/usage/linters/#goheader
     goheader:
+      # Files from GoToSocial keep their authors' notice; new Stoots files carry StuxieDev's.
+      values:
+        regexp:
+          PROGRAM: GoToSocial|Stoots
+          AUTHORS: GoToSocial Authors admin@gotosocial\.org|StuxieDev hello@stuxie\.dev
       template: |-
-        GoToSocial
-        Copyright (C) GoToSocial Authors admin@gotosocial.org
+        {{ PROGRAM }}
+        Copyright (C) {{ AUTHORS }}
         SPDX-License-Identifier: AGPL-3.0-or-later
 
         This program is free software: you can redistribute it and/or modify

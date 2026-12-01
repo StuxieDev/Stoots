@@ -15,11 +15,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-// GoToSocial Swagger documentation.
+// Stoots Swagger documentation.
 //
-// This document describes the GoToSocial HTTP API.
+// This document describes the Stoots HTTP API.
 //
-// For information on how to authenticate with the API using an OAuth access token, see the documentation here: https://docs.gotosocial.org/en/latest/api/authentication/.
+// For information on how to authenticate with the API using an OAuth access token, see the documentation here: https://docs.stoots.stuxie.dev/api/authentication/.
 //
 // Available scopes are:
 //
@@ -83,7 +83,7 @@
 //	Version: REPLACE_ME
 //	Host: example.org
 //	License: AGPL3 https://www.gnu.org/licenses/agpl-3.0.en.html
-//	Contact: GoToSocial Authors <admin@gotosocial.org>
+//	Contact: StuxieDev <hello@stuxie.dev>
 //
 //	SecurityDefinitions:
 //	  OAuth2 Bearer:

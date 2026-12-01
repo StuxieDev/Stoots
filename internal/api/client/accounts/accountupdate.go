@@ -129,7 +129,7 @@ import (
 //		description: >-
 //			FileName of the theme to use when rendering this account's profile or statuses.
 //			The theme must exist on this server, as indicated by /api/v1/accounts/themes.
-//			Empty string unsets theme and returns to the default GoToSocial theme.
+//			Empty string unsets theme and returns to the default Stoots theme.
 //		type: string
 //	-
 //		name: custom_css

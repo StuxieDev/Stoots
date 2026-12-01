@@ -1,10 +1,10 @@
+.git
 .github
 .vscode
-archive
 dist
-docs
+site
 example
-scripts
 test
-testrig
-vendor
+web/source/node_modules
+docs/*
+!docs/*.go

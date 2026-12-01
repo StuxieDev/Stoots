@@ -24,7 +24,7 @@ If you want to match the keyword as a whole word, tick the "Match whole word" ch
 Keyword matches are made against a post's content *and* its content warning (if present).
 
 !!! tip "Matching hashtags"
-    You can also match hashtags by prefacing a keyword with a hash symbol, so you could match all posts that use the hashtag "GoToSocial" by creating a whole-word matcher with keyword `#GoToSocial`.
+    You can also match hashtags by prefacing a keyword with a hash symbol, so you could match all posts that use the hashtag "Stoots" by creating a whole-word matcher with keyword `#Stoots`.
 
 To create an exclude matcher, tick the checkbox "Exclude posts matched by this matcher" when creating a new matcher. When a post matches an exclude matcher, it is *never* relayed, even if other matchers would include it, or the relay connection matches all posts by default.
 <!--relay-matchers-end-->

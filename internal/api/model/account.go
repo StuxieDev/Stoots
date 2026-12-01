@@ -334,14 +334,14 @@ type AccountAliasRequest struct {
 // swagger:model accountDisplayRole
 type AccountDisplayRole struct {
 	// ID of the role.
-	// Not used by GotoSocial, but we set it to the role name, just in case a client expects a unique ID.
+	// Not used by Stoots, but we set it to the role name, just in case a client expects a unique ID.
 	ID string `json:"id"`
 
 	// Name of the role.
 	Name AccountRoleName `json:"name"`
 
 	// Color is a 6-digit CSS-style hex color code with leading `#`, or an empty string if this role has no color.
-	// Since GotoSocial doesn't use role colors, we leave this empty.
+	// Since Stoots doesn't use role colors, we leave this empty.
 	Color string `json:"color"`
 }
 
@@ -355,7 +355,7 @@ type AccountRole struct {
 	Permissions AccountRolePermissions `json:"permissions"`
 
 	// Highlighted indicates whether the role is publicly visible on the user profile.
-	// This is always true for GotoSocial's built-in admin and moderator roles, and false otherwise.
+	// This is always true for Stoots's built-in admin and moderator roles, and false otherwise.
 	Highlighted bool `json:"highlighted"`
 }
 
@@ -372,7 +372,7 @@ const (
 )
 
 // AccountRolePermissions is a bitmap representing a set of user permissions.
-// It's used for Mastodon API compatibility: internally, GotoSocial only tracks admins and moderators.
+// It's used for Mastodon API compatibility: internally, Stoots only tracks admins and moderators.
 //
 // swagger:type string
 type AccountRolePermissions int
@@ -410,11 +410,11 @@ const (
 	AccountRolePermissionsNone AccountRolePermissions = 0
 	// AccountRolePermissionsAdministrator ignores all permission checks.
 	AccountRolePermissionsAdministrator AccountRolePermissions = 1 << (iota - 1)
-	// AccountRolePermissionsDevops is not used by GotoSocial.
+	// AccountRolePermissionsDevops is not used by Stoots.
 	AccountRolePermissionsDevops
-	// AccountRolePermissionsViewAuditLog is not used by GotoSocial.
+	// AccountRolePermissionsViewAuditLog is not used by Stoots.
 	AccountRolePermissionsViewAuditLog
-	// AccountRolePermissionsViewDashboard is not used by GotoSocial.
+	// AccountRolePermissionsViewDashboard is not used by Stoots.
 	AccountRolePermissionsViewDashboard
 	// AccountRolePermissionsManageReports indicates that the user can view and resolve reports.
 	AccountRolePermissionsManageReports
@@ -424,27 +424,27 @@ const (
 	AccountRolePermissionsManageSettings
 	// AccountRolePermissionsManageBlocks indicates that the user can manage non-federation blocks, currently including HTTP header blocks.
 	AccountRolePermissionsManageBlocks
-	// AccountRolePermissionsManageTaxonomies is not used by GotoSocial.
+	// AccountRolePermissionsManageTaxonomies is not used by Stoots.
 	AccountRolePermissionsManageTaxonomies
-	// AccountRolePermissionsManageAppeals is not used by GotoSocial.
+	// AccountRolePermissionsManageAppeals is not used by Stoots.
 	AccountRolePermissionsManageAppeals
 	// AccountRolePermissionsManageUsers indicates that the user can view user details and perform user moderation actions.
 	AccountRolePermissionsManageUsers
-	// AccountRolePermissionsManageInvites is not used by GotoSocial.
+	// AccountRolePermissionsManageInvites is not used by Stoots.
 	AccountRolePermissionsManageInvites
 	// AccountRolePermissionsManageRules indicates that the user can edit instance rules.
 	AccountRolePermissionsManageRules
-	// AccountRolePermissionsManageAnnouncements is not used by GotoSocial.
+	// AccountRolePermissionsManageAnnouncements is not used by Stoots.
 	AccountRolePermissionsManageAnnouncements
 	// AccountRolePermissionsManageCustomEmojis indicates that the user can edit custom emoji.
 	AccountRolePermissionsManageCustomEmojis
-	// AccountRolePermissionsManageWebhooks is not used by GotoSocial.
+	// AccountRolePermissionsManageWebhooks is not used by Stoots.
 	AccountRolePermissionsManageWebhooks
-	// AccountRolePermissionsInviteUsers is not used by GotoSocial.
+	// AccountRolePermissionsInviteUsers is not used by Stoots.
 	AccountRolePermissionsInviteUsers
-	// AccountRolePermissionsManageRoles is not used by GotoSocial.
+	// AccountRolePermissionsManageRoles is not used by Stoots.
 	AccountRolePermissionsManageRoles
-	// AccountRolePermissionsManageUserAccess is not used by GotoSocial.
+	// AccountRolePermissionsManageUserAccess is not used by Stoots.
 	AccountRolePermissionsManageUserAccess
 	// AccountRolePermissionsDeleteUserData indicates that the user can permanently delete user data.
 	AccountRolePermissionsDeleteUserData
@@ -452,7 +452,7 @@ const (
 	// FUTURE: If we decide to assign our own permissions bits,
 	// they should start at the other end of the int to avoid conflicts with future Mastodon permissions.
 
-	// AccountRolePermissionsForAdminRole includes all of the permissions assigned to GotoSocial's built-in administrator role.
+	// AccountRolePermissionsForAdminRole includes all of the permissions assigned to Stoots's built-in administrator role.
 	AccountRolePermissionsForAdminRole = AccountRolePermissionsAdministrator |
 		AccountRolePermissionsManageReports |
 		AccountRolePermissionsManageFederation |
@@ -463,7 +463,7 @@ const (
 		AccountRolePermissionsManageCustomEmojis |
 		AccountRolePermissionsDeleteUserData
 
-	// AccountRolePermissionsForModeratorRole includes all of the permissions assigned to GotoSocial's built-in moderator role.
+	// AccountRolePermissionsForModeratorRole includes all of the permissions assigned to Stoots's built-in moderator role.
 	// (Currently, there aren't any.)
 	AccountRolePermissionsForModeratorRole = AccountRolePermissionsNone
 )

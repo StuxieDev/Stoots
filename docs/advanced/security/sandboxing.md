@@ -1,9 +1,9 @@
 # Application sandboxing
 
-By sandboxing the GoToSocial binary it's possible to control which parts of the system GoToSocial can access, and limit which things it can read and write. This can be helpful to ensure that even in the face of a security issue in GoToSocial, an attacker is severely hindered in escalating their privileges and gaining a foothold on your system.
+By sandboxing the Stoots binary it's possible to control which parts of the system Stoots can access, and limit which things it can read and write. This can be helpful to ensure that even in the face of a security issue in Stoots, an attacker is severely hindered in escalating their privileges and gaining a foothold on your system.
 
 !!! note
-    As GoToSocial is still early in its development, the sandboxing policies we ship may get out of date. If you happen to run into this, please raise an issue on the issue tracker or better yet submit a PR to help us fix it.
+    As Stoots is still early in its development, the sandboxing policies we ship may get out of date. If you happen to run into this, please raise an issue on the issue tracker or better yet submit a PR to help us fix it.
 
 Different distributions have different sandboxing mechanisms they prefer and support:
 
@@ -11,28 +11,28 @@ Different distributions have different sandboxing mechanisms they prefer and sup
 * **SELinux** for the Red Hat/Fedora/CentOS family of distributions or Gentoo
 
 !!! warning "Containers and sandboxing"
-    Running GoToSocial as a container does not in and of itself provide much additional security. Despite their name, "containers do not contain". Containers are a distribution mechanism, not a security sandbox. To further secure your container you can instruct the container runtime to load the AppArmor profile and look into limiting which syscalls can be used using a seccomp profile.
+    Running Stoots as a container does not in and of itself provide much additional security. Despite their name, "containers do not contain". Containers are a distribution mechanism, not a security sandbox. To further secure your container you can instruct the container runtime to load the AppArmor profile and look into limiting which syscalls can be used using a seccomp profile.
 
 ## AppArmor
 
-We ship an example AppArmor policy for GoToSocial, which you can retrieve and install as follows:
+We ship an example AppArmor policy for Stoots, which you can retrieve and install as follows:
 
 ```sh
-$ curl -LO 'https://codeberg.org/superseriousbusiness/gotosocial/raw/main/example/apparmor/gotosocial'
-$ sudo install -o root -g root gotosocial /etc/apparmor.d/gotosocial
-$ sudo apparmor_parser -Kr /etc/apparmor.d/gotosocial
+$ curl -LO 'https://github.com/StuxieDev/Stoots/raw/main/example/apparmor/stoots'
+$ sudo install -o root -g root stoots /etc/apparmor.d/stoots
+$ sudo apparmor_parser -Kr /etc/apparmor.d/stoots
 ```
 
 !!! tip
     The provided AppArmor example is just intended to get you started. It will still need to be edited depending on your exact setup; consult the comments in the example profile file for more information.
 
-With the policy installed, you'll need to configure your system to use it to constrain the permissions GoToSocial has.
+With the policy installed, you'll need to configure your system to use it to constrain the permissions Stoots has.
 
 You can disable the policy like this:
 
 ```sh
-$ sudo apparmor_parser -R /etc/apparmor.d/gotosocial
-$ sudo rm -vi /etc/apparmor.d/gotosocial
+$ sudo apparmor_parser -R /etc/apparmor.d/stoots
+$ sudo rm -vi /etc/apparmor.d/stoots
 ```
 Don't forget to roll back any configuration changes you made that load the AppArmor policy.
 
@@ -43,14 +43,14 @@ Add the following to the systemd service, or create an override:
 ```ini
 [Service]
 ...
-AppArmorProfile=gotosocial
+AppArmorProfile=stoots
 ```
 
-Reload systemd and restart GoToSocial:
+Reload systemd and restart Stoots:
 
 ```
 $ systemctl daemon-reload
-$ systemctl restart gotosocial
+$ systemctl restart stoots
 ```
 
 ### Containers
@@ -62,17 +62,17 @@ When using our example Compose file, you can tell it to load the AppArmor policy
 
 ```yaml
 services:
-  gotosocial:
+  stoots:
     ...
     security_opt:
-      - apparmor=gotosocial
+      - apparmor=stoots
 ```
 
-When launching the container with `docker run` or `podman run`, you'll need the `--security-opt="apparmor=gotosocial"` command line flag.
+When launching the container with `docker run` or `podman run`, you'll need the `--security-opt="apparmor=stoots"` command line flag.
 
 ## SELinux
 
 !!! note
-    SELinux can only be used in combination with the [binary installation](../../getting_started/installation/metal.md) method. SELinux cannot be used to constrain GoToSocial when running in a container.
+    SELinux can only be used in combination with the [binary installation](../../getting_started/installation/metal.md) method. SELinux cannot be used to constrain Stoots when running in a container.
 
-The SELinux policy is maintained by the community in the [`lzap/gotosocial-selinux`](https://github.com/lzap/gotosocial-selinux) repository on GitHub. Make sure to read its documentation, review the policy before using it and use their issue tracker for any support requests around the SELinux policy.
+The SELinux policy is maintained by the community in the [`lzap/stoots-selinux`](https://github.com/lzap/gotosocial-selinux) repository on GitHub. Make sure to read its documentation, review the policy before using it and use their issue tracker for any support requests around the SELinux policy.

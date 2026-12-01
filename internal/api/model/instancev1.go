@@ -28,7 +28,7 @@ type InstanceV1 struct {
 	// example: example.org
 	AccountDomain string `json:"account_domain,omitempty"`
 	// The title of the instance.
-	// example: GoToSocial Example Instance
+	// example: Stoots Example Instance
 	Title string `json:"title,omitempty"`
 	// Description of the instance.
 	//
@@ -51,7 +51,7 @@ type InstanceV1 struct {
 	// An email address that may be used for inquiries.
 	// example: admin@example.org
 	Email string `json:"email"`
-	// The version of GoToSocial installed on the instance.
+	// The version of Stoots installed on the instance.
 	//
 	// This will contain at least a semantic version number.
 	//

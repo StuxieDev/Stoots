@@ -1,13 +1,13 @@
 # Caching assets and media
 
-When you've configured your GoToSocial instance with local storage for media, you can use your [reverse proxy](../../getting_started/reverse_proxy/index.md) to serve these files directly and cache them. This avoids hitting GoToSocial for these requests and reverse proxies can typically serve assets faster than GoToSocial.
+When you've configured your Stoots instance with local storage for media, you can use your [reverse proxy](../../getting_started/reverse_proxy/index.md) to serve these files directly and cache them. This avoids hitting Stoots for these requests and reverse proxies can typically serve assets faster than Stoots.
 
-You can also use your reverse proxy to cache the GoToSocial web UI assets, like the CSS and images it uses.
+You can also use your reverse proxy to cache the Stoots web UI assets, like the CSS and images it uses.
 
 When using a [split domain](../host-account-domain.md) deployment style, you need to ensure you configure caching of the assets and media on the host domain.
 
 !!! warning "Media pruning"
-    If you've configured media pruning, you need to ensure that when media is not found on disk the request is still sent on to GoToSocial. This will ensure the media is fetched again from the remote instance and subsequent requests for this media will then be handled by your reverse proxy again.
+    If you've configured media pruning, you need to ensure that when media is not found on disk the request is still sent on to Stoots. This will ensure the media is fetched again from the remote instance and subsequent requests for this media will then be handled by your reverse proxy again.
 
 ## Endpoints
 
@@ -27,12 +27,12 @@ The filesystem location of `/assets` is defined by the [`web-asset-base-dir`](..
 	breakage from having two header lines. `Header set` defaults
 	to ` onsuccess`, so it is also not added to error responses.
 
-	Assuming your GtS installation is rooted in `/opt/GtS` with a
+	Assuming your Stoots installation is rooted in `/opt/Stoots` with a
 	`storage` subdirectory, and the webserver has been given access,
 	add the following section to the vhost:
 
 	```apacheconf
-	<Directory /opt/GtS/web/assets>
+	<Directory /opt/Stoots/web/assets>
 		Options None
 		AllowOverride None
 		Require all granted
@@ -40,9 +40,9 @@ The filesystem location of `/assets` is defined by the [`web-asset-base-dir`](..
 		ExpiresDefault A300
 		Header set Cache-Control "public, max-age=300"
 	</Directory>
-	RewriteRule "^/assets/(.*)$" "/opt/GtS/web/assets/$1" [L]
+	RewriteRule "^/assets/(.*)$" "/opt/Stoots/web/assets/$1" [L]
 
-	<Directory /opt/GtS/storage>
+	<Directory /opt/Stoots/storage>
 		Options None
 		AllowOverride None
 		Require all granted
@@ -50,8 +50,8 @@ The filesystem location of `/assets` is defined by the [`web-asset-base-dir`](..
 		ExpiresDefault A604800
 		Header set Cache-Control "private, immutable, max-age=604800"
 	</Directory>
-	RewriteCond "/opt/GtS/storage/$1" -f
-	RewriteRule "^/fileserver/(.*)$" "/opt/GtS/storage/$1" [L]
+	RewriteCond "/opt/Stoots/storage/$1" -f
+	RewriteRule "^/fileserver/(.*)$" "/opt/Stoots/storage/$1" [L]
 	```
 
 	The trick here is that, in an Apache 2-based reverse proxy setup…
@@ -123,7 +123,7 @@ The filesystem location of `/assets` is defined by the [`web-asset-base-dir`](..
 	}
 	```
 
-	The `/fileserver` location is a bit special. When we fail to fetch the media from disk, we want to proxy the request on to GoToSocial so it can try and fetch it. The `try_files` directive can't take a `proxy_pass` itself so instead we created the named `@fileserver` location that we pass in last to `try_files`.
+	The `/fileserver` location is a bit special. When we fail to fetch the media from disk, we want to proxy the request on to Stoots so it can try and fetch it. The `try_files` directive can't take a `proxy_pass` itself so instead we created the named `@fileserver` location that we pass in last to `try_files`.
 
 	!!! bug "Trailing slashes"
 		The trailing slashes in the `location` directives and the `alias` are significant, do not remove those.

@@ -65,7 +65,7 @@ func SessionName() (string, error) {
 		return "", fmt.Errorf("could not convert %s to punycode: %s", strippedHostname, err)
 	}
 
-	return fmt.Sprintf("gotosocial-%s", punyHostname), nil
+	return fmt.Sprintf("stoots-%s", punyHostname), nil
 }
 
 // Session returns a new gin middleware that implements session cookies using the given sessionName, authentication

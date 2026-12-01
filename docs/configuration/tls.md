@@ -19,7 +19,7 @@ Note that when using TLS files loaded from disk you are responsible for restarti
 
 # Bool. Whether or not letsencrypt should be enabled for the server.
 # If false, the rest of the settings here will be ignored.
-# If you serve GoToSocial behind a reverse proxy like nginx or traefik, leave this turned off.
+# If you serve Stoots behind a reverse proxy like nginx or traefik, leave this turned off.
 # If you don't, then turn it on so that you can use https.
 # Options: [true, false]
 # Default: false
@@ -36,10 +36,10 @@ letsencrypt-port: 80
 # String. Directory in which to store LetsEncrypt certificates.
 # It is a good move to make this a sub-path within your storage directory, as it makes
 # backup easier, but you might wish to move them elsewhere if they're also accessed by other services.
-# In any case, make sure GoToSocial has permissions to write to / read from this directory.
-# Examples: ["/home/gotosocial/storage/certs", "/acmecerts"]
-# Default: "/gotosocial/storage/certs"
-letsencrypt-cert-dir: "/gotosocial/storage/certs"
+# In any case, make sure Stoots has permissions to write to / read from this directory.
+# Examples: ["/home/stoots/storage/certs", "/acmecerts"]
+# Default: "/stoots/storage/certs"
+letsencrypt-cert-dir: "/stoots/storage/certs"
 
 # String. Email address to use when registering LetsEncrypt certs.
 # Most likely, this will be the email address of the instance administrator.
@@ -54,13 +54,13 @@ letsencrypt-email-address: ""
 
 # String. Path to a PEM-encoded file on disk that includes the certificate chain
 # and the public key
-# Examples: ["/gotosocial/storage/certs/chain.pem"]
+# Examples: ["/stoots/storage/certs/chain.pem"]
 # Default: ""
 tls-certificate-chain: ""
 
 # String. Path to a PEM-encoded file on disk containing the private key for the
 # associated tls-certificate-chain
-# Examples: ["/gotosocial/storage/certs/private.pem"]
+# Examples: ["/stoots/storage/certs/private.pem"]
 # Default: ""
 tls-certificate-key: ""
 ```

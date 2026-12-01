@@ -6,9 +6,9 @@ It can be helpful to deploy tools that monitor your log files for certain patter
 
 ## Ports
 
-For GoToSocial, you'll want to ensure port `443` remains open. Without it, nobody will be able to reach your instance. Federation will fail and client apps won't be able to work at all.
+For Stoots, you'll want to ensure port `443` remains open. Without it, nobody will be able to reach your instance. Federation will fail and client apps won't be able to work at all.
 
-If you [provision TLS certificates](../certificates.md) using ACME or GoToSocial's built-in Lets Encrypt support, you'll also need port `80` to be open.
+If you [provision TLS certificates](../certificates.md) using ACME or Stoots's built-in Lets Encrypt support, you'll also need port `80` to be open.
 
 In order to access your instance over SSH, you'll need to keep the port your SSH daemon is bound on open too. By default this is port `22`.
 
@@ -91,7 +91,7 @@ statusCode=401 path=/auth/sign_in clientIP=<HOST> .* msg=\"Unauthorized:
 
 ## IP blocking
 
-GoToSocial implements rate-limiting in order to try and protect your instance from one party taking up all your processing capacity. However, if you know this traffic isn't legitimate or coming from an instance you don't wish to federate with anyway, you can block the IP(s) the traffic is originating from instead and spare GoToSocial from having to do any work.
+Stoots implements rate-limiting in order to try and protect your instance from one party taking up all your processing capacity. However, if you know this traffic isn't legitimate or coming from an instance you don't wish to federate with anyway, you can block the IP(s) the traffic is originating from instead and spare Stoots from having to do any work.
 
 ### Linux
 

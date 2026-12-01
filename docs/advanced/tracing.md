@@ -1,6 +1,6 @@
 # Tracing
 
-GoToSocial comes with [OpenTelemetry][otel] based tracing built-in. It's not wired through every function, but our HTTP handlers and database library will create spans that may help you debug issues.
+Stoots comes with [OpenTelemetry][otel] based tracing built-in. It's not wired through every function, but our HTTP handlers and database library will create spans that may help you debug issues.
 
 ## Enabling tracing
 
@@ -18,7 +18,7 @@ Please be aware that while the example configuration we provide can be used safe
 
 ## Querying and visualising traces
 
-Once you execute a few queries against your instance, you'll be able to find them in Grafana. You can use the Explore tab and pick Tempo as the datasource. Because our example configuration for Grafana enables [TraceQL][traceql], the Explore tab will have the TraceQL query type selected by default. You can switch to "Search" instead and find all traces emitted by GoToSocial under the "GoToSocial" service name.
+Once you execute a few queries against your instance, you'll be able to find them in Grafana. You can use the Explore tab and pick Tempo as the datasource. Because our example configuration for Grafana enables [TraceQL][traceql], the Explore tab will have the TraceQL query type selected by default. You can switch to "Search" instead and find all traces emitted by Stoots under the "Stoots" service name.
 
 Using TraceQL, a simple query to find all traces related to requests to `/api/v1/instance` would look like this:
 
@@ -26,10 +26,10 @@ Using TraceQL, a simple query to find all traces related to requests to `/api/v1
 {.http.route = "/api/v1/instance"}
 ```
 
-If you wanted to see all GoToSocial traces, you could instead run:
+If you wanted to see all Stoots traces, you could instead run:
 
 ```traceql
-{.service.name = "GoToSocial"}
+{.service.name = "Stoots"}
 ```
 
 Once you select a trace, a second panel will open up visualising the span. You can drill down from there, by clicking into every sub-span to see what it was doing.
@@ -41,4 +41,4 @@ Once you select a trace, a second panel will open up visualising the span. You c
 [obs]: ../configuration/observability_and_metrics.md
 [tempo]: https://grafana.com/oss/tempo/
 [grafana]: https://grafana.com/oss/grafana/
-[ext]: https://codeberg.org/superseriousbusiness/gotosocial/src/branch/main/example/tracing
+[ext]: https://github.com/StuxieDev/Stoots/blob/main/example/tracing

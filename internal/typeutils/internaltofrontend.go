@@ -47,7 +47,7 @@ const (
 	instancePollsMinExpiration               = 300     // seconds
 	instancePollsMaxExpiration               = 2629746 // seconds
 	instanceAccountsMaxFeaturedTags          = 10
-	instanceSourceURL                        = "https://codeberg.org/superseriousbusiness/gotosocial"
+	instanceSourceURL                        = "https://github.com/StuxieDev/Stoots"
 	instanceMastodonVersion                  = "3.5.3"
 )
 
@@ -114,7 +114,7 @@ func accountWebVisibility(a *gtsmodel.Account) apimodel.Visibility {
 		return apimodel.VisibilityUnlisted
 
 	default:
-		// Shows public only (GtS default).
+		// Shows public only (Stoots default).
 		return apimodel.VisibilityPublic
 	}
 }

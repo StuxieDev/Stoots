@@ -61,9 +61,9 @@ log-format: "logfmt"
 log-timestamp-format: "02/01/2006 15:04:05.000"
 
 # String. Application name to use internally.
-# Examples: ["My Application","gotosocial"]
-# Default: "gotosocial"
-application-name: "gotosocial"
+# Examples: ["My Application","stoots"]
+# Default: "stoots"
+application-name: "stoots"
 
 # String. The user that will be shown instead of the landing page. if no user is set, the landing page will be shown.
 # Examples: "admin"
@@ -82,7 +82,7 @@ host: "localhost"
 # or is just shorter/easier to remember.
 #
 # To make this setting work properly, you need to redirect requests at "example.org/.well-known/webfinger"
-# to "gts.example.org/.well-known/webfinger" so that GtS can handle them properly.
+# to "gts.example.org/.well-known/webfinger" so that Stoots can handle them properly.
 #
 # You should also redirect requests at "example.org/.well-known/nodeinfo" in the same way.
 #
@@ -95,7 +95,7 @@ host: "localhost"
 # DO NOT change this after your server has already run once, or you will break things!
 #
 # Please read the appropriate section of the installation guide before you go messing around with this setting:
-# https://docs.gotosocial.org/en/latest/advanced/host-account-domain/
+# https://docs.stoots.stuxie.dev/advanced/host-account-domain/
 #
 # Examples: ["example.org","server.com"]
 # Default: ""
@@ -106,7 +106,7 @@ account-domain: ""
 # ONLY CHANGE THIS TO HTTP FOR LOCAL TESTING! IN 99.99% OF CASES YOU SHOULD NOT CHANGE THIS!
 #
 # This should be the protocol part of the URI that your server is actually reachable on.
-# So even if you're running GoToSocial behind a reverse proxy that handles SSL certificates
+# So even if you're running Stoots behind a reverse proxy that handles SSL certificates
 # for you, instead of using built-in letsencrypt, it should still be https, not http.
 #
 # Again, ONLY CHANGE THIS TO HTTP FOR LOCAL TESTING! If you set this to `http`, start your instance,
@@ -117,12 +117,12 @@ account-domain: ""
 # Default: "https"
 protocol: "https"
 
-# String. Address to bind the GoToSocial HTTP server to.
+# String. Address to bind the Stoots HTTP server to.
 # This can be an IPv4 address, an IPv6 address, or a hostname.
 #
 # The default value will bind to all interfaces, which makes the server
 # accessible by other machines. For most setups you won't need to change this.
-# However, if you are using GoToSocial in a reverse proxy setup with the proxy
+# However, if you are using Stoots in a reverse proxy setup with the proxy
 # running on the same machine, you may want to set this to "localhost" or equivalent,
 # so that the proxy definitely can't be bypassed.
 #
@@ -130,9 +130,9 @@ protocol: "https"
 # Default: "0.0.0.0"
 bind-address: "0.0.0.0"
 
-# Int. Listen port for the GoToSocial webserver + API. If you're running behind a reverse proxy and/or in a docker,
+# Int. Listen port for the Stoots webserver + API. If you're running behind a reverse proxy and/or in a docker,
 # container, just set this to whatever you like (or leave the default), and make sure it's forwarded properly.
-# If you are running with built-in letsencrypt enabled, and running GoToSocial directly on a host machine, you will
+# If you are running with built-in letsencrypt enabled, and running Stoots directly on a host machine, you will
 # probably want to set this to 443 (standard https port), unless you have other services already using that port.
 # This *MUST NOT* be the same as the letsencrypt port specified below, unless letsencrypt is turned off.
 # Examples: [443, 6666, 8080]
@@ -163,10 +163,10 @@ db-type: "sqlite"
 #
 # For Postgres, this should be the address or socket at which the database can be reached.
 #
-# For Sqlite, this should be the path to your sqlite database file. Eg., /opt/gotosocial/sqlite.db.
+# For Sqlite, this should be the path to your sqlite database file. Eg., /opt/stoots/sqlite.db.
 # If the file doesn't exist at the specified path, it will be created.
 # If just a filename is provided (no directory) then the database will be created in the same directory
-# as the GoToSocial binary.
+# as the Stoots binary.
 # If address is set to :memory: then an in-memory database will be used (no file).
 # WARNING: :memory: should NOT BE USED except for testing purposes.
 #
@@ -180,7 +180,7 @@ db-address: "sqlite.db"
 db-port: 5432
 
 # String. Username for postgres database connection.
-# Examples: ["mydbuser","postgres","gotosocial"]
+# Examples: ["mydbuser","postgres","stoots"]
 # Default: ""
 db-user: ""
 
@@ -190,8 +190,8 @@ db-user: ""
 db-password: ""
 
 # String. Name of the database to use for postgres database connection.
-# Examples: ["mydb","postgres","gotosocial"]
-# Default: "gotosocial"
+# Examples: ["mydb","postgres","stoots"]
+# Default: "stoots"
 db-database: "gotosocial"
 
 # String. Disable, enable, or require SSL/TLS connection to postgres.
@@ -257,7 +257,7 @@ db-sqlite-synchronous: "NORMAL"
 # More is not necessarily better for caches. They need to be tuned to the
 # workload. The defaults should be plenty for most instances and you shouldn't
 # change it. If you do change it, ensure you mention this when requesting help
-# in the GoToSocial Help channel.
+# in the Stoots Help channel.
 #
 # Examples: ["0", "2MiB", "8MiB", "64MiB"]
 # Default: "8MiB"
@@ -275,11 +275,11 @@ db-sqlite-busy-timeout: "30m"
 #
 # This connection string is only applicable for Postgres. When this field is defined, all other database related configuration field will be ignored. This field allow you to fine tune connection with Postgres
 # 
-# Examples: ["postgres://user:pass@localhost/db?search_path=gotosocial", "postgres://user:pass@localhost:9999/db"]
+# Examples: ["postgres://user:pass@localhost/db?search_path=stoots", "postgres://user:pass@localhost:9999/db"]
 # Default: ""
 db-postgres-connection-string: ""
 
-# GoToSocial cache
+# Stoots cache
 # configuration opts.
 cache:
 
@@ -341,12 +341,12 @@ cache:
 
 # Config pertaining to templating and serving of web pages/email notifications and the like
 
-# String. Directory from which gotosocial will attempt to load html templates (.tmpl files).
+# String. Directory from which stoots will attempt to load html templates (.tmpl files).
 # Examples: ["/some/absolute/path/", "./relative/path/", "../../some/weird/path/"]
 # Default: "./web/template/"
 web-template-base-dir: "./web/template/"
 
-# String. Directory from which gotosocial will attempt to serve static web assets (images, scripts).
+# String. Directory from which stoots will attempt to serve static web assets (images, scripts).
 # Examples: ["/some/absolute/path/", "./relative/path/", "../../some/weird/path/"]
 # Default: "./web/assets/"
 web-asset-base-dir: "./web/assets/"
@@ -381,7 +381,7 @@ instance-languages: []
 #                allowed will be able to interact with this instance.
 #
 # For more details on blocklist and allowlist modes, check the documentation at:
-# https://docs.gotosocial.org/en/latest/admin/federation_modes
+# https://docs.stoots.stuxie.dev/admin/federation_modes
 #
 # Options: ["blocklist", "allowlist"]
 # Default: "blocklist"
@@ -446,7 +446,7 @@ instance-expose-peers: false
 # will still be able to query these endpoints using an OAuth token.
 #
 # WARNING: Setting to 'true' may result in your instance being targeted by blocklist scrapers.
-# See: https://docs.gotosocial.org/en/latest/admin/domain_blocks/#block-announce-bots
+# See: https://docs.stoots.stuxie.dev/admin/domain_blocks/#block-announce-bots
 #
 # Options: [true, false]
 # Default: false
@@ -502,7 +502,7 @@ instance-expose-public-timeline: false
 # Default: false
 instance-expose-custom-emojis: false
 
-# Bool. This flag tweaks whether GoToSocial will deliver ActivityPub messages
+# Bool. This flag tweaks whether Stoots will deliver ActivityPub messages
 # to the shared inbox of a recipient, if one is available, instead of delivering
 # each message to each actor who should receive a message individually.
 #
@@ -518,7 +518,7 @@ instance-deliver-to-shared-inboxes: true
 # Bool. This flag will inject a Mastodon version into the version field that
 # is included in /api/v1/instance. This version is often used by Mastodon clients
 # to do API feature detection. By injecting a Mastodon compatible version, it is
-# possible to cajole those clients to behave correctly with GoToSocial.
+# possible to cajole those clients to behave correctly with Stoots.
 #
 # Options: [true, false]
 # Default: false
@@ -761,7 +761,7 @@ media-emoji-remote-max-size: 100KiB
 #
 # You'll want to increase this number if you have RAM to spare, and/or if you're
 # hosting an instance for more than 50 or so people who post/view lots of media,
-# but you should leave it at 1 for single-user instances or when running GoToSocial
+# but you should leave it at 1 for single-user instances or when running Stoots
 # in a constrained (low-memory) environment.
 #
 # If you set this number to 0 or less, then instead of a fixed number of instances,
@@ -776,7 +776,7 @@ media-ffmpeg-pool-size: 1
 # how often media cleanup + prune jobs run, while being set to a fairly
 # sensible default (every night @ midnight). For more information on exactly
 # what these settings do, with some customization examples, see the docs:
-# https://docs.gotosocial.org/en/latest/admin/media_caching#cleanup
+# https://docs.stoots.stuxie.dev/admin/media_caching#cleanup
 
 # Integer duration.
 # 
@@ -802,23 +802,23 @@ media-cleanup-cron: "0 0 * * *"
 storage-backend: "local"
 
 # String. Directory to use as a base path for storing files.
-# Make sure whatever user/group gotosocial is running as has permission to access
+# Make sure whatever user/group stoots is running as has permission to access
 # this directory, and create new subdirectories and files within it.
 # Only required when running with the local storage backend.
-# Examples: ["/home/gotosocial/storage", "/opt/gotosocial/datastorage"]
-# Default: "/gotosocial/storage"
-storage-local-base-path: "/gotosocial/storage"
+# Examples: ["/home/stoots/storage", "/opt/stoots/datastorage"]
+# Default: "/stoots/storage"
+storage-local-base-path: "/stoots/storage"
 
 # String. API endpoint of the S3 compatible service.
 # Only required when running with the s3 storage backend.
 # Examples: ["minio:9000", "s3.nl-ams.scw.cloud", "s3.us-west-002.backblazeb2.com"]
-# GoToSocial uses "DNS-style" when accessing buckets.
+# Stoots uses "DNS-style" when accessing buckets.
 # If you are using Scaleways object storage, please remove the "bucket name" from the endpoint address
 # Default: ""
 storage-s3-endpoint: ""
 
 # Bool. Set this to true if data stored in S3 should be proxied through
-# GoToSocial instead of forwarding the request to a presigned URL.
+# Stoots instead of forwarding the request to a presigned URL.
 #
 # In most cases you won't need to touch this setting, but it might be useful
 # if it's not possible for your bucket provider to generate presigned URLs,
@@ -844,7 +844,7 @@ storage-s3-proxy: false
 # and you have a CDN set up to proxy your bucket, serving from "cdn.some-fancy-host.org",
 # then you should set storage-s3-redirect-url to "https://cdn.some-fancy-host.org".
 #
-# This will allow your GoToSocial instance to *upload* data to "s3.my-storage.example.org",
+# This will allow your Stoots instance to *upload* data to "s3.my-storage.example.org",
 # but direct callers to *download* that data from "https://cdn.some-fancy-host.org".
 #
 # This value is ignored if storage-backend is not s3, or if storage-s3-proxy is true.
@@ -879,7 +879,7 @@ storage-s3-secret-key: ""
 # If you have already encoded your bucket name in the storage-s3-endpoint, this
 # value will be used as a directory containing your data.
 #
-# The bucket must exist prior to starting GoToSocial
+# The bucket must exist prior to starting Stoots
 #
 # Only required when running with the s3 storage backend.
 # Examples: ["gts","cool-instance"]
@@ -973,7 +973,7 @@ scheduled-statuses-max-daily: 25
 
 # Bool. Whether or not letsencrypt should be enabled for the server.
 # If false, the rest of the settings here will be ignored.
-# If you serve GoToSocial behind a reverse proxy like nginx or traefik, leave this turned off.
+# If you serve Stoots behind a reverse proxy like nginx or traefik, leave this turned off.
 # If you don't, then turn it on so that you can use https.
 # Options: [true, false]
 # Default: false
@@ -990,10 +990,10 @@ letsencrypt-port: 80
 # String. Directory in which to store LetsEncrypt certificates.
 # It is a good move to make this a sub-path within your storage directory, as it makes
 # backup easier, but you might wish to move them elsewhere if they're also accessed by other services.
-# In any case, make sure GoToSocial has permissions to write to / read from this directory.
-# Examples: ["/home/gotosocial/storage/certs", "/acmecerts"]
-# Default: "/gotosocial/storage/certs"
-letsencrypt-cert-dir: "/gotosocial/storage/certs"
+# In any case, make sure Stoots has permissions to write to / read from this directory.
+# Examples: ["/home/stoots/storage/certs", "/acmecerts"]
+# Default: "/stoots/storage/certs"
+letsencrypt-cert-dir: "/stoots/storage/certs"
 
 # String. Email address to use when registering LetsEncrypt certs.
 # Most likely, this will be the email address of the instance administrator.
@@ -1008,13 +1008,13 @@ letsencrypt-email-address: ""
 
 # String. Path to a PEM-encoded file on disk that includes the certificate chain
 # and the public key
-# Examples: ["/gotosocial/storage/certs/chain.pem"]
+# Examples: ["/stoots/storage/certs/chain.pem"]
 # Default: ""
 tls-certificate-chain: ""
 
 # String. Path to a PEM-encoded file on disk containing the private key for the
 # associated tls-certificate-chain
-# Examples: ["/gotosocial/storage/certs/private.pem"]
+# Examples: ["/stoots/storage/certs/private.pem"]
 # Default: ""
 tls-certificate-key: ""
 
@@ -1026,7 +1026,7 @@ tls-certificate-key: ""
 
 # Bool. Enable authentication with external OIDC provider. If set to true, then
 # the other OIDC options must be set as well. If this is set to false, then the standard
-# internal oauth flow will be used, where users sign in to GtS with username/password.
+# internal oauth flow will be used, where users sign in to Stoots with username/password.
 # Options: [true, false]
 # Default: false
 oidc-enabled: false
@@ -1044,7 +1044,7 @@ oidc-idp-name: ""
 # Default: false
 oidc-skip-verification: false
 
-# String. The OIDC issuer URI. This is where GtS will redirect users to for login.
+# String. The OIDC issuer URI. This is where Stoots will redirect users to for login.
 # Typically this will look like a standard web URL.
 # Examples: ["https://auth.example.org", "https://example.org/auth"]
 # Default: ""
@@ -1061,7 +1061,7 @@ oidc-client-id: ""
 oidc-client-secret: ""
 
 # Array of string. Scopes to request from the OIDC provider. The returned values will be used to
-# populate users created in GtS as a result of the authentication flow. 'openid' and 'email' are required.
+# populate users created in Stoots as a result of the authentication flow. 'openid' and 'email' are required.
 # 'profile' is used to extract a username for the newly created user.
 # 'groups' is optional and can be used to determine if a user is an admin based on oidc-admin-groups.
 # Examples: See eg., https://auth0.com/docs/scopes/openid-connect-scopes
@@ -1073,20 +1073,20 @@ oidc-scopes:
   - "groups"
 
 # Bool. Link OIDC authenticated users to existing ones based on their email address.
-# This is mostly intended for migration purposes if you were running previous versions of GTS
+# This is mostly intended for migration purposes if you were running previous versions of Stoots
 # which only correlated users with their email address. Should be set to false for most usecases.
 # Options: [true, false]
 # Default: false
 oidc-link-existing: false
 
 # Array of string. If the returned ID token contains a 'groups' claim that matches one of the
-# groups in oidc-allowed-groups, then this user will be granted access on the GtS instance. If the array is empty,
+# groups in oidc-allowed-groups, then this user will be granted access on the Stoots instance. If the array is empty,
 # then all groups will be granted permission.
 # Default: []
 oidc-allowed-groups: []
 
 # Array of string. If the returned ID token contains a 'groups' claim that matches one of the
-# groups in oidc-admin-groups, then this user will be granted admin rights on the GtS instance
+# groups in oidc-admin-groups, then this user will be granted admin rights on the Stoots instance
 # Default: []
 oidc-admin-groups: []
 
@@ -1150,7 +1150,7 @@ smtp-disclose-recipients: false
 # Config for additional syslog log hooks. See https://en.wikipedia.org/wiki/Syslog,
 # and https://github.com/sirupsen/logrus/tree/master/hooks/syslog.
 #
-# These settings are useful when one wants to daemonize GoToSocial and send logs
+# These settings are useful when one wants to daemonize Stoots and send logs
 # to a specific place, either a local location or a syslog server. Most users will
 # not need to touch these settings.
 
@@ -1207,9 +1207,9 @@ tracing-enabled: false
 # - OTEL_EXPORTER_PROMETHEUS_HOST
 # - OTEL_EXPORTER_PROMETHEUS_PORT
 #
-# For more information, see the GtS metrics documentation here:
+# For more information, see the Stoots metrics documentation here:
 #
-# https://docs.gotosocial.org/en/latest/advanced/metrics/
+# https://docs.stoots.stuxie.dev/advanced/metrics/
 #
 # Default: false
 metrics-enabled: false
@@ -1218,7 +1218,7 @@ metrics-enabled: false
 ##### HTTP CLIENT SETTINGS #####
 ################################
 
-# Settings for OUTGOING http client connections used by GoToSocial to make
+# Settings for OUTGOING http client connections used by Stoots to make
 # requests to remote resources (status GETs, media GETs, inbox POSTs, etc).
 http-client:
 
@@ -1235,7 +1235,7 @@ http-client:
   #
   # Explicitly allow or block outgoing dialing within the provided IPv4/v6 CIDR ranges.
   #
-  # By default, as a basic security precaution, GoToSocial blocks outgoing dialing within most "special-purpose"
+  # By default, as a basic security precaution, Stoots blocks outgoing dialing within most "special-purpose"
   # IP ranges. However, it may be desirable for admins with more exotic setups (proxies, funky NAT, etc) to
   # explicitly override one or more of these otherwise blocked ranges.
   #
@@ -1246,7 +1246,7 @@ http-client:
   #
   # You can also use YAML multi-line arrays to define these, but be diligent with indentation.
   #
-  # When dialing, GoToSocial will first check if the destination falls within explicitly allowed IP ranges,
+  # When dialing, Stoots will first check if the destination falls within explicitly allowed IP ranges,
   # then explicitly blocked IP ranges, then the default (hardcoded) blocked IP ranges, returning OK on the
   # first allowed match, not OK on the first blocked match, or just defaulting to OK if nothing is matched.
   #
@@ -1265,7 +1265,7 @@ http-client:
   block-ips: []
 
   # Bool. Disable verification of TLS certificates of remote servers.
-  # With this set to 'true', GoToSocial will not error when a remote
+  # With this set to 'true', Stoots will not error when a remote
   # server presents an invalid or self-signed certificate.
   #
   # THIS SETTING SHOULD BE USED FOR TESTING ONLY! IF YOU TURN THIS
@@ -1292,7 +1292,7 @@ http-client:
   # NOTE: all of the below are internal HTTP client configuration flags,
   # you should not uncomment + tweak these unless you know what you're doing!
   #
-  # The commented-out values are set to the sensible values GtS uses by default.
+  # The commented-out values are set to the sensible values Stoots uses by default.
 
   # DisableKeepAlives, if true, disables HTTP keep-alives and will only use the
   # connection to the server for a single HTTP request.
@@ -1356,7 +1356,7 @@ http-client:
 ##### HTTP SERVER SETTINGS #####
 ################################
 
-# Settings for INCOMING http server connections received by GoToSocial.
+# Settings for INCOMING http server connections received by Stoots.
 #
 # WARNING: all of the below are internal HTTP server configuration flags,
 # you should not uncomment + tweak these unless you know what you're doing!
@@ -1375,7 +1375,7 @@ http-server:
 
   # Enable h2c (http2 without TLS).
   #
-  # May be useful if your reverse proxy supports connecting to GoToSocial via HTTP2.
+  # May be useful if your reverse proxy supports connecting to Stoots via HTTP2.
   #
   # Default: false
   #use-h2c: false
@@ -1500,7 +1500,7 @@ http-server:
 # Nevertheless, they are provided for the sake of allowing server admins to
 # tweak their instance for performance or security reasons.
 
-# String. Value of the SameSite attribute of cookies set by GoToSocial.
+# String. Value of the SameSite attribute of cookies set by Stoots.
 # Defaults to 'lax' to ensure that the OIDC flow does not break, which is
 # fine in most cases. If you want to harden your instance against CSRF attacks
 # and don't mind if some login-related things might break, you can set this
@@ -1654,7 +1654,7 @@ advanced-csp-extra-uris: []
 #   ""    -- request header filtering disabled.
 #
 # For more details on block and allow modes, check the documentation at:
-# https://docs.gotosocial.org/en/latest/admin/request_filtering_modes
+# https://docs.stoots.stuxie.dev/admin/request_filtering_modes
 #
 # Options: ["block", "allow", ""]
 # Default: ""

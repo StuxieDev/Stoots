@@ -19,7 +19,7 @@ package email
 
 const (
 	confirmTemplate = "email_confirm.tmpl"
-	confirmSubject  = "GoToSocial Email Confirmation"
+	confirmSubject  = "Stoots Email Confirmation"
 )
 
 // ConfirmData represents data passed into the confirm email address template.

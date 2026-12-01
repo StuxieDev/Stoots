@@ -44,7 +44,7 @@ import (
 )
 
 const (
-	tracerKey  = "gotosocial-server-tracer"
+	tracerKey  = "stoots-server-tracer"
 	tracerName = "code.superseriousbusiness.org/gotosocial/internal/observability"
 )
 

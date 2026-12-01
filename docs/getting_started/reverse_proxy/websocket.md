@@ -1,10 +1,10 @@
 # WebSocket
 
-GoToSocial uses the secure [WebSocket protocol](https://en.wikipedia.org/wiki/WebSocket) (aka `wss`) to allow for streaming updates of statuses and notifications via client apps like Pinafore.
+Stoots uses the secure [WebSocket protocol](https://en.wikipedia.org/wiki/WebSocket) (aka `wss`) to allow for streaming updates of statuses and notifications via client apps like Pinafore.
 
-In order to use this functionality, you need to ensure that whatever proxy you've configured GoToSocial to run behind allows WebSocket connections through.
+In order to use this functionality, you need to ensure that whatever proxy you've configured Stoots to run behind allows WebSocket connections through.
 
-The WebSocket endpoint is located at `wss://example.org/api/v1/streaming` where `example.org` is the hostname of your GoToSocial instance.
+The WebSocket endpoint is located at `wss://example.org/api/v1/streaming` where `example.org` is the hostname of your Stoots instance.
 
 The WebSocket endpoint uses the same port as configured in the `port` section of your [general config](../../configuration/general.md).
 
@@ -31,7 +31,7 @@ Cache-Control: no-cache
 Upgrade: websocket
 ```
 
-Typical WebSocket **response** headers as returned by GoToSocial look like the following:
+Typical WebSocket **response** headers as returned by Stoots look like the following:
 
 ```text
 HTTP/1.1 101 Switching Protocols

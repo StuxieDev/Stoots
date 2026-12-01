@@ -292,7 +292,7 @@ func (m *Module) profileGETHandler(c *gin.Context) {
 }
 
 // profileMicroblog serves the profile
-// in classic GtS "microblog" view.
+// in classic Stoots "microblog" view.
 func (m *Module) profileMicroblog(c *gin.Context, p *profile) {
 	// Prepare stylesheets for profile.
 	stylesheets := make([]string, 0, 7)

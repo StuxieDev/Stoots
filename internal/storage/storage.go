@@ -188,7 +188,7 @@ func (d *Driver) ProbeCSPUri(ctx context.Context) (string, error) {
 		return d.RedirectURL + "/", nil
 	}
 
-	const cspKey = "gotosocial-csp-probe"
+	const cspKey = "stoots-csp-probe"
 
 	// Create an empty file in S3 storage.
 	if _, err := d.Put(ctx, cspKey, make([]byte, 0)); err != nil {

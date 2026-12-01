@@ -1,0 +1,53 @@
+# Moving to Stoots
+
+## From GoToSocial
+
+Stoots reads GoToSocial's settings, database and media as they are, so a GoToSocial server can switch over in place.
+
+!!! warning
+    Treat the move as one way. Stoots releases change the database as they add features, and going back to GoToSocial afterwards isn't supported. Back up your database and media first (see [Backup and restore](../admin/backup_and_restore.md)).
+
+### What carries over unchanged
+
+- **Settings:** every `GTS_` environment variable and your `config.yaml` work as they are.
+- **Database:** SQLite or Postgres. The default Postgres database name is still `gotosocial`, so you don't need to set it.
+- **Media and certificates:** if you keep GoToSocial's default folders (`/gotosocial/storage` and `/gotosocial/storage/certs`), Stoots finds them and uses them. It logs `using GoToSocial's old default location` when it does.
+- **Accounts, posts, follows and sign-ins:** all kept. People will need to sign in to the settings panel again once, because its cookie has a new name.
+
+### With Docker
+
+1. Stop your server and back up its storage folder.
+2. In your `docker-compose.yaml`, change the image:
+
+    ```yaml
+    image: ghcr.io/stuxiedev/stoots:latest
+    ```
+
+    You can leave the volume mounted at `/gotosocial/storage` and the `GTS_` settings as they are.
+
+3. Start it again: `docker compose up -d`.
+
+When you're ready, you can tidy up by mounting your data at `/stoots/storage` and pointing `GTS_DB_ADDRESS` (for SQLite) at `/stoots/storage/sqlite.db`, but you don't have to.
+
+### Without Docker
+
+1. Stop GoToSocial and back up your database and storage folder.
+2. Download the Stoots release archive for your system from the [releases page](https://github.com/StuxieDev/Stoots/releases).
+3. Replace the `gotosocial` binary and the `web` folder with the ones from the archive, keeping your `config.yaml`.
+4. Update your service to run `stoots --config-path ./config.yaml server start` (the example [systemd service](https://github.com/StuxieDev/Stoots/blob/main/example/stoots.service) shows how).
+5. Start it again.
+
+### What other servers notice
+
+Other servers see your server's software as `stoots` in its NodeInfo, and Stoots' own user agent on its requests. Nothing else changes for them: your accounts, posts and follows keep the same addresses.
+
+## From Mastodon, Akkoma, Misskey and other servers
+
+You can move your account from any server that supports account moves:
+
+1. Create your account on your Stoots server.
+2. On Stoots, add your old account as an alias, then start the move from your old server. Your followers move across automatically. See [Migration](../user_guide/migration.md#move-an-account-to-your-stoots-account-move-to-stoots).
+3. Export your follows, blocks and mutes from your old server as CSV files, and import them in the Stoots settings panel. See [Export & Import](../user_guide/settings.md#export-import).
+4. Optionally, bring your old posts across: see [Importing posts](../user_guide/importing_posts.md).
+
+Moving a whole server from Mastodon, Akkoma or Misskey in one go is on the [roadmap](https://github.com/StuxieDev/Stoots/blob/main/ROADMAP.md).

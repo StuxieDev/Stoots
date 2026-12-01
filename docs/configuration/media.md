@@ -81,7 +81,7 @@ media-emoji-remote-max-size: 100KiB
 #
 # You'll want to increase this number if you have RAM to spare, and/or if you're
 # hosting an instance for more than 50 or so people who post/view lots of media,
-# but you should leave it at 1 for single-user instances or when running GoToSocial
+# but you should leave it at 1 for single-user instances or when running Stoots
 # in a constrained (low-memory) environment.
 #
 # If you set this number to 0 or less, then instead of a fixed number of instances,
@@ -96,7 +96,7 @@ media-ffmpeg-pool-size: 1
 # how often media cleanup + prune jobs run, while being set to a fairly
 # sensible default (every night @ midnight). For more information on exactly
 # what these settings do, with some customization examples, see the docs:
-# https://docs.gotosocial.org/en/latest/admin/media_caching#cleanup
+# https://docs.stoots.stuxie.dev/admin/media_caching#cleanup
 
 # Integer duration.
 # 

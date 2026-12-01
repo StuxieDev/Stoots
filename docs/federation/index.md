@@ -1,6 +1,6 @@
 # Overview
 
-This section of documents contains information on the various (ActivityPub/ActivityStreams) elements needed to federate with GoToSocial.
+This section of documents contains information on the various (ActivityPub/ActivityStreams) elements needed to federate with Stoots.
 
 !!! info ""Post" vs "Status""
     

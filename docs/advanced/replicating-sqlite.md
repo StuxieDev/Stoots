@@ -2,7 +2,7 @@
 
 Next to your regular [backup methods](../admin/backup_and_restore.md), you might want to set up replication for disaster recovery to another path or external host.
 
-For this to work properly, SQLite needs the journal mode to be configured in `WAL` mode, with synchronous mode set to `NORMAL`. This is the default configuration for GoToSocial.
+For this to work properly, SQLite needs the journal mode to be configured in `WAL` mode, with synchronous mode set to `NORMAL`. This is the default configuration for Stoots.
 
 You can check your settings in the configuration file. The journal mode is set in `db-sqlite-journal-mode` and the synchronous mode in `db-sqlite-synchronous`.
 
@@ -30,7 +30,7 @@ Configuration is done by editing the configuration file. It's located in /etc/li
 
 ```yaml
 dbs:
-    - path: /gotosocial/sqlite.db
+    - path: /stoots/sqlite.db
       - path: /backup/sqlite.db
 ```
 
@@ -44,7 +44,7 @@ access-key-id: AKIAJSIE27KKMHXI3BJQ
 secret-access-key: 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
 
 dbs:
-    - path: /gotosocial/sqlite.db
+    - path: /stoots/sqlite.db
       - url: s3://my.bucket.com/db
 
 ```
@@ -57,7 +57,7 @@ access-key-id: miniouser
 secret-access-key: miniopassword
 
 dbs:
-    - path: /gotosocial/sqlite.db
+    - path: /stoots/sqlite.db
       - type: s3
 	    bucket: mybucket
 		path: sqlite.db
@@ -94,11 +94,11 @@ If you have configured multiple files to be backupped, or have multiple replicas
 For filebased replication:
 
 ```bash
-sudo litestream restore -o /gotosocial/sqlite.db /backup/sqlite.db
+sudo litestream restore -o /stoots/sqlite.db /backup/sqlite.db
 ```
 
 For s3 based replication:
 
 ```bash
-sudo litestream restore -o /gotosocial/sqlite.db s3://bucketname/db
+sudo litestream restore -o /stoots/sqlite.db s3://bucketname/db
 ```

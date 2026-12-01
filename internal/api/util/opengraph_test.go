@@ -96,7 +96,7 @@ func (suite *OpenGraphTestSuite) TestWithAccountNoNote() {
 		Locale:      "en",
 		URL:         "https://example.org/@example_account",
 		SiteName:    "example.org",
-		Description: "This GoToSocial user hasn't written a bio yet!",
+		Description: "This Stoots user hasn't written a bio yet!",
 		Media: []OGMedia{
 			{
 				OGType: "image",

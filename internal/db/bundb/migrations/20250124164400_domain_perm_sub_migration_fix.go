@@ -28,7 +28,7 @@ import (
 // with the same date part, so the latter migration didn't always run properly.
 // The file just repeats migrations in 20250119112745_domain_permission_subscriptions.go,
 // which will be a noop in most cases, but will fix some issues for those who
-// were running snapshots between GtS v0.17.0 and GtS v0.18.0.
+// were running snapshots between Stoots v0.17.0 and Stoots v0.18.0.
 //
 // See https://codeberg.org/superseriousbusiness/gotosocial/pulls/3679.
 func init() {

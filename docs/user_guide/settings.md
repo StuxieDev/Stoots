@@ -1,8 +1,8 @@
 # Settings
 
-GoToSocial provides a settings interface where you can update your post and profile settings, add an avatar and header image, write a bio for your account, and so on.
+Stoots provides a settings interface where you can update your post and profile settings, add an avatar and header image, write a bio for your account, and so on.
 
-You can access the Settings at `https://my-instance.example.com/settings` with your own GoToSocial instance. It uses the same OAuth mechanism as normal clients.
+You can access the Settings at `https://my-instance.example.com/settings` with your own Stoots instance. It uses the same OAuth mechanism as normal clients.
 
 You will be prompted to log in with your email address and password after providing the instance url.
 
@@ -24,7 +24,7 @@ If you navigate to your profile and refresh the page, your new avatar / header w
 
 ### Select Theme
 
-GoToSocial provides themes for you to choose from for the web view of your profile, to change your profile's appearance and vibe.
+Stoots provides themes for you to choose from for the web view of your profile, to change your profile's appearance and vibe.
 
 To choose a theme, just select it from the profile settings page, and click/tap "Save profile info" at the bottom of the page. When you look at your profile in the web view (you may need to refresh the page), you'll see the new theme applied, and so will anyone else visiting your profile.
 
@@ -33,7 +33,7 @@ To choose a theme, just select it from the profile settings page, and click/tap 
 
 ### Select Layout
 
-GoToSocial lets you choose from two different layouts for the web view of your profile.
+Stoots lets you choose from two different layouts for the web view of your profile.
 
 The setting does not affect how the API behaves or how client applications look or work, it's purely a cosmetic change for the web view.
 
@@ -41,7 +41,7 @@ In both cases, only top-level posts (or media from top-level posts) is shown, no
 
 #### Microblog
 
-The GtS classic microblog layout. Your profile is split into two columns with your bio and recent/pinned posts.
+The Stoots classic microblog layout. Your profile is split into two columns with your bio and recent/pinned posts.
 
 This is a good choice if you primarily post text, or a mixture of text and media.
 
@@ -101,7 +101,7 @@ Some examples:
 !!! Tip "ListenBrainz integration"
     If you set the key of one of your profile fields to "ListenBrainz" and the value to the URL of your ListenBrainz profile (something like `https://listenbrainz.org/user/your_listenbrainz_username/` -- the slash at the end is important!), then the field will be replaced on the web frontend with whatever you're currently listening to!
     
-    This only applies to the web view of your GoToSocial profile, for visitors with Javascript enabled; the "currently listening" value doesn't federate to other servers, only your ListenBrainz URL.
+    This only applies to the web view of your Stoots profile, for visitors with Javascript enabled; the "currently listening" value doesn't federate to other servers, only your ListenBrainz URL.
     
     How to set it:
     
@@ -117,13 +117,13 @@ Some examples:
 
 Using this dropdown, you can choose what visibility level(s) of posts should be shown on the public web views of your profile and posts, and in your RSS feed (if enabled).
 
-**By default, GoToSocial shows only Public visibility posts on its web views, not Unlisted.** You can adjust this setting to also show Unlisted visibility posts, which is similar to the default for other ActivityPub softwares like Mastodon etc.
+**By default, Stoots shows only Public visibility posts on its web views, not Unlisted.** You can adjust this setting to also show Unlisted visibility posts, which is similar to the default for other ActivityPub softwares like Mastodon etc.
 
 You can also choose to show no posts at all on the web view of your profile. This allows you to post without having to worry about scrapers, rubberneckers, and other nosy parkers being able to easily look through your posts by opening your profile in a browser.
 
 Please bear in mind that this setting only applies to the logged-out (unauthenticated) web view of your profile and threads that people visit in their web browser, and RSS feed (if enabled). It does not change the visibility of your posts over the ActivityPub protocol. So even if you choose to show no posts to logged-out visitors to your web profile, folks on instances you federate with will be able to see your posts via ActivityPub if they follow you, have your posts boosted onto their timeline by other people, use a link to search a post of yours, etc.
 
-Furthermore, while GoToSocial does [transmit a flag to other instances](../federation/actors.md) indicating your preference of what post visibility level to show to logged-out visitors, not all servers will respect this flag; indeed, many servers allow logged-out visitors to look up remote profiles, which can expose your public and unlisted posts. If you require stricter control over who sees your posts, consider posting things at the [followers-only](./posts.md#privatefollowers-only) visibility level, which almost all server softwares respect and properly gate behind authorization.
+Furthermore, while Stoots does [transmit a flag to other instances](../federation/actors.md) indicating your preference of what post visibility level to show to logged-out visitors, not all servers will respect this flag; indeed, many servers allow logged-out visitors to look up remote profiles, which can expose your public and unlisted posts. If you require stricter control over who sees your posts, consider posting things at the [followers-only](./posts.md#privatefollowers-only) visibility level, which almost all server softwares respect and properly gate behind authorization.
 
 !!! warning
     Be aware that changes to this setting also apply retroactively.
@@ -179,7 +179,7 @@ Checking the indexable box for your account does the following:
 - Indicate that your account's posts may be included in full-text search indexes. This includes but is not limited to [Mastodon instances with the optional full-text search capability](https://docs.joinmastodon.org/admin/elasticsearch/); other Fediverse instance types and non-instance services may also check this flag.
 - If 'discoverable' is also checked, update robots meta tags for your account, allowing your profile and posts to be indexed by web search engines and appear in web search engine results.
 
-As GoToSocial doesn't currently have general full-text search capability, the indexable setting doesn't currently affect the behavior of your own or other GoToSocial instances, but this may change in the future.
+As Stoots doesn't currently have general full-text search capability, the indexable setting doesn't currently affect the behavior of your own or other Stoots instances, but this may change in the future.
 
 Turning on the indexable setting may take a week or more to propagate; your posts will not immediately appear in search results.
 
@@ -188,7 +188,7 @@ Turning on the indexable setting may take a week or more to propagate; your post
 
 #### Visibility to Web Crawlers
 
-GoToSocial serves your profile and public posts on the same public web page. If you enable both the 'discoverable' and 'indexable' settings, robots meta tags on that page will be updated to allow well-behaved web crawlers (such as search engines) to index it.
+Stoots serves your profile and public posts on the same public web page. If you enable both the 'discoverable' and 'indexable' settings, robots meta tags on that page will be updated to allow well-behaved web crawlers (such as search engines) to index it.
 
 !!! warning
     Robots meta tags are a convention, not a security mechanism: many web crawlers are *not* well-behaved and do not respect robots meta tags. Don't put anything in your profile that you don't want the entire internet to see. The same applies to public posts.
@@ -207,7 +207,7 @@ This feed only includes posts set as 'Public' (see [Privacy Settings](./posts.md
 
 #### Hide Who You Follow / Are Followed By
 
-By default, GoToSocial shows your following/followers counts on your public web profile, and allows others to see who you follow and are followed by. This can be useful for account discovery purposes. However, for privacy + safety reasons you may wish to hide these counts, and to hide your following/followers lists from other accounts. You can do this by checking this box.
+By default, Stoots shows your following/followers counts on your public web profile, and allows others to see who you follow and are followed by. This can be useful for account discovery purposes. However, for privacy + safety reasons you may wish to hide these counts, and to hide your following/followers lists from other accounts. You can do this by checking this box.
 
 With the box checked, your following/followers counts will be hidden from your public web profile, and others will not be able to page through your following/followers lists.
 
@@ -266,9 +266,9 @@ When you are finished updating your interaction policy settings, remember to cli
 If you want to reset all your policies to the initial defaults, you can click on `Reset to defaults` button.
 
 !!! danger
-    While GoToSocial respects interaction policies, it is not guaranteed that other server softwares will, and it is possible that accounts on other servers will still send out replies and boosts of your post to their followers, even if your instance forbids these interactions.
+    While Stoots respects interaction policies, it is not guaranteed that other server softwares will, and it is possible that accounts on other servers will still send out replies and boosts of your post to their followers, even if your instance forbids these interactions.
     
-    As more ActivityPub servers roll out support for interaction policies, this issue will hopefully diminish, but in the meantime GoToSocial can offer only a "best effort" attempt to restrict interactions with your posts according to the policies you have set.
+    As more ActivityPub servers roll out support for interaction policies, this issue will hopefully diminish, but in the meantime Stoots can offer only a "best effort" attempt to restrict interactions with your posts according to the policies you have set.
 
 ## Account
 
@@ -281,16 +281,16 @@ You can use the Email Change section of the panel to change the email address fo
 Once a new email address has been entered, and you have clicked "Change email address", you must open the inbox of the new email address and confirm your address via the link provided. Once you've done that, your email address change will be confirmed.
 
 !!! info
-    If your instance is using OIDC as its authorization/identity provider, you will be able to change your email address via the settings panel, but it will only affect the email address GoToSocial uses to contact you, it will not change the email address you need to use to log in to your account. To change that, you should contact your OIDC provider.
+    If your instance is using OIDC as its authorization/identity provider, you will be able to change your email address via the settings panel, but it will only affect the email address Stoots uses to contact you, it will not change the email address you need to use to log in to your account. To change that, you should contact your OIDC provider.
 
 ### Password Change
 
 You can use the Password Change section of the panel to set a new password for your account. For security reasons, you must provide your current password to validate the change.
 
 !!! info
-    If your instance is using OIDC as its authorization/identity provider, you will not be able to change your password via the GoToSocial settings panel, and you should contact your OIDC provider instead.
+    If your instance is using OIDC as its authorization/identity provider, you will not be able to change your password via the Stoots settings panel, and you should contact your OIDC provider instead.
 
-For more information on the way GoToSocial manages passwords, please see the [Password management document](./password_management.md).
+For more information on the way Stoots manages passwords, please see the [Password management document](./password_management.md).
 
 ### Two-Factor Authentication
 
@@ -318,7 +318,7 @@ Please see the [migration document](./migration.md) for more information on movi
 
 ## Export & Import
 
-In the export & import section, you can export data from your GoToSocial account, or import data into it.
+In the export & import section, you can export data from your Stoots account, or import data into it.
 
 ![The export/import page.](../public/user-settings-export-import.png)
 
@@ -326,13 +326,13 @@ In the export & import section, you can export data from your GoToSocial account
 
 To export your following, followers, lists, account blocks, or account mutes, you can use the button on this page.
 
-All exports will be served in Mastodon-compatible CSV format, so you can import them later into Mastodon or another GoToSocial instance, if you like.
+All exports will be served in Mastodon-compatible CSV format, so you can import them later into Mastodon or another Stoots instance, if you like.
 
 ### Import
 
-You can use the import section to import data from another account into your GoToSocial account, using CSV files exported from the other account.
+You can use the import section to import data from another account into your Stoots account, using CSV files exported from the other account.
 
-This is useful in cases where you've [migrated your account](./migration.md) to a GoToSocial account, and you want to keep your list of accounts that you followed, blocked, etc., on your previous account.
+This is useful in cases where you've [migrated your account](./migration.md) to a Stoots account, and you want to keep your list of accounts that you followed, blocked, etc., on your previous account.
 
 To import data into your account, first click on "Browse" and select a Mastodon-compatible CSV file [exported from Mastodon](https://docs.joinmastodon.org/user/moving/#export) or another compatible instance.
 
@@ -341,15 +341,15 @@ Then, use the drop-down selector to pick what kind of data you are uploading via
 !!! warning
     Be careful when selecting "type" or you may end up accidentally blocking a bunch of accounts you meant to follow, or vice versa!
 
-Then choose whether you want to either **merge** the new data with the existing data of that type on your GoToSocial account, or whether you want to **overwrite** existing data of that type with the data contained in the CSV file.
+Then choose whether you want to either **merge** the new data with the existing data of that type on your Stoots account, or whether you want to **overwrite** existing data of that type with the data contained in the CSV file.
 
 If you choose **merge**, then any data contained in the CSV file will be added to existing data without removing any of that existing data.
 
-For example, if you follow `account1`, and `account2` from your GoToSocial account, and you're uploading a CSV file containing follows of `account3`, and `account4`, and using mode **merge**, then at the end of the import you will be following `account1`, `account2`, `account3`, and `account4`.
+For example, if you follow `account1`, and `account2` from your Stoots account, and you're uploading a CSV file containing follows of `account3`, and `account4`, and using mode **merge**, then at the end of the import you will be following `account1`, `account2`, `account3`, and `account4`.
 
 If you choose **overwrite**, then any data contained in the CSV file will *replace* the existing data, by removing entries not contained in the CSV file.
 
-For example, if you follow `account1`, and `account2` from your GoToSocial account, and you're uploading a CSV file containing follows of `account3`, and `account4`, and using mode **overwrite**, then at the end of the import you will be following `account3`, and `account4`. Your follows of `account1` and `account2` will be removed.
+For example, if you follow `account1`, and `account2` from your Stoots account, and you're uploading a CSV file containing follows of `account3`, and `account4`, and using mode **overwrite**, then at the end of the import you will be following `account3`, and `account4`. Your follows of `account1` and `account2` will be removed.
 
 Both merge and overwrite operations are idempotent, which basically means that duplicate entries in the existing data and in the CSV file are not an issue, and you can do imports of the same data multiple times if you need to retry importing for whatever reason.
 
@@ -369,7 +369,7 @@ In cases where you've logged in with an application multiple times, or logged in
 
 You can invalidate a token by clicking on the "Invalidate token" button under a token. This will remove the token from the database. The application that was authorized to access your account with that token will then no longer be authorized to do so, and you will need to log out and/or log in again with that application.
 
-Logging out of an application does not necessarily remove the token from the GoToSocial database, so old tokens may linger from applications you used a long time ago. So, feel free to invalidate tokens that have never been used, or haven't been used in a long time; it's good security practice to keep only the tokens that you need, and it's fun to click the big red button.
+Logging out of an application does not necessarily remove the token from the Stoots database, so old tokens may linger from applications you used a long time ago. So, feel free to invalidate tokens that have never been used, or haven't been used in a long time; it's good security practice to keep only the tokens that you need, and it's fun to click the big red button.
 
 !!! danger
     If you see any tokens from applications that you do not recognize, or do not remember authorizing to access your account, then you should invalidate them, and consider changing your password as soon as possible.
@@ -383,11 +383,11 @@ In the applications section, you can create a new managed OAuth client applicati
 
 ### What is an OAuth client application?
 
-A GoToSocial OAuth client application is equivalent to an OAuth 2.0 client as described in [the Auth0 roles docs](https://auth0.com/intro-to-iam/what-is-oauth-2#oauth20-roles).
+A Stoots OAuth client application is equivalent to an OAuth 2.0 client as described in [the Auth0 roles docs](https://auth0.com/intro-to-iam/what-is-oauth-2#oauth20-roles).
 
-When you create an application, you can then, as the "Resource Owner" of your account, give the application access to your account via an access token, which the application can use to interact with the GoToSocial client API "as you", or "on your behalf".
+When you create an application, you can then, as the "Resource Owner" of your account, give the application access to your account via an access token, which the application can use to interact with the Stoots client API "as you", or "on your behalf".
 
-For example, when you log in to your GoToSocial account using Tusky, Tusky first registers itself with your instance as an OAuth client application, and then requests the instance to redirect you to a page where you can sign in with your GoToSocial email address and password in order to authorize Tusky to get an access code. Tusky then stores and uses that access code in all further requests, to do what you tell it to do: post statuses, read timelines, etc.
+For example, when you log in to your Stoots account using Tusky, Tusky first registers itself with your instance as an OAuth client application, and then requests the instance to redirect you to a page where you can sign in with your Stoots email address and password in order to authorize Tusky to get an access code. Tusky then stores and uses that access code in all further requests, to do what you tell it to do: post statuses, read timelines, etc.
 
 The advantage of OAuth client applications is that they never store (or even see) your password: they only ever act as you using their access token, which can be invalidated so that the application cannot access your account anymore, without you having to change your password (see [Access Tokens](#access-tokens)).
 
@@ -409,9 +409,9 @@ Scopes are a space-separated list of identifiers that can be specified when crea
 
 For example, if you create an application with only scope `read`, then any tokens owned by that application will have only `read` access to your account: they will not be able to post, delete, or take other *write*-type actions as you.
 
-GoToSocial offers a range of scopes very similar to what the Mastodon API offers. You can see a list of scopes (and what they do) here: https://docs.gotosocial.org/en/latest/api/swagger/.
+Stoots offers a range of scopes very similar to what the Mastodon API offers. You can see a list of scopes (and what they do) here: https://docs.stoots.stuxie.dev/api/swagger/.
 
-Like Mastodon, GoToSocial allows you to specify scopes both when you create an application, *and* when you subsequently request a token. So you could create an application with scope `read write`, but request a token with only `read` scope, or with an even narrower scope like `read:accounts`. Any scopes specified when requesting a token must be covered by the scopes permitted to the application. For example, you cannot request a token with scope `write` if your application only has scope `read`.
+Like Mastodon, Stoots allows you to specify scopes both when you create an application, *and* when you subsequently request a token. So you could create an application with scope `read write`, but request a token with only `read` scope, or with an even narrower scope like `read:accounts`. Any scopes specified when requesting a token must be covered by the scopes permitted to the application. For example, you cannot request a token with scope `write` if your application only has scope `read`.
 
 For more information on scopes in general, see the OAuth 2.0 docs:
 

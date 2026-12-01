@@ -88,7 +88,7 @@ func OGBase(instance *apimodel.InstanceV1) *OGMeta {
 	}
 
 	og := &OGMeta{
-		Title:       text.StripHTMLFromText(instance.Title) + " - GoToSocial",
+		Title:       text.StripHTMLFromText(instance.Title) + " - Stoots",
 		Type:        "website",
 		Locale:      locale,
 		URL:         instance.URI,
@@ -131,7 +131,7 @@ func OGAccount(
 	if acct.Note != "" {
 		description = toDescription(acct.Note)
 	} else {
-		const emptyDesc = "This GoToSocial user hasn't written a bio yet!"
+		const emptyDesc = "This Stoots user hasn't written a bio yet!"
 		description = emptyDesc
 	}
 

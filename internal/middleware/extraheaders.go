@@ -25,7 +25,7 @@ import (
 func ExtraHeaders() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// Inform all callers which server implementation this is.
-		c.Header("Server", "gotosocial")
+		c.Header("Server", "stoots")
 
 		// Equivalent to CSP frame-ancestors for older browsers
 		c.Header("X-Frame-Options", "DENY")

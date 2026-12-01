@@ -1,5 +1,5 @@
 # exclude the compiled binary
-/gotosocial
+/stoots
 
 # exclude built documentation, since readthedocs will build it for us anyway
 /docs/_build
@@ -30,7 +30,7 @@ web/assets/all_licenses.txt
 example/docker-compose/docker-volume
 
 # excludes debug build
-/cmd/gotosocial/__debug_bin
+/cmd/stoots/__debug_bin
 
 # ignore f0x' nix-shell, direnv
 shell.nix

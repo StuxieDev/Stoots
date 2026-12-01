@@ -47,7 +47,7 @@ var pingMsg = []byte("ping!")
 //
 // As long as the connection is open, various message types will be streamed into it.
 //
-// GoToSocial will ping the connection every 30 seconds to check whether the client is still receiving.
+// Stoots will ping the connection every 30 seconds to check whether the client is still receiving.
 //
 // If the ping fails, or something else goes wrong during transmission, then the connection will be dropped, and the client will be expected to start it again.
 //

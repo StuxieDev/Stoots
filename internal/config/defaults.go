@@ -32,7 +32,7 @@ var Defaults = Configuration{
 	LogFormat:          "logfmt",
 	LogTimestampFormat: "02/01/2006 15:04:05.000",
 	LogDbQueries:       false,
-	ApplicationName:    "gotosocial",
+	ApplicationName:    "stoots",
 	LandingPageUser:    "",
 	ConfigPath:         "",
 	Host:               "",
@@ -94,7 +94,7 @@ var Defaults = Configuration{
 	},
 
 	StorageBackend:        "local",
-	StorageLocalBasePath:  "/gotosocial/storage",
+	StorageLocalBasePath:  "/stoots/storage",
 	StorageS3UseSSL:       true,
 	StorageS3Proxy:        false,
 	StorageS3RedirectURL:  "",
@@ -112,7 +112,7 @@ var Defaults = Configuration{
 
 	LetsEncryptEnabled:      false,
 	LetsEncryptPort:         80,
-	LetsEncryptCertDir:      "/gotosocial/storage/certs",
+	LetsEncryptCertDir:      "/stoots/storage/certs",
 	LetsEncryptEmailAddress: "",
 
 	TLSCertificateChain: "",

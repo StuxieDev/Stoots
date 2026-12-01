@@ -202,15 +202,15 @@ func (ir *InteractionRequest) MarkRejected() {
 // A "polite" interaction request flow indicates that it was
 // performed with the latest currently accepted manner of doing
 // things. This manner is different to that initially introduced
-// by us (GoToSocial) pre-v0.20.0, as it is the result of our
+// by us (Stoots) pre-v0.20.0, as it is the result of our
 // previous design going through many iterations with Mastodon
 // developers as part of designing their similar quote post flow.
 //
 // An "impolite" interaction request flow is that produced either
-// by an older interaction-policy-AWARE GoToSocial instance, or
+// by an older interaction-policy-AWARE Stoots instance, or
 // by any interaction-policy-UNAWARE server instance.
 //
-// Regarding per-version GoToSocial behaviour (summarized by tobi):
+// Regarding per-version Stoots behaviour (summarized by tobi):
 //
 //   - from v0.19.0 and before, we know about and can respond only to
 //     impolite interactions, and we send out impolite as well

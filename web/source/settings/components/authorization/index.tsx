@@ -82,7 +82,7 @@ export function Authorization({ App }) {
 	} else {
 		return (
 			<section className="oauth">
-				<h1>GoToSocial Settings</h1>
+				<h1>Stoots Settings</h1>
 				{content}
 				{showLogin && <Login />}
 			</section>

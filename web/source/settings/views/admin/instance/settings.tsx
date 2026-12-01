@@ -92,7 +92,7 @@ function InstanceSettingsForm({ data: instance }: InstanceSettingsFormProps) {
 			<div className="form-section-docs">
 				<h3>Appearance</h3>
 				<a
-					href="https://docs.gotosocial.org/en/stable/admin/settings/#instance-appearance"
+					href="https://docs.stoots.stuxie.dev/admin/settings/#instance-appearance"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"
@@ -105,7 +105,7 @@ function InstanceSettingsForm({ data: instance }: InstanceSettingsFormProps) {
 				field={form.title}
 				label={`Instance title (max ${titleLimit} characters)`}
 				autoCapitalize="words"
-				placeholder="My GoToSocial Instance"
+				placeholder="My Stoots Instance"
 			/>
 
 			<div className="file-upload" aria-labelledby="avatar">
@@ -135,7 +135,7 @@ function InstanceSettingsForm({ data: instance }: InstanceSettingsFormProps) {
 			<div className="form-section-docs">
 				<h3>Descriptors</h3>
 				<a
-					href="https://docs.gotosocial.org/en/stable/admin/settings/#instance-descriptors"
+					href="https://docs.stoots.stuxie.dev/admin/settings/#instance-descriptors"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"
@@ -147,7 +147,7 @@ function InstanceSettingsForm({ data: instance }: InstanceSettingsFormProps) {
 			<TextArea
 				field={form.shortDesc}
 				label={`Short description (markdown accepted, max ${shortDescLimit} characters)`}
-				placeholder="A small testing instance for GoToSocial."
+				placeholder="A small testing instance for Stoots."
 				autoCapitalize="sentences"
 				rows={6}
 			/>
@@ -155,7 +155,7 @@ function InstanceSettingsForm({ data: instance }: InstanceSettingsFormProps) {
 			<TextArea
 				field={form.description}
 				label={`Full description (markdown accepted, max ${descLimit} characters)`}
-				placeholder="A small testing instance for GoToSocial. Just trying it out, my main instance is https://example.com"
+				placeholder="A small testing instance for Stoots. Just trying it out, my main instance is https://example.com"
 				autoCapitalize="sentences"
 				rows={6}
 			/>
@@ -171,7 +171,7 @@ function InstanceSettingsForm({ data: instance }: InstanceSettingsFormProps) {
 			<div className="form-section-docs">
 				<h3>Contact info</h3>
 				<a
-					href="https://docs.gotosocial.org/en/stable/admin/settings/#instance-contact-info"
+					href="https://docs.stoots.stuxie.dev/admin/settings/#instance-contact-info"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"

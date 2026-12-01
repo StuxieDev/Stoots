@@ -17,7 +17,7 @@
 
 package model
 
-// Token represents an OAuth token used for authenticating with the GoToSocial API and performing actions.
+// Token represents an OAuth token used for authenticating with the Stoots API and performing actions.
 //
 // swagger:model oauthToken
 type Token struct {

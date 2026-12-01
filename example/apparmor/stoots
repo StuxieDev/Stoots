@@ -1,0 +1,87 @@
+#include <tunables/global>
+
+profile stoots flags=(attach_disconnected, mediate_deleted) {
+  include <abstractions/base>
+  include <abstractions/dbus-session-strict>
+  include <abstractions/gio-open>
+  include <abstractions/nameservice>
+  include <abstractions/user-tmp>
+
+  # Allow common binary install paths.
+  #
+  # You can change or remove these depending on
+  # where you've installed your Stoots binary.
+  /stoots/stoots mrix,
+  /usr/local/bin/stoots mrix,
+  /usr/bin/stoots mrix,
+  /usr/sbin/stoots mrix,
+
+  # Allow access to Stoots's storage and database paths.
+  # Change these depending on your db + storage locations.
+  owner /stoots/{,**} r,
+  owner /stoots/db/* wk,
+  owner /stoots/storage/** wk,
+
+  # Embedded ffmpeg needs read
+  # permission on /dev/urandom.
+  /dev/ r,
+  /dev/urandom r,
+
+  # Temp dir access is needed for storing
+  # files briefly during media processing.
+  /tmp/ r,
+  owner /tmp/* rwk,
+
+  # If running with GTS_WAZERO_COMPILATION_CACHE set,
+  # change + uncomment the below lines as appropriate:
+  # owner /your/wazero/cache/directory/ r,
+  # owner /your/wazero/cache/directory/** rwk,
+
+  # If you've enabled logging to syslog, allow Stoots
+  # to write logs by uncommenting the following line:
+  # /var/log/syslog w,
+
+  # These directories are not currently used by any of
+  # the recommended Stoots installation methods, but
+  # may be used in the future and/or for custom installs.
+  # Delete them if you prefer.
+  owner /etc/stoots/{,**} r,
+  owner /usr/local/etc/stoots/{,**} r,
+  owner /usr/share/stoots/{,**} r,
+  owner /usr/local/share/stoots/{,**} r,
+  owner /usr/lib/stoots/{,**} r,
+  owner /usr/lib/stoots/db/* wk,
+  owner /usr/lib/stoots/storage/** wk,
+  owner /usr/local/lib/stoots/{,**} r,
+  owner /usr/local/lib/stoots/db/* wk,
+  owner /usr/local/lib/stoots/storage/** wk,
+  owner /var/lib/stoots/{,**} r,
+  owner /var/lib/stoots/db/* wk,
+  owner /var/lib/stoots/storage/** wk,
+  owner /opt/stoots/{,**} r,
+  owner /run/stoots/{,**} r,
+
+  /etc/mime.types r,
+  /etc/services r,
+  /proc/sys/net/core/somaxconn r,
+  /sys/fs/cgroup/system.slice/stoots.service/{,*} r,
+  /sys/kernel/mm/hugepages/ r,
+  /sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  owner /proc/*/cgroup r,
+  owner /proc/*/cpuset r,
+  owner /proc/*/mountinfo r,
+
+  # TCP / UDP network access
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+
+  # Allow Stoots to receive signals from unconfined processes.
+  signal (receive) peer=unconfined,
+
+  # Allow Stoots to send signals to/receive signals from worker processes.
+  signal (send,receive) peer=stoots,
+}
+
+# vim:syntax=apparmor

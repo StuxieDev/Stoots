@@ -63,7 +63,7 @@ type Config struct {
 }
 
 // Router provides the HTTP REST
-// interface for GoToSocial, using gin.
+// interface for Stoots, using gin.
 type Router struct {
 	engine *gin.Engine
 	srv    *http.Server
@@ -90,7 +90,7 @@ func New(ctx context.Context, cfg Config) (*Router, error) {
 	gin.SetMode(gin.ReleaseMode)
 
 	// Create the engine here -- this is the core
-	// request routing handler for GoToSocial.
+	// request routing handler for Stoots.
 	engine.MaxMultipartMemory = cfg.MaxMultipartMemory
 	engine.HandleMethodNotAllowed = true
 	engine.UseH2C = cfg.UseH2C

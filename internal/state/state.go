@@ -27,7 +27,7 @@ import (
 )
 
 // State provides a means of dependency injection and sharing of resources
-// across different subpackages of the GoToSocial codebase. DO NOT assume
+// across different subpackages of the Stoots codebase. DO NOT assume
 // that any particular field will be initialized if you are accessing this
 // during initialization. A pointer to a State{} is often passed during
 // subpackage initialization, while the returned subpackage type will later

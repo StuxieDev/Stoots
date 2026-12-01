@@ -19,7 +19,7 @@ package gtsmodel
 
 import "slices"
 
-// A policy URI is GoToSocial's internal representation of
+// A policy URI is Stoots's internal representation of
 // one ActivityPub URI for an Actor or a Collection of Actors,
 // specific to the domain of enforcing interaction policies.
 //
@@ -38,7 +38,7 @@ import "slices"
 // then it should be translated to their followers URI when sent,
 // eg., `https://example.org/users/someone/followers`.
 //
-// Likewise, if GoToSocial receives an item with an interaction
+// Likewise, if Stoots receives an item with an interaction
 // policy containing `https://example.org/users/someone/followers`,
 // and the item was created by `https://example.org/users/someone`,
 // then the followers URI would be converted to `followers`

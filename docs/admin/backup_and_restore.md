@@ -1,6 +1,6 @@
 # Backup and Restore
 
-As the GoToSocial database contains the instance as well as all user signing keys it is vital to back it up. If you lose these keys you'll never be able to federate from this domain again. Don't forget to also encrypt your backups in order to keep the data safe at rest.
+As the Stoots database contains the instance as well as all user signing keys it is vital to back it up. If you lose these keys you'll never be able to federate from this domain again. Don't forget to also encrypt your backups in order to keep the data safe at rest.
 
 Aside from disaster recovery, there are other good reasons to keep backups. Some potential scenarios for you to consider:
 
@@ -16,7 +16,7 @@ Most backup tools have built-in support for common databases like PostgreSQL and
 
 ### Media
 
-Local media should be backed up. You can use the [GoToSocial CLI](cli.md#gotosocial-admin-media-list-local) to list all media files that belong to your instance and its users.
+Local media should be backed up. You can use the [Stoots CLI](cli.md#stoots-admin-media-list-local) to list all media files that belong to your instance and its users.
 
 Remote media does not have to be backed up. This can be a good way to keep the size of your backups down. Remote media will be fetched from the origin instance, much like how it'll be fetched again if it got pruned due to media retention.
 
@@ -25,7 +25,7 @@ Remote media does not have to be backed up. This can be a good way to keep the s
 You can go about this a few different ways:
 
 * Imaging the VMs/machines your instance and database runs on
-* Dumping GoToSocial's state with the CLI
+* Dumping Stoots's state with the CLI
 * Backing up database and media files
 * Backup software
 
@@ -33,7 +33,7 @@ Though setting up backup software can be a bit more work, it's by far the best o
 
 ### Image your disk
 
-If you're running GoToSocial on a VPS (a remote machine in the cloud), arguably the easiest way to preserve all of your database entries and media is to image the disk attached to the VPS. This will preserve the whole disk. Many VPS providers offer the option of automatically creating backups on a timer, so you'll always be able to restore if your data is lost.
+If you're running Stoots on a VPS (a remote machine in the cloud), arguably the easiest way to preserve all of your database entries and media is to image the disk attached to the VPS. This will preserve the whole disk. Many VPS providers offer the option of automatically creating backups on a timer, so you'll always be able to restore if your data is lost.
 
 Advantages:
 
@@ -47,9 +47,9 @@ Disadvantages:
 * Will probably also preserve stuff you don't need, from other programs running on the same machine.
 * Vendor lock-in, difficult to move the data around.
 
-### Use the GoToSocial CLI
+### Use the Stoots CLI
 
-The GoToSocial CLI tool also provides commands for backing up and restoring data from your instance, which will preserve the *bare-minimum* necessary data to backup and restore your instance, without breaking federation with other instances.
+The Stoots CLI tool also provides commands for backing up and restoring data from your instance, which will preserve the *bare-minimum* necessary data to backup and restore your instance, without breaking federation with other instances.
 
 What will be **kept**:
 
@@ -90,7 +90,7 @@ The backup file produced will be in the form of a line-separated series of JSON 
 {"type":"instance","id":"01BZDDRPAB8J645ABY31HHF68Y","createdAt":"2021-09-08T10:00:54.763912Z","domain":"localhost:8080","title":"localhost:8080","uri":"http://localhost:8080","reputation":0}
 ```
 
-For information on how to use the commands to import/export, see [here](cli.md#gotosocial-admin-export). Though the `export` command won't backup media, you can use the [`media list-local`](cli.md#gotosocial-admin-media-list-local) command to figure out which media files you should keep.
+For information on how to use the commands to import/export, see [here](cli.md#stoots-admin-export). Though the `export` command won't backup media, you can use the [`media list-local`](cli.md#stoots-admin-media-list-local) command to figure out which media files you should keep.
 
 Advantages:
 
@@ -101,14 +101,14 @@ Advantages:
 Disadvantages:
 
 * Loss of statuses/faves/etc: don't do a backup/restore this way unless you're willing to drop stuff.
-* You need to use the GtS CLI tool to insert data back into a database, unless you write custom tooling for it.
+* You need to use the Stoots CLI tool to insert data back into a database, unless you write custom tooling for it.
 
 
 ### Back up your database files and media
 
-Regardless of whether you're using PostgreSQL or SQLite as your GoToSocial database, it's possible to simply back up the database files directly by using something like [rclone](https://rclone.org/), or following best practices for [backing up Postgres data](https://www.postgresql.org/docs/15/backup.html) or [SQLite data](https://sqlite.org/backup.html).
+Regardless of whether you're using PostgreSQL or SQLite as your Stoots database, it's possible to simply back up the database files directly by using something like [rclone](https://rclone.org/), or following best practices for [backing up Postgres data](https://www.postgresql.org/docs/15/backup.html) or [SQLite data](https://sqlite.org/backup.html).
 
-Use the GoToSocial CLI's media [`list-attachments`](cli.md#gotosocial-admin-media-list-attachments) and [`list-emojis`](cli.md#gotosocial-admin-media-list-emojis) commands to get a list of media files you need to safeguard.
+Use the Stoots CLI's media [`list-attachments`](cli.md#stoots-admin-media-list-attachments) and [`list-emojis`](cli.md#stoots-admin-media-list-emojis) commands to get a list of media files you need to safeguard.
 
 Advantages:
 
@@ -145,7 +145,7 @@ Though the same advantages and disadvantages roughly apply as with backing up th
 !!! warning
     When initialising the Borg repository, ensure you set it up with a strong encryption key and store that key somewhere safely. Without it you won't be able to decrypt your backups in the future. The ArchWiki entry on Borgmatic explains how to safely pass your encryption key to Borgmatic without storing it plain text in its configuration file.
 
-How to backup databases with Borgmatic has its own [documentation page](https://torsion.org/borgmatic/docs/how-to/backup-your-databases/) that you should review. A simple `config.yaml` for Borgmatic with GoToSocial using SQLite looks like this:
+How to backup databases with Borgmatic has its own [documentation page](https://torsion.org/borgmatic/docs/how-to/backup-your-databases/) that you should review. A simple `config.yaml` for Borgmatic with Stoots using SQLite looks like this:
 
 ```yaml
 location:
@@ -153,7 +153,7 @@ location:
     - path: ssh://<find it in your provider control panel>
       label: <anything but typically the provider, for example borgbase>
   patterns_from:
-  - /etc/borgmatic/gotosocial_patterns
+  - /etc/borgmatic/stoots_patterns
 
 storage:
   compression: auto,zstd
@@ -168,25 +168,25 @@ retention:
 
 hooks:
   before_backup:
-      - /usr/bin/systemctl stop gotosocial
+      - /usr/bin/systemctl stop stoots
   after_backup:
-      - /usr/bin/systemctl start gotosocial
+      - /usr/bin/systemctl start stoots
   sqlite_databases:
-    - name: gotosocial
+    - name: stoots
       path: /path/to/sqlite.db
 ```
 
 For PostgreSQL, you'll want to use `postgresql_databases` instead.
 
-The file mentioned in `patterns_from` can be created by transforming the output from the GoToSocial CLI media [`list-attachments`](cli.md#gotosocial-admin-media-list-attachments) and [`list-emojis`](cli.md#gotosocial-admin-media-list-emojis) commands. In order to generate the right patterns you can use the [`media-to-borg-patterns.py`](https://codeberg.org/superseriousbusiness/gotosocial/tree/main/example/borgmatic/media-to-borg-patterns.py) script. How Borg patterns work is explained in [their documentation](https://man.archlinux.org/man/borg-patterns.1).
+The file mentioned in `patterns_from` can be created by transforming the output from the Stoots CLI media [`list-attachments`](cli.md#stoots-admin-media-list-attachments) and [`list-emojis`](cli.md#stoots-admin-media-list-emojis) commands. In order to generate the right patterns you can use the [`media-to-borg-patterns.py`](https://github.com/StuxieDev/Stoots/tree/main/example/borgmatic/media-to-borg-patterns.py) script. How Borg patterns work is explained in [their documentation](https://man.archlinux.org/man/borg-patterns.1).
 
-You'll need to put that file on your GoToSocial instance and make sure the file is executable. It requires Python 3 which you will already have if you have Borg and Borgmatic installed. It only depends on the Python standard library.
+You'll need to put that file on your Stoots instance and make sure the file is executable. It requires Python 3 which you will already have if you have Borg and Borgmatic installed. It only depends on the Python standard library.
 
 !!! note
-    For this to work reliably, you should ensure that the [storage-local-base-path](../configuration/storage.md) in your GoToSocial configuration uses an absolute path. Otherwise you'll have to tweak the paths yourself.
+    For this to work reliably, you should ensure that the [storage-local-base-path](../configuration/storage.md) in your Stoots configuration uses an absolute path. Otherwise you'll have to tweak the paths yourself.
 
 ```sh
-$ gotosocial --config-path /path/to/config.yaml admin media list-attachments --local-only | \
+$ stoots --config-path /path/to/config.yaml admin media list-attachments --local-only | \
     /path/to/media-to-borg-patterns.py \
     <storage-local-base-path>
 ```
@@ -210,7 +210,7 @@ If you're running Borgmatic as a systemd service, you can [create a drop-in](htt
 
 ```ini
 [Service]
-ExecStartPre=/path/to/gotosocial --config-path /path/to/config.yaml admin media list-attachments --local-only | /path/to/media-to-borg-patterns.py <storage-local-base-path> /etc/borgmatic/gotosocial_patterns
+ExecStartPre=/path/to/stoots --config-path /path/to/config.yaml admin media list-attachments --local-only | /path/to/media-to-borg-patterns.py <storage-local-base-path> /etc/borgmatic/stoots_patterns
 ```
 
 Documentation that's good to review:

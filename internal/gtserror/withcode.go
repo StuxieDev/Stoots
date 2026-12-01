@@ -40,7 +40,7 @@ type WithCode interface {
 	// This should *NEVER* be returned to a client as it may contain sensitive information.
 	Unwrap() error
 
-	// Error serializes the original internal error for debugging within the GoToSocial logs.
+	// Error serializes the original internal error for debugging within the Stoots logs.
 	// This should *NEVER* be returned to a client as it may contain sensitive information.
 	Error() string
 

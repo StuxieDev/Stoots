@@ -1,12 +1,12 @@
 # Health Checks
 
-GoToSocial exposes two health check HTTP endpoints: `/readyz` and `/livez`.
+Stoots exposes two health check HTTP endpoints: `/readyz` and `/livez`.
 
-These can be used to check whether GoToSocial is reachable and able to make simple database queries.
+These can be used to check whether Stoots is reachable and able to make simple database queries.
 
-`/livez` will always return a 200 OK response with no body, in response to both GET and HEAD requests. This is useful to check if the GoToSocial service is alive.
+`/livez` will always return a 200 OK response with no body, in response to both GET and HEAD requests. This is useful to check if the Stoots service is alive.
 
-`/readyz` will return a 200 OK response with no body, in response to both GET and HEAD requests, if GoToSocial is able to run a very simple SELECT query against the configured database backend. If an error occurs while running the SELECT, the error will be logged, and 500 Internal Server Error will be returned, with no body.
+`/readyz` will return a 200 OK response with no body, in response to both GET and HEAD requests, if Stoots is able to run a very simple SELECT query against the configured database backend. If an error occurs while running the SELECT, the error will be logged, and 500 Internal Server Error will be returned, with no body.
 
 You can use the above endpoints to implement health checks in container runtimes / orchestration systems.
 
@@ -26,7 +26,7 @@ The above health check will start after 30 seconds, and check every two minutes 
 !!! warning
     When doing database migrations on slow hardware, migration might take longer than the 10 minutes afforded by the above health check.
     
-    On such a system, you may want to increase the interval or number of retries of the health check to ensure that you don't stop GoToSocial in the middle of a migration (which is a very bad thing to do!).
+    On such a system, you may want to increase the interval or number of retries of the health check to ensure that you don't stop Stoots in the middle of a migration (which is a very bad thing to do!).
 
 !!! tip
     Though the health check endpoints don't reveal any sensitive info, and run only very simple queries, you may want to avoid exposing them to the outside world. You could do this in nginx, for example, by adding the following snippet to your `server` stanza:
@@ -40,7 +40,7 @@ The above health check will start after 30 seconds, and check every two minutes 
     }
     ```
     
-    This will cause nginx to intercept these requests *before* they are passed to GoToSocial, and just return 404 Not Found.
+    This will cause nginx to intercept these requests *before* they are passed to Stoots, and just return 404 Not Found.
 
 References:
 

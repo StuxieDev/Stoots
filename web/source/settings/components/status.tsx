@@ -25,7 +25,7 @@ import BlurhashCanvas from "./blurhash";
 
 export function FakeStatus({ children }) {
 	const { data: account = {
-		avatar: "/assets/default_avatars/GoToSocial_icon1.webp",
+		avatar: "/assets/default_avatars/stoots_avatar1.webp",
 		display_name: "",
 		username: ""
 	} } = useVerifyCredentialsQuery();

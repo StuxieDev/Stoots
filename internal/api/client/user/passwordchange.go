@@ -28,7 +28,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-const OIDCPasswordHelp = "password change request cannot be processed by GoToSocial as this instance is running with OIDC enabled; you must change password using your OIDC provider"
+const OIDCPasswordHelp = "password change request cannot be processed by Stoots as this instance is running with OIDC enabled; you must change password using your OIDC provider"
 
 // PasswordChangePOSTHandler swagger:operation POST /api/v1/user/password_change userPasswordChange
 //

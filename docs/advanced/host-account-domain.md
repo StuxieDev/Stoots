@@ -1,6 +1,6 @@
 # Split-domain deployments
 
-This guide explains how to have usernames like `@me@example.org` but run the GoToSocial instance itself on a subdomain like `social.example.org`. Configuring this type of deployment layout **must** be done before starting GoToSocial for the first time.
+This guide explains how to have usernames like `@me@example.org` but run the Stoots instance itself on a subdomain like `social.example.org`. Configuring this type of deployment layout **must** be done before starting Stoots for the first time.
 
 !!! danger
     You cannot change your domain layout after you've federated with someone. Servers are going to get confused and you'll need to convince the admin of every instance that's federated with you before to mess with their database to resolve it. It also requires regenerating the database on your side to create a new instance account and pair of encryption keys.
@@ -50,7 +50,7 @@ account-domain: example.org
 ```
 
 !!! info
-    The `host` must always be the DNS name that your GoToSocial instance runs on. It does not affect the IP address the GoToSocial instance binds to. That is controlled with `bind-address`.
+    The `host` must always be the DNS name that your Stoots instance runs on. It does not affect the IP address the Stoots instance binds to. That is controlled with `bind-address`.
 
 ## Reverse proxy
 

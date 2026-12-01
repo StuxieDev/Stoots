@@ -71,5 +71,5 @@ func (d *Driver) ProbeCSPUri(ctx context.Context) (string, error) {
 }
 
 func NewS3Storage() (*Driver, error) {
-	return nil, errors.New("gotosocial was compiled without S3 storage support")
+	return nil, errors.New("stoots was compiled without S3 storage support")
 }

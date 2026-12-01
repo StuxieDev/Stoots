@@ -73,7 +73,7 @@ func ginMiddleware() gin.HandlerFunc {
 
 		// Generate request attributes.
 		reqAttributes := []attribute.KeyValue{
-			semconv.HTTPServerNameKey.String("GoToSocial"),
+			semconv.HTTPServerNameKey.String("Stoots"),
 			semconv.HTTPMethodKey.String(c.Request.Method),
 			semconv.HTTPRouteKey.String(route),
 		}

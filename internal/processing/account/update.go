@@ -225,7 +225,7 @@ func (p *Processor) Update(ctx context.Context, account *gtsmodel.Account, form 
 			account.HidesToPublicFromUnauthedWeb = util.Ptr(true)
 			account.HidesCcPublicFromUnauthedWeb = util.Ptr(true)
 
-		// Show public only (GtS default).
+		// Show public only (Stoots default).
 		case apimodel.VisibilityPublic:
 			account.HidesToPublicFromUnauthedWeb = util.Ptr(false)
 			account.HidesCcPublicFromUnauthedWeb = util.Ptr(true)

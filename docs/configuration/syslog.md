@@ -1,14 +1,14 @@
 # Syslog
 
-GoToSocial can be configured to mirror logs to [syslog](https://en.wikipedia.org/wiki/Syslog), either via udp/tcp, or a local syslog (eg., `/var/log/syslog`).
+Stoots can be configured to mirror logs to [syslog](https://en.wikipedia.org/wiki/Syslog), either via udp/tcp, or a local syslog (eg., `/var/log/syslog`).
 
-This is useful if you want to daemonize GtS and not handle log rotations etc yourself but rely on a proven implementation.
+This is useful if you want to daemonize Stoots and not handle log rotations etc yourself but rely on a proven implementation.
 
 Logs in syslog will look something like this:
 
 ```text
-Dec 12 17:44:03 dilettante ./gotosocial[246860]: time=2021-12-12T17:44:03+01:00 level=info msg=connected to SQLITE database
-Dec 12 17:44:03 dilettante ./gotosocial[246860]: time=2021-12-12T17:44:03+01:00 level=info msg=there are no new migrations to run func=doMigration
+Dec 12 17:44:03 dilettante ./stoots[246860]: time=2021-12-12T17:44:03+01:00 level=info msg=connected to SQLITE database
+Dec 12 17:44:03 dilettante ./stoots[246860]: time=2021-12-12T17:44:03+01:00 level=info msg=there are no new migrations to run func=doMigration
 ```
 
 ## Settings
@@ -21,7 +21,7 @@ Dec 12 17:44:03 dilettante ./gotosocial[246860]: time=2021-12-12T17:44:03+01:00 
 # Config for additional syslog log hooks. See https://en.wikipedia.org/wiki/Syslog,
 # and https://github.com/sirupsen/logrus/tree/master/hooks/syslog.
 #
-# These settings are useful when one wants to daemonize GoToSocial and send logs
+# These settings are useful when one wants to daemonize Stoots and send logs
 # to a specific place, either a local location or a syslog server. Most users will
 # not need to touch these settings.
 

@@ -30,7 +30,7 @@ import (
 
 // authorizeInteractionGETHandler handles redirects from remote
 // (usually Mastodon) instances when a user tries to do a
-// "remote interaction" and gives their GoToSocial account/domain.
+// "remote interaction" and gives their Stoots account/domain.
 // We use this handler instead of serving a generic 404 page.
 func (m *Module) authorizeInteractionGETHandler(c *gin.Context) {
 	instance, errWithCode := m.processor.InstanceGetV1(c.Request.Context())

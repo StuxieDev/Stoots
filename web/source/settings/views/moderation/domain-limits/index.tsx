@@ -56,7 +56,7 @@ export default function DomainLimitsOverview() {
 					extends to all subdomains as well, so limiting 'example.com' also limits 'social.example.com'. 
 					<br/>
 					<a
-						href="https://docs.gotosocial.org/en/stable/admin/domain_limits/"
+						href="https://docs.stoots.stuxie.dev/admin/domain_limits/"
 						target="_blank"
 						className="docslink"
 						rel="noreferrer"

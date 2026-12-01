@@ -10,12 +10,12 @@ STORAGE=$(mktemp -d)
 EXPORT="$(mktemp --suffix '.json')"
 
 _kill() {
-    pid=$(pidof gotosocial) \
+    pid=$(pidof stoots) \
     || return # i.e. not running
     kill -$1 $pid
 }
 
-gotosocial() {
+stoots() {
     env \
     GTS_HOST=$HOST \
     GTS_PROTOCOL='http' \
@@ -27,7 +27,7 @@ gotosocial() {
     GTS_STORAGE_LOCAL_BASE_PATH=$STORAGE \
     GTS_WEB_ASSET_BASE_DIR='./web/assets' \
     GTS_WEB_TEMPLATE_BASE_DIR='./web/template' \
-    go run ./cmd/gotosocial ${@}
+    go run ./cmd/stoots ${@}
 }
 
 # Cleanup instance, database file, export file, storage on exit
@@ -42,18 +42,18 @@ for username in scoobert \
                 scrappy; do # hahaha
 
     # Create account for each username
-    gotosocial admin account create \
+    stoots admin account create \
         --username ${username} \
         --password 'sh1t_tiEr_Password Zomg123!' \
         --email ${username}@example.com
 
     # Confirm each of the accounts
-    gotosocial admin account confirm \
+    stoots admin account confirm \
         --username ${username}
 done
 
 # Ensure server runs once
-gotosocial server start &
+stoots server start &
 
 # Kill server
 sleep 5
@@ -61,7 +61,7 @@ _kill 15
 sleep 5
 
 # Export current gts database to file
-gotosocial admin export --path "$EXPORT" \
+stoots admin export --path "$EXPORT" \
     || echo 'failed exporting to file'
 
 # Clear database
@@ -69,11 +69,11 @@ rm -f $DB
 touch $DB
 
 # Import current gts database from file
-gotosocial admin import --path "$EXPORT" \
+stoots admin import --path "$EXPORT" \
     || echo 'failed importing from file'
 
 # Ensure server can restart
-{ gotosocial server start \
+{ stoots server start \
     || echo 'post-import failure'
 } &
 

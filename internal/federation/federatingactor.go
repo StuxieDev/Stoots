@@ -42,7 +42,7 @@ import (
 )
 
 // federatingActor wraps the pub.FederatingActor
-// with some custom GoToSocial-specific logic.
+// with some custom Stoots-specific logic.
 type federatingActor struct {
 	sideEffectActor pub.DelegateActor
 	wrapped         pub.FederatingActor

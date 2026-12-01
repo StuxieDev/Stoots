@@ -23,7 +23,7 @@ These are set to sensible defaults, so most server admins won't need to touch th
 # Nevertheless, they are provided for the sake of allowing server admins to
 # tweak their instance for performance or security reasons.
 
-# String. Value of the SameSite attribute of cookies set by GoToSocial.
+# String. Value of the SameSite attribute of cookies set by Stoots.
 # Defaults to 'lax' to ensure that the OIDC flow does not break, which is
 # fine in most cases. If you want to harden your instance against CSRF attacks
 # and don't mind if some login-related things might break, you can set this
@@ -177,7 +177,7 @@ advanced-csp-extra-uris: []
 #   ""    -- request header filtering disabled.
 #
 # For more details on block and allow modes, check the documentation at:
-# https://docs.gotosocial.org/en/latest/admin/request_filtering_modes
+# https://docs.stoots.stuxie.dev/admin/request_filtering_modes
 #
 # Options: ["block", "allow", ""]
 # Default: ""

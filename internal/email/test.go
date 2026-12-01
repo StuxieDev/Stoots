@@ -19,7 +19,7 @@ package email
 
 const (
 	testTemplate = "email_test.tmpl"
-	testSubject  = "GoToSocial Test Email"
+	testSubject  = "Stoots Test Email"
 )
 
 type TestData struct {

@@ -2,21 +2,21 @@
 
 ## Attachments, Blurhash, and Focal Point
 
-GoToSocial sends media attachments in the `attachment` property of posts using the following types:
+Stoots sends media attachments in the `attachment` property of posts using the following types:
 
 - `Image` - any image type (webp, jpeg, gif, png, etc).
 - `Video` - any video type (mp4, mkv, webm, etc).
 - `Audio` - any audio type (mp3, flac, wma, etc).
 - `Document` - fallback for any other / unknown type.
 
-Attachments sent from GoToSocial include the MIME `mediaType`, the `url` of the full-sized version of the media file, and the `name` property, which can be interpreted by remote instance's as a short description / alt text for the attachment.
+Attachments sent from Stoots include the MIME `mediaType`, the `url` of the full-sized version of the media file, and the `name` property, which can be interpreted by remote instance's as a short description / alt text for the attachment.
 
 !!! warning
     According to ActivityStreams, `name` is "A simple, human-readable, plain-text name for the object" ([Link](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-name)). On the other hand, `summary` should be "A natural language summarization of the object encoded as HTML" ([Link](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-summary)).
 
-    In light of `summary`'s better suitability as description / alt text, in future GoToSocial will switch to either using *only* the `summary` property instead of the `name` property, or will use *both* the `name` and `summary` properties (exact implementation tbd). This change will likely be introduced in version 0.21.0 of the software.
+    In light of `summary`'s better suitability as description / alt text, in future Stoots will switch to either using *only* the `summary` property instead of the `name` property, or will use *both* the `name` and `summary` properties (exact implementation tbd). This change will likely be introduced in version 0.21.0 of the software.
     
-    This means the `summary` property transmitted by GoToSocial in v0.21.0 onwards will likely contain things like HTML `<br>` elements instead of newlines, escaped HTML characters, etc. Receiving instances should account for this when interpreting `summary` as alt text.
+    This means the `summary` property transmitted by Stoots in v0.21.0 onwards will likely contain things like HTML `<br>` elements instead of newlines, escaped HTML characters, etc. Receiving instances should account for this when interpreting `summary` as alt text.
 
 Types `Image` and `Video` will also include the `http://joinmastodon.org/ns#blurhash` property so that remotes can generate a colorful hash of the image. If an audio file included an embedded cover art image, then the `Audio` type will also include a blurhash. See the [Mastodon blurhash docs](https://docs.joinmastodon.org/spec/activitypub/#blurhash).
 
@@ -60,11 +60,11 @@ When receiving posts with attachments from remote instances, it will try to pars
 
 ## Hashtags
 
-GoToSocial users can include hashtags in their posts, which indicate to other instances that that user wishes their post to be grouped together with other posts using the same hashtag, for discovery purposes.
+Stoots users can include hashtags in their posts, which indicate to other instances that that user wishes their post to be grouped together with other posts using the same hashtag, for discovery purposes.
 
-In line with other ActivityPub server implementations, GoToSocial implicitly expects that only public-addressed posts will be grouped by hashtag.
+In line with other ActivityPub server implementations, Stoots implicitly expects that only public-addressed posts will be grouped by hashtag.
 
-To federate hashtags in and out, GoToSocial uses the widely-adopted [ActivityStreams `Hashtag` type extension](https://www.w3.org/wiki/Activity_Streams_extensions#as:Hashtag_type) in the `tag` property of objects.
+To federate hashtags in and out, Stoots uses the widely-adopted [ActivityStreams `Hashtag` type extension](https://www.w3.org/wiki/Activity_Streams_extensions#as:Hashtag_type) in the `tag` property of objects.
 
 Here's what the `tag` property might look like on an outgoing message that uses one custom emoji, and one tag:
 
@@ -101,13 +101,13 @@ With just one tag, the `tag` property will be an object rather than an array, wh
 
 ### Hashtag `href` property
 
-The `href` URL provided by GoToSocial in outgoing tags points to a web URL that serves `text/html`.
+The `href` URL provided by Stoots in outgoing tags points to a web URL that serves `text/html`.
 
-GoToSocial makes no guarantees whatsoever about what the content of the given `text/html` will be, and remote servers should not interpret the URL as a canonical ActivityPub ID/URI property. The `href` URL is provided merely as an endpoint which *might* contain more information about the given hashtag.
+Stoots makes no guarantees whatsoever about what the content of the given `text/html` will be, and remote servers should not interpret the URL as a canonical ActivityPub ID/URI property. The `href` URL is provided merely as an endpoint which *might* contain more information about the given hashtag.
 
 ## Emojis
 
-GoToSocial uses the `http://joinmastodon.org/ns#Emoji` type to allow users to add custom emoji to their posts.
+Stoots uses the `http://joinmastodon.org/ns#Emoji` type to allow users to add custom emoji to their posts.
 
 For example:
 
@@ -142,13 +142,13 @@ For example:
 
 The text `:shocked_pikachu:` in the `content` of the above `Note` should be replaced by clients with a small (inline) version of the emoji image, when rendering the `Note` and displaying it to users.
 
-The `updated` and `icon.url` properties of the emoji can be used by remote instances to determine whether their representation of the GoToSocial emoji image is up to date.
+The `updated` and `icon.url` properties of the emoji can be used by remote instances to determine whether their representation of the Stoots emoji image is up to date.
 
 The `Emoji` can also be dereferenced at its `id` URI if necessary, so that remotes can check whether their cached version of the emoji metadata is up to date.
 
-By default, GoToSocial sets a 50kb limit on the size of emoji images that can be uploaded and sent out, and a 100kb limit on the size of emoji images that can be federated in, though both of these settings are configurable by users.
+By default, Stoots sets a 50kb limit on the size of emoji images that can be uploaded and sent out, and a 100kb limit on the size of emoji images that can be federated in, though both of these settings are configurable by users.
 
-GoToSocial can send and receive emoji images of the type `image/png`, `image/jpeg`, `image/gif`, and `image/webp`.
+Stoots can send and receive emoji images of the type `image/png`, `image/jpeg`, `image/gif`, and `image/webp`.
 
 !!! info
     Note that the `tag` property can be either an array of objects, or a single object.
@@ -157,17 +157,17 @@ GoToSocial can send and receive emoji images of the type `image/png`, `image/jpe
 
 Some server softwares like Akkoma include emojis as [anonymous objects](https://www.w3.org/TR/activitypub/#obj-id) on statuses. That is, they set the `id` property to the value `null` to indicate that the emoji cannot be dereferenced at any specific endpoint.
 
-When receiving such emojis, GoToSocial will generate a dummy id for that emoji in its database in the form `https://[host]/dummy_emoji_path?shortcode=[shortcode]`, for example, `https://example.org/dummy_emoji_path?shortcode=shocked_pikachu`.
+When receiving such emojis, Stoots will generate a dummy id for that emoji in its database in the form `https://[host]/dummy_emoji_path?shortcode=[shortcode]`, for example, `https://example.org/dummy_emoji_path?shortcode=shocked_pikachu`.
 
 ## Mentions
 
-GoToSocial users can Mention other users in their posts, using the common `@[username]@[domain]` format. For example, if a GoToSocial user wanted to mention user `someone` on instance `example.org`, they could do this by including `@someone@example.org` in their post somewhere.
+Stoots users can Mention other users in their posts, using the common `@[username]@[domain]` format. For example, if a Stoots user wanted to mention user `someone` on instance `example.org`, they could do this by including `@someone@example.org` in their post somewhere.
 
 !!! info "Mentions and activity addressing"
     
     Mentions are not just aesthetic, they affect addressing of Activities as well.
     
-    If a GoToSocial user explicitly mentions another user in a Note, the URI of that user will always be included in the `To` or `Cc` property of the Note's Create activity.
+    If a Stoots user explicitly mentions another user in a Note, the URI of that user will always be included in the `To` or `Cc` property of the Note's Create activity.
     
     If the Note is direct (ie., not `To` public or followers), each mention target URI will be in the `To` property of the wrapping Activity
     
@@ -175,9 +175,9 @@ GoToSocial users can Mention other users in their posts, using the common `@[use
 
 ### Outgoing
 
-When a GoToSocial user Mentions another account, the Mention is included in outgoing federated messages as an entry in the `tag` property.
+When a Stoots user Mentions another account, the Mention is included in outgoing federated messages as an entry in the `tag` property.
 
-For example, say a user on a GoToSocial instance Mentions `@someone@example.org`, the `tag` property of the outgoing Note might look like the following:
+For example, say a user on a Stoots instance Mentions `@someone@example.org`, the `tag` property of the outgoing Note might look like the following:
 
 ```json
 "tag": {
@@ -189,7 +189,7 @@ For example, say a user on a GoToSocial instance Mentions `@someone@example.org`
 
 If a user Mentions a local user they share an instance with, the full `name` of the local user will still be included.
 
-For example, a GoToSocial user on domain `some.gotosocial.instance` mentions another user on the same instance called `user2`. They also mention `@someone@example.org` as above. The `tag` property of the outgoing Note would look like the following:
+For example, a Stoots user on domain `some.stoots.instance` mentions another user on the same instance called `user2`. They also mention `@someone@example.org` as above. The `tag` property of the outgoing Note would look like the following:
 
 ```json
 "tag": [
@@ -199,24 +199,24 @@ For example, a GoToSocial user on domain `some.gotosocial.instance` mentions ano
     "type": "Mention"
   },
   {
-    "href": "http://some.gotosocial.instance/users/user2",
-    "name": "@user2@some.gotosocial.instance",
+    "href": "http://some.stoots.instance/users/user2",
+    "name": "@user2@some.stoots.instance",
     "type": "Mention"
   }
 ]
 ```
 
-For the convenience of remote servers, GoToSocial will always provide both the `href` and the `name` properties on outgoing Mentions. The `href` property used by GoToSocial will always be the ActivityPub ID/URI of the target account, not the web URL.
+For the convenience of remote servers, Stoots will always provide both the `href` and the `name` properties on outgoing Mentions. The `href` property used by Stoots will always be the ActivityPub ID/URI of the target account, not the web URL.
 
 ### Incoming
 
-GoToSocial tries to parse incoming Mentions in the same way it sends them out: as a `Mention` type entry in the `tag` property. However, when parsing incoming Mentions it's a bit more relaxed with regards to which properties must be set.
+Stoots tries to parse incoming Mentions in the same way it sends them out: as a `Mention` type entry in the `tag` property. However, when parsing incoming Mentions it's a bit more relaxed with regards to which properties must be set.
 
-GoToSocial will prefer the `href` property, which can be either the ActivityPub ID/URI or the web URL of the target; if `href` is not present, it will fall back to using the `name` property. If neither property is present, the mention will be considered invalid and discarded.
+Stoots will prefer the `href` property, which can be either the ActivityPub ID/URI or the web URL of the target; if `href` is not present, it will fall back to using the `name` property. If neither property is present, the mention will be considered invalid and discarded.
 
 ## Content, ContentMap, and Language
 
-In line with other ActivityPub implementations, GoToSocial uses `content` and `contentMap` fields on `Objects` to infer content and language of incoming posts, and to set content and language on outgoing posts.
+In line with other ActivityPub implementations, Stoots uses `content` and `contentMap` fields on `Objects` to infer content and language of incoming posts, and to set content and language on outgoing posts.
 
 ### Outgoing
 
@@ -245,11 +245,11 @@ For example, a post written in English (`en`) will look something like this:
 }
 ```
 
-GoToSocial will always set the `content` field if the post has content, but it may not always set the `contentMap` field, if an old version of GoToSocial is in use, or the language used by a user is not set or not a recognized BCP47 language tag.
+Stoots will always set the `content` field if the post has content, but it may not always set the `contentMap` field, if an old version of Stoots is in use, or the language used by a user is not set or not a recognized BCP47 language tag.
 
 ### Incoming
 
-GoToSocial uses both the `content` and the `contentMap` properties on incoming `Object`s to determine the content and infer the intended "primary" language for that content. It uses the following algorithm:
+Stoots uses both the `content` and the `contentMap` properties on incoming `Object`s to determine the content and infer the intended "primary" language for that content. It uses the following algorithm:
 
 #### Only `content` is set
 
@@ -267,24 +267,24 @@ If a match is not found, keep content from `content` and mark language as unknow
 
 If `contentMap` has only one entry, take the language tag and content value as the "primary" language and content.
 
-If `contentMap` has multiple entries, we have no way of determining the intended preferred content and language of the post, since map order is not deterministic. In this case, try to pick a language and content entry that matches one of the languages configured in the GoToSocial instance's [configured languages](../configuration/instance.md). If no language can be matched this way, pick a language and content entry from the `contentMap` at random as the "primary" language and content.
+If `contentMap` has multiple entries, we have no way of determining the intended preferred content and language of the post, since map order is not deterministic. In this case, try to pick a language and content entry that matches one of the languages configured in the Stoots instance's [configured languages](../configuration/instance.md). If no language can be matched this way, pick a language and content entry from the `contentMap` at random as the "primary" language and content.
 
 !!! Note
     In all of the above cases, if the inferred language cannot be parsed as a valid BCP47 language tag, language will fall back to unknown.
 
 ## Interaction Policy
 
-GoToSocial uses the property `interactionPolicy` on posts, in order to indicate to remote instances what sort of interactions are (conditionally) permitted to be processed and stored by the origin server, for any given post.
+Stoots uses the property `interactionPolicy` on posts, in order to indicate to remote instances what sort of interactions are (conditionally) permitted to be processed and stored by the origin server, for any given post.
 
 For more details on this, see the separate [interaction policy](./interaction_policy.md) document.
 
 ## Polls
 
-To federate polls in and out, GoToSocial uses the widely-adopted [ActivityStreams `Question` type](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-question). This however, as first introduced and popularised by Mastodon, does slightly vary from the ActivityStreams specification. In the specification the Question type is marked as an extension of "IntransitiveActivity", an "Activity" extension that should be passed without an "Object" and all further details contained implicitly. But in implementation it is passed as an "Object", as part of "Create" or "Update" activities.
+To federate polls in and out, Stoots uses the widely-adopted [ActivityStreams `Question` type](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-question). This however, as first introduced and popularised by Mastodon, does slightly vary from the ActivityStreams specification. In the specification the Question type is marked as an extension of "IntransitiveActivity", an "Activity" extension that should be passed without an "Object" and all further details contained implicitly. But in implementation it is passed as an "Object", as part of "Create" or "Update" activities.
 
-It is also worth noting that while GoToSocial internally may treat a poll as a type of status attachment, the ActivityStreams representation treats statuses and statuses-with-polls as 2 different "Object" types. Statuses are federated as "Note" types, and polls as "Question" types.
+It is also worth noting that while Stoots internally may treat a poll as a type of status attachment, the ActivityStreams representation treats statuses and statuses-with-polls as 2 different "Object" types. Statuses are federated as "Note" types, and polls as "Question" types.
 
-The "Question" type that GoToSocial transmits (and expects to receive) contain all the typical expected "Note" properties, with a few additions. They expect the following additional (pseudo-)JSON:
+The "Question" type that Stoots transmits (and expects to receive) contain all the typical expected "Note" properties, with a few additions. They expect the following additional (pseudo-)JSON:
 
 ```json
 {
@@ -347,17 +347,17 @@ The "Question" type that GoToSocial transmits (and expects to receive) contain a
 
 ### Outgoing
 
-You can expect to receive a poll from GoToSocial in the form of a "Question", passed as the object property in either a "Create" or "Update" activity. In the case of an "Update" activity, if anything in the poll but the "votersCount", "replies.totalItems" or "closed" has changed, this indicates that the wrapping status was edited in a way that requires the attached poll to be recreated, and thus, reset. You can expect to receive these activities at the following times:
+You can expect to receive a poll from Stoots in the form of a "Question", passed as the object property in either a "Create" or "Update" activity. In the case of an "Update" activity, if anything in the poll but the "votersCount", "replies.totalItems" or "closed" has changed, this indicates that the wrapping status was edited in a way that requires the attached poll to be recreated, and thus, reset. You can expect to receive these activities at the following times:
 
 - "Create": the status with attached poll was just created
 
 - "Update": the poll vote / voter counts have changed, or the poll has just ended
 
-The JSON you can expect from a GoToSocial generated "Question" can be seen in the section above's pseudo-JSON. Following from this the "endTime" field will always be set, (as we do not support creating endless polls), and the "closed" field will only be set when the poll has closed.
+The JSON you can expect from a Stoots generated "Question" can be seen in the section above's pseudo-JSON. Following from this the "endTime" field will always be set, (as we do not support creating endless polls), and the "closed" field will only be set when the poll has closed.
 
 ### Incoming
 
-GoToSocial expects to receive polls in largely the same manner that it sends them out, with a little more leniency when it comes to parsing the "Question" object.
+Stoots expects to receive polls in largely the same manner that it sends them out, with a little more leniency when it comes to parsing the "Question" object.
 
 - if "closed" is provided without an "endTime", this will also be taken as the value for "endTime"
 
@@ -367,9 +367,9 @@ GoToSocial expects to receive polls in largely the same manner that it sends the
 
 ## Poll Votes
 
-To federate poll votes in and out, GoToSocial uses a specifically formatted version of the [ActivityStreams "Note" type](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-note). This is widely accepted by ActivityPub servers as the way to federate poll votes, only ever attached as an "Object" to "Create" activities.
+To federate poll votes in and out, Stoots uses a specifically formatted version of the [ActivityStreams "Note" type](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-note). This is widely accepted by ActivityPub servers as the way to federate poll votes, only ever attached as an "Object" to "Create" activities.
 
-The "Note" type that GoToSocial transmits (and expects to receive) specifically contains:
+The "Note" type that Stoots transmits (and expects to receive) specifically contains:
 - "name": [exact poll option text]
 - "content": [left unset]
 - "inReplyTo": [IRI of AS Question]
@@ -390,9 +390,9 @@ For example:
 
 ### Outgoing
 
-You can expect to receive poll votes from GoToSocial in the form of "Note" objects, as specifically described in the section above. These will only ever be sent out as the object(s) attached to a "Create" activity.
+You can expect to receive poll votes from Stoots in the form of "Note" objects, as specifically described in the section above. These will only ever be sent out as the object(s) attached to a "Create" activity.
 
-In particular, as described in the section above, GoToSocial will provide the option text in the "name" field, the "content" field unset, and the "inReplyTo" field being an IRI pointing toward a status with poll authored on your instance.
+In particular, as described in the section above, Stoots will provide the option text in the "name" field, the "content" field unset, and the "inReplyTo" field being an IRI pointing toward a status with poll authored on your instance.
 
 Here's an example of a "Create", in which user "https://sample.com/users/willy_nilly" votes on a multiple-choice poll created by user "https://example.org/users/bobby_tables":
 
@@ -427,17 +427,17 @@ Here's an example of a "Create", in which user "https://sample.com/users/willy_n
 
 ### Incoming
 
-GoToSocial expects to receive poll votes in much the same manner that it sends them out. They will only ever expect to be received as part of a "Create" activity.
+Stoots expects to receive poll votes in much the same manner that it sends them out. They will only ever expect to be received as part of a "Create" activity.
 
-In particular, GoToSocial recognizes votes as different to other "Note" objects by the inclusion of a "name" field, missing "content" field, and the "inReplyTo" field being an IRI pointing to a status with attached poll. If any of these conditions are not met, GoToSocial will consider the provided "Note" to be a malformed status object.
+In particular, Stoots recognizes votes as different to other "Note" objects by the inclusion of a "name" field, missing "content" field, and the "inReplyTo" field being an IRI pointing to a status with attached poll. If any of these conditions are not met, Stoots will consider the provided "Note" to be a malformed status object.
 
 ## Post Deletes
 
-GoToSocial allows users to delete posts that they have created. These deletes will be federated out to other instances, which are expected to also delete their local cache of the post.
+Stoots allows users to delete posts that they have created. These deletes will be federated out to other instances, which are expected to also delete their local cache of the post.
 
 ### Outgoing
 
-When a post is deleted by a GoToSocial user, the server will send a `Delete` activity out to other instances.
+When a post is deleted by a Stoots user, the server will send a `Delete` activity out to other instances.
 
 The `Delete` will have the ActivityPub URI of the post set as the value of the `Object` entry.
 
@@ -474,17 +474,17 @@ In the next example, the '1happyturtle' user deletes a direct message which was 
 }
 ```
 
-To process a `Delete` activity coming from a GoToSocial instance, remote instances should check if they have the `Object` stored according to the provided URI. If they do, they should remove it from their local cache. If not, then no action is required, since they never had the now-deleted post stored in the first place.
+To process a `Delete` activity coming from a Stoots instance, remote instances should check if they have the `Object` stored according to the provided URI. If they do, they should remove it from their local cache. If not, then no action is required, since they never had the now-deleted post stored in the first place.
 
 ### Incoming
 
-GoToSocial processes `Delete` activities coming in from remote instances as thoroughly as possible in order to respect the privacy of other users.
+Stoots processes `Delete` activities coming in from remote instances as thoroughly as possible in order to respect the privacy of other users.
 
-When a GoToSocial instance receives a `Delete`, it will attempt to derive the deleted post URI from the `Object` field. If the `Object` is just a URI, then this URI will be taken. If the `Object` is a `Note` or another type commonly used to represent a post, then the URI will be extracted from it.
+When a Stoots instance receives a `Delete`, it will attempt to derive the deleted post URI from the `Object` field. If the `Object` is just a URI, then this URI will be taken. If the `Object` is a `Note` or another type commonly used to represent a post, then the URI will be extracted from it.
 
-Then, GoToSocial will check if it has a post stored with the given URI. If it does, it will be completely deleted from the database and all user timelines.
+Then, Stoots will check if it has a post stored with the given URI. If it does, it will be completely deleted from the database and all user timelines.
 
-GoToSocial will only delete a post if it can be sure that the original post was owned by the `actor` that the `Delete` is attributed to.
+Stoots will only delete a post if it can be sure that the original post was owned by the `actor` that the `Delete` is attributed to.
 
 ## Conversation Threads
 
@@ -492,7 +492,7 @@ Due to the nature of decentralization and federation, it is practically impossib
 
 With that said, it is possible to do 'best effort' dereferencing of threads, whereby remote replies are fetched from one server onto another, to try to more fully flesh out a conversation.
 
-GoToSocial does this by iterating up and down the thread of a conversation, pulling in remote statuses where possible.
+Stoots does this by iterating up and down the thread of a conversation, pulling in remote statuses where possible.
 
 Let's say we have two accounts: `local_account` on `our.server`, and `remote_1` on `remote.1`.
 
@@ -504,11 +504,11 @@ Now, `remote_1` boosts/reblogs a post from a third account, `remote_2`, residing
 
 ![A diagram of the conversation thread, showing the post from remote_2, and possible ancestor and descendant posts](../public/diagrams/conversation_thread.png)
 
-What GoToSocial will do now, is 'dereference' the post by `remote_2` to check if it is part of a thread and, if so, whether any other parts of the thread can be obtained.
+What Stoots will do now, is 'dereference' the post by `remote_2` to check if it is part of a thread and, if so, whether any other parts of the thread can be obtained.
 
-GtS begins by checking the `inReplyTo` property of the post, which is set when a post is a reply to another post. [See here](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-inreplyto). If `inReplyTo` is set, GoToSocial derefences the replied-to post. If *this* post also has an `inReplyTo` set, then GoToSocial dereferences that too, and so on.
+Stoots begins by checking the `inReplyTo` property of the post, which is set when a post is a reply to another post. [See here](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-inreplyto). If `inReplyTo` is set, Stoots derefences the replied-to post. If *this* post also has an `inReplyTo` set, then Stoots dereferences that too, and so on.
 
-Once all of these **ancestors** of a status have been retrieved, GtS will begin working down through the **descendants** of posts.
+Once all of these **ancestors** of a status have been retrieved, Stoots will begin working down through the **descendants** of posts.
 
 It does this by checking the `replies` property of a derefenced post, and working through replies, and replies of replies. [See here](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-replies).
 

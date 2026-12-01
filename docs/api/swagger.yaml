@@ -97,16 +97,16 @@ definitions:
         properties:
             homepage:
                 description: Homepage for the software. Omitted in version 2.0.
-                example: https://docs.gotosocial.org
+                example: https://docs.stoots.stuxie.dev
                 type: string
                 x-go-name: Homepage
             name:
-                example: gotosocial
+                example: stoots
                 type: string
                 x-go-name: Name
             repository:
                 description: Repository for the software. Omitted in version 2.0.
-                example: https://codeberg.org/superseriousbusiness/gotosocial
+                example: https://github.com/StuxieDev/Stoots
                 type: string
                 x-go-name: Repository
             version:
@@ -610,13 +610,13 @@ definitions:
             color:
                 description: |-
                     Color is a 6-digit CSS-style hex color code with leading `#`, or an empty string if this role has no color.
-                    Since GotoSocial doesn't use role colors, we leave this empty.
+                    Since Stoots doesn't use role colors, we leave this empty.
                 type: string
                 x-go-name: Color
             id:
                 description: |-
                     ID of the role.
-                    Not used by GotoSocial, but we set it to the role name, just in case a client expects a unique ID.
+                    Not used by Stoots, but we set it to the role name, just in case a client expects a unique ID.
                 type: string
                 x-go-name: ID
             name:
@@ -745,19 +745,19 @@ definitions:
             color:
                 description: |-
                     Color is a 6-digit CSS-style hex color code with leading `#`, or an empty string if this role has no color.
-                    Since GotoSocial doesn't use role colors, we leave this empty.
+                    Since Stoots doesn't use role colors, we leave this empty.
                 type: string
                 x-go-name: Color
             highlighted:
                 description: |-
                     Highlighted indicates whether the role is publicly visible on the user profile.
-                    This is always true for GotoSocial's built-in admin and moderator roles, and false otherwise.
+                    This is always true for Stoots's built-in admin and moderator roles, and false otherwise.
                 type: boolean
                 x-go-name: Highlighted
             id:
                 description: |-
                     ID of the role.
-                    Not used by GotoSocial, but we set it to the role name, just in case a client expects a unique ID.
+                    Not used by Stoots, but we set it to the role name, just in case a client expects a unique ID.
                 type: string
                 x-go-name: ID
             name:
@@ -984,7 +984,7 @@ definitions:
                 description: |-
                     Software this instance purports to be running.
                     May be omitted when the running software cannot be determined.
-                example: gotosocial
+                example: stoots
                 type: string
                 x-go-name: Software
         title: AdminInstance models the admin view of an instance.
@@ -1973,7 +1973,7 @@ definitions:
                 description: |-
                     Max allowed image size in pixels as height*width.
 
-                    GtS doesn't set a limit on this, but for compatibility
+                    Stoots doesn't set a limit on this, but for compatibility
                     we give Mastodon's 4096x4096px value here.
                 example: 16777216
                 format: int64
@@ -2004,7 +2004,7 @@ definitions:
                 description: |-
                     Max allowed video size in pixels as height*width.
 
-                    GtS doesn't set a limit on this, but for compatibility
+                    Stoots doesn't set a limit on this, but for compatibility
                     we give Mastodon's 4096x4096px value here.
                 example: 16777216
                 format: int64
@@ -2225,7 +2225,7 @@ definitions:
                 x-go-name: ThumbnailType
             title:
                 description: The title of the instance.
-                example: GoToSocial Example Instance
+                example: Stoots Example Instance
                 type: string
                 x-go-name: Title
             uri:
@@ -2237,7 +2237,7 @@ definitions:
                 $ref: '#/definitions/instanceV1URLs'
             version:
                 description: |-
-                    The version of GoToSocial installed on the instance.
+                    The version of Stoots installed on the instance.
 
                     This will contain at least a semantic version number.
 
@@ -2335,7 +2335,7 @@ definitions:
                 x-go-name: Rules
             source_url:
                 description: The URL for the source code of the software running on this instance, in keeping with AGPL license requirements.
-                example: https://codeberg.org/superseriousbusiness/gotosocial
+                example: https://github.com/StuxieDev/Stoots
                 type: string
                 x-go-name: SourceURL
             terms:
@@ -2350,14 +2350,14 @@ definitions:
                 $ref: '#/definitions/instanceV2Thumbnail'
             title:
                 description: The title of the instance.
-                example: GoToSocial Example Instance
+                example: Stoots Example Instance
                 type: string
                 x-go-name: Title
             usage:
                 $ref: '#/definitions/instanceV2Usage'
             version:
                 description: |-
-                    The version of GoToSocial installed on the instance.
+                    The version of Stoots installed on the instance.
 
                     This will contain at least a semantic version number.
 
@@ -3079,7 +3079,7 @@ definitions:
                 example: bearer
                 type: string
                 x-go-name: TokenType
-        title: Token represents an OAuth token used for authenticating with the GoToSocial API and performing actions.
+        title: Token represents an OAuth token used for authenticating with the Stoots API and performing actions.
         type: object
         x-go-name: Token
         x-go-package: code.superseriousbusiness.org/gotosocial/internal/api/model
@@ -3768,7 +3768,7 @@ definitions:
             visibility information for a requested status.
             The information layout largerly matches how we
             cache and store visibility, mute and filtering
-            results internally, and is more for GoToSocial
+            results internally, and is more for Stoots
             developer debug information rather than knowing
             exactly which mention etc was muted or filtered.
         properties:
@@ -4134,7 +4134,7 @@ definitions:
             standard:
                 description: |-
                     Whether the subscription uses RFC or pre-RFC Web Push standards.
-                    For GotoSocial, this is always true.
+                    For Stoots, this is always true.
                 type: boolean
                 x-go-name: Standard
         title: WebPushSubscription represents a subscription to a Web Push server.
@@ -4224,12 +4224,12 @@ definitions:
 host: example.org
 info:
     contact:
-        email: admin@gotosocial.org
-        name: GoToSocial Authors
+        email: hello@stuxie.dev
+        name: StuxieDev
     description: |-
-        This document describes the GoToSocial HTTP API.
+        This document describes the Stoots HTTP API.
 
-        For information on how to authenticate with the API using an OAuth access token, see the documentation here: https://docs.gotosocial.org/en/latest/api/authentication/.
+        For information on how to authenticate with the API using an OAuth access token, see the documentation here: https://docs.stoots.stuxie.dev/api/authentication/.
 
         Available scopes are:
 
@@ -4288,7 +4288,7 @@ info:
     license:
         name: AGPL3
         url: https://www.gnu.org/licenses/agpl-3.0.en.html
-    title: GoToSocial Swagger documentation.
+    title: Stoots Swagger documentation.
     version: REPLACE_ME
 paths:
     /.well-known/host-meta:
@@ -4456,12 +4456,12 @@ paths:
                   name: type
                   type: string
                 - default: false
-                  description: If searching query is for `@[username]@[domain]`, or a URL, allow the GoToSocial instance to resolve the search by making calls to remote instances (webfinger, ActivityPub, etc).
+                  description: If searching query is for `@[username]@[domain]`, or a URL, allow the Stoots instance to resolve the search by making calls to remote instances (webfinger, ActivityPub, etc).
                   in: query
                   name: resolve
                   type: boolean
                 - default: false
-                  description: If search type includes accounts, and search query is an arbitrary string, show only accounts that the requesting account follows. If this is set to `true`, then the GoToSocial instance will enhance the search by also searching within account notes, not just in usernames and display names.
+                  description: If search type includes accounts, and search query is an arbitrary string, show only accounts that the requesting account follows. If this is set to `true`, then the Stoots instance will enhance the search by also searching within account notes, not just in usernames and display names.
                   in: query
                   name: following
                   type: boolean
@@ -5551,12 +5551,12 @@ paths:
                   required: true
                   type: string
                 - default: false
-                  description: If query is for `@[username]@[domain]`, or a URL, allow the GoToSocial instance to resolve the search by making calls to remote instances (webfinger, ActivityPub, etc).
+                  description: If query is for `@[username]@[domain]`, or a URL, allow the Stoots instance to resolve the search by making calls to remote instances (webfinger, ActivityPub, etc).
                   in: query
                   name: resolve
                   type: boolean
                 - default: false
-                  description: Show only accounts that the requesting account follows. If this is set to `true`, then the GoToSocial instance will enhance the search by also searching within account notes, not just in usernames and display names.
+                  description: Show only accounts that the requesting account follows. If this is set to `true`, then the Stoots instance will enhance the search by also searching within account notes, not just in usernames and display names.
                   in: query
                   name: following
                   type: boolean
@@ -5701,7 +5701,7 @@ paths:
                   in: formData
                   name: source[status_content_type]
                   type: string
-                - description: FileName of the theme to use when rendering this account's profile or statuses. The theme must exist on this server, as indicated by /api/v1/accounts/themes. Empty string unsets theme and returns to the default GoToSocial theme.
+                - description: FileName of the theme to use when rendering this account's profile or statuses. The theme must exist on this server, as indicated by /api/v1/accounts/themes. Empty string unsets theme and returns to the default Stoots theme.
                   in: formData
                   name: theme
                   type: string
@@ -11712,7 +11712,7 @@ paths:
             consumes:
                 - multipart/form-data
             description: |-
-                This can be used to migrate data from a Mastodon-compatible CSV file to a GoToSocial account.
+                This can be used to migrate data from a Mastodon-compatible CSV file to a Stoots account.
 
                 Uploaded data will be processed asynchronously, and not all entries may be processed depending
                 on domain blocks, user-level blocks, network availability of referenced accounts and statuses, etc.
@@ -15946,7 +15946,7 @@ paths:
 
                 As long as the connection is open, various message types will be streamed into it.
 
-                GoToSocial will ping the connection every 30 seconds to check whether the client is still receiving.
+                Stoots will ping the connection every 30 seconds to check whether the client is still receiving.
 
                 If the ping fails, or something else goes wrong during transmission, then the connection will be dropped, and the client will be expected to start it again.
             operationId: streamGet
@@ -16768,7 +16768,7 @@ paths:
             description: |-
                 If 2fa is already disabled for this user, code 409 Conflict will be returned.
 
-                If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in GtS, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
+                If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in Stoots, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
             operationId: TwoFactorDisablePost
             parameters:
                 - description: User's current password, for verification.
@@ -16816,7 +16816,7 @@ paths:
             description: |-
                 If 2fa is already enabled for this user, code 409 Conflict will be returned.
 
-                If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in GtS, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
+                If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in Stoots, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
             operationId: TwoFactorEnablePost
             parameters:
                 - description: |-
@@ -16867,7 +16867,7 @@ paths:
 
                 If 2fa is already enabled for this user, the QR code (with its secret) will not be shared again. Instead, code 409 Conflict will be returned. To get a fresh secret, first disable 2fa using POST /api/v1/user/2fa/disable, and then call this endpoint again.
 
-                If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in GtS, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
+                If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in Stoots, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
             operationId: TwoFactorQRCodePngGet
             produces:
                 - image/png
@@ -16911,7 +16911,7 @@ paths:
 
                 If 2fa is already enabled for this user, the QR code URI (with its secret) will not be shared again. Instead, code 409 Conflict will be returned. To get a fresh secret, first disable 2fa using POST /api/v1/user/2fa/disable, and then call this endpoint again.
 
-                If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in GtS, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
+                If the instance is running with OIDC enabled, two factor authentication cannot be turned on or off in Stoots, it must be enabled or disabled using the OIDC provider. All calls to 2fa api endpoints will return 422 Unprocessable Entity while OIDC is enabled.
             operationId: TwoFactorQRCodeURIGet
             produces:
                 - text/plain
@@ -18039,7 +18039,7 @@ paths:
             responses:
                 "200":
                     description: OK
-            summary: Returns code 200 with no body if GoToSocial is "live", ie., able to respond to HTTP requests.
+            summary: Returns code 200 with no body if Stoots is "live", ie., able to respond to HTTP requests.
             tags:
                 - health
         head:
@@ -18047,7 +18047,7 @@ paths:
             responses:
                 "200":
                     description: OK
-            summary: Returns code 200 if GoToSocial is "live", ie., able to respond to HTTP requests.
+            summary: Returns code 200 if Stoots is "live", ie., able to respond to HTTP requests.
             tags:
                 - health
     /nodeinfo/{schema_version}:
@@ -18118,23 +18118,23 @@ paths:
                 - oauth
     /readyz:
         get:
-            description: If GtS is not ready, 500 Internal Error will be returned, and an error will be logged (but not returned to the caller, to avoid leaking internals).
+            description: If Stoots is not ready, 500 Internal Error will be returned, and an error will be logged (but not returned to the caller, to avoid leaking internals).
             operationId: readyGet
             responses:
                 "200":
                     description: OK
                 "500":
                     description: Not ready. Check logs for error message.
-            summary: Returns code 200 with no body if GoToSocial is "ready", ie., able to connect to the database backend and do a simple SELECT.
+            summary: Returns code 200 with no body if Stoots is "ready", ie., able to connect to the database backend and do a simple SELECT.
             tags:
                 - health
         head:
-            description: If GtS is not ready, 500 Internal Error will be returned, and an error will be logged (but not returned to the caller, to avoid leaking internals).
+            description: If Stoots is not ready, 500 Internal Error will be returned, and an error will be logged (but not returned to the caller, to avoid leaking internals).
             operationId: readyHead
             responses:
                 "200":
                     description: OK
-            summary: Returns code 200 with no body if GoToSocial is "ready", ie., able to connect to the database backend and do a simple SELECT.
+            summary: Returns code 200 with no body if Stoots is "ready", ie., able to connect to the database backend and do a simple SELECT.
             tags:
                 - health
     /users/{username}/collections/featured:

@@ -7,7 +7,7 @@
 ##### HTTP CLIENT SETTINGS #####
 ################################
 
-# Settings for OUTGOING http client connections used by GoToSocial to make
+# Settings for OUTGOING http client connections used by Stoots to make
 # requests to remote resources (status GETs, media GETs, inbox POSTs, etc).
 http-client:
 
@@ -24,7 +24,7 @@ http-client:
   #
   # Explicitly allow or block outgoing dialing within the provided IPv4/v6 CIDR ranges.
   #
-  # By default, as a basic security precaution, GoToSocial blocks outgoing dialing within most "special-purpose"
+  # By default, as a basic security precaution, Stoots blocks outgoing dialing within most "special-purpose"
   # IP ranges. However, it may be desirable for admins with more exotic setups (proxies, funky NAT, etc) to
   # explicitly override one or more of these otherwise blocked ranges.
   #
@@ -35,7 +35,7 @@ http-client:
   #
   # You can also use YAML multi-line arrays to define these, but be diligent with indentation.
   #
-  # When dialing, GoToSocial will first check if the destination falls within explicitly allowed IP ranges,
+  # When dialing, Stoots will first check if the destination falls within explicitly allowed IP ranges,
   # then explicitly blocked IP ranges, then the default (hardcoded) blocked IP ranges, returning OK on the
   # first allowed match, not OK on the first blocked match, or just defaulting to OK if nothing is matched.
   #
@@ -54,7 +54,7 @@ http-client:
   block-ips: []
 
   # Bool. Disable verification of TLS certificates of remote servers.
-  # With this set to 'true', GoToSocial will not error when a remote
+  # With this set to 'true', Stoots will not error when a remote
   # server presents an invalid or self-signed certificate.
   #
   # THIS SETTING SHOULD BE USED FOR TESTING ONLY! IF YOU TURN THIS
@@ -81,7 +81,7 @@ http-client:
   # NOTE: all of the below are internal HTTP client configuration flags,
   # you should not uncomment + tweak these unless you know what you're doing!
   #
-  # The commented-out values are set to the sensible values GtS uses by default.
+  # The commented-out values are set to the sensible values Stoots uses by default.
 
   # DisableKeepAlives, if true, disables HTTP keep-alives and will only use the
   # connection to the server for a single HTTP request.

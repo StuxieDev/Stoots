@@ -338,7 +338,7 @@ func (m *Module) createUserFromOIDC(ctx context.Context, claims *oidc.Claims, ex
 	//
 	// If we don't assume this, we end up in a situation
 	// where the admin first adds a user to OIDC, then has
-	// to approve them again in GoToSocial when they log in
+	// to approve them again in Stoots when they log in
 	// there for the first time, which doesn't make sense.
 	//
 	// In other words, if a user logs in via OIDC, they

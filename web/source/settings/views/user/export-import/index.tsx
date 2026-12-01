@@ -49,8 +49,8 @@ export default function ExportImport() {
 		<>
 			<h1>Export & Import</h1>
 			<p>
-				On this page you can export data from your GoToSocial account, or import data into
-				your GoToSocial account. All exports and imports use Mastodon-compatible CSV files.
+				On this page you can export data from your Stoots account, or import data into
+				your Stoots account. All exports and imports use Mastodon-compatible CSV files.
 			</p>
 			<Export exportStats={exportStats} />
 			<Import />

@@ -7,7 +7,7 @@
 ##### HTTP SERVER SETTINGS #####
 ################################
 
-# Settings for INCOMING http server connections received by GoToSocial.
+# Settings for INCOMING http server connections received by Stoots.
 #
 # WARNING: all of the below are internal HTTP server configuration flags,
 # you should not uncomment + tweak these unless you know what you're doing!
@@ -26,7 +26,7 @@ http-server:
 
   # Enable h2c (http2 without TLS).
   #
-  # May be useful if your reverse proxy supports connecting to GoToSocial via HTTP2.
+  # May be useful if your reverse proxy supports connecting to Stoots via HTTP2.
   #
   # Default: false
   #use-h2c: false

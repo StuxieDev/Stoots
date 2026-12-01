@@ -1741,7 +1741,7 @@ func populateValuesForProp[T ap.WithIRI](
 }
 
 // InteractionPolicyToASInteractionPolicy returns a
-// GoToSocial interaction policy suitable for federation.
+// Stoots interaction policy suitable for federation.
 func (c *Converter) InteractionPolicyToASInteractionPolicy(
 	ctx context.Context,
 	interactionPolicy *gtsmodel.InteractionPolicy,

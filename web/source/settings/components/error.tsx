@@ -26,9 +26,7 @@ function ErrorFallback({ error, resetErrorBoundary }) {
 		<div className="error">
 			<p>
 				{"An error occured, please report this on the "}
-				<a href="https://codeberg.org/superseriousbusiness/gotosocial/issues">GoToSocial issue tracker</a>
-				{" or "}
-				<a href="https://matrix.to/#/#gotosocial-help:superseriousbusiness.org">Matrix support room</a>.
+				<a href="https://github.com/StuxieDev/Stoots/issues">Stoots issue tracker</a>.
 				<br />Include the details below:
 			</p>
 			<div className="details">

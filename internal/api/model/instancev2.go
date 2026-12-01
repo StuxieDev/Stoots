@@ -28,9 +28,9 @@ type InstanceV2 struct {
 	// example: example.org
 	AccountDomain string `json:"account_domain"`
 	// The title of the instance.
-	// example: GoToSocial Example Instance
+	// example: Stoots Example Instance
 	Title string `json:"title"`
-	// The version of GoToSocial installed on the instance.
+	// The version of Stoots installed on the instance.
 	//
 	// This will contain at least a semantic version number.
 	//
@@ -41,7 +41,7 @@ type InstanceV2 struct {
 	// Whether or not instance is running in DEBUG mode. Omitted if false.
 	Debug *bool `json:"debug,omitempty"`
 	// The URL for the source code of the software running on this instance, in keeping with AGPL license requirements.
-	// example: https://codeberg.org/superseriousbusiness/gotosocial
+	// example: https://github.com/StuxieDev/Stoots
 	SourceURL string `json:"source_url"`
 	// Description of the instance.
 	//
