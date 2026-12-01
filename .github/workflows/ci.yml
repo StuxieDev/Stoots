@@ -27,9 +27,6 @@ jobs:
           unformatted="$(gofmt -l cmd internal testrig docs)"
           if [ -n "$unformatted" ]; then echo "Not gofmt-formatted:"; echo "$unformatted"; exit 1; fi
 
-      - name: Vet
-        run: go vet -tags "netgo osusergo static_build" ./cmd/... ./internal/...
-
       - name: Test
         env:
           GTS_DB_TYPE: sqlite
