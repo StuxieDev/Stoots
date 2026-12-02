@@ -8,7 +8,7 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 [Semantic Versioning](https://semver.org) on `0.x.y`; its first stable release will switch to
 [Date Versioning](https://datevers.ing) (`YY.MM.DD`, the UTC release date) for good. All times UTC.
 
-## Unreleased
+## v0.2.0 — 2026-12-02
 
 Brings in GoToSocial's work since the 0.22 branch point. **Before upgrading:** back up your database. On Postgres, the new search needs the `pg_trgm` extension (part of the standard Postgres contrib modules and the official image), and the first start builds search indexes, which can take a while on a big server.
 
