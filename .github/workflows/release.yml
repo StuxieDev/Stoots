@@ -146,7 +146,7 @@ jobs:
           yarn --cwd ./web/source build
           go run ./vendor/github.com/go-swagger/go-swagger/cmd/swagger generate spec --scan-models --exclude-deps -o web/assets/swagger.yaml
           sed -i "s/REPLACE_ME/$VERSION/" web/assets/swagger.yaml
-          sh ./scripts/bundle_licenses.sh
+          bash ./scripts/bundle_licenses.sh
       - name: Build archives
         run: |
           mkdir -p dist

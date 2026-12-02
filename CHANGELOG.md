@@ -13,6 +13,7 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 ### Fixed
 
 - Releases reuse the passing CI run for the same files more reliably: GitHub's list of successful runs can lag behind, so the check now reads the full list and looks again for up to a minute
+- The release's binary archives build again: the licence bundling script needs bash, and the workflow ran it with sh
 
 ## v0.2.0 — 2026-12-02
 
