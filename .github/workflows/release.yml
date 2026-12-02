@@ -58,13 +58,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tree="$(git rev-parse HEAD^{tree})"
-          for sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?status=success&per_page=100"                          --jq '.workflow_runs[].head_sha' | awk '!seen[$0]++'); do
-            if [ "$(git rev-parse -q --verify "$sha^{tree}" 2>/dev/null)" = "$tree" ]; then
-              echo "CI passed for $sha, which has the same files as $GITHUB_SHA. Not testing again."
-              echo "Tests: reused the passing CI run for \`$sha\` (same files)." >> "$GITHUB_STEP_SUMMARY"
-              echo "tested=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
+          # GitHub's ?status=success filter can lag a few minutes behind a run
+          # finishing, so list recent runs unfiltered, pick the successful ones,
+          # and look a few times before deciding to test again.
+          for attempt in 1 2 3; do
+            for sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?per_page=100" \
+                           --jq '.workflow_runs[] | select(.conclusion == "success") | .head_sha' | awk '!seen[$0]++'); do
+              if [ "$(git rev-parse -q --verify "$sha^{tree}" 2>/dev/null)" = "$tree" ]; then
+                echo "CI passed for $sha, which has the same files as $GITHUB_SHA. Not testing again."
+                echo "Tests: reused the passing CI run for \`$sha\` (same files)." >> "$GITHUB_STEP_SUMMARY"
+                echo "tested=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            done
+            [ "$attempt" = 3 ] || sleep 30
           done
           echo "No passing CI run for these files yet; testing them here."
           echo "tested=false" >> "$GITHUB_OUTPUT"
@@ -139,7 +146,7 @@ jobs:
           yarn --cwd ./web/source build
           go run ./vendor/github.com/go-swagger/go-swagger/cmd/swagger generate spec --scan-models --exclude-deps -o web/assets/swagger.yaml
           sed -i "s/REPLACE_ME/$VERSION/" web/assets/swagger.yaml
-          sh ./scripts/bundle_licenses.sh
+          bash ./scripts/bundle_licenses.sh
       - name: Build archives
         run: |
           mkdir -p dist
