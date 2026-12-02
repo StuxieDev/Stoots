@@ -143,7 +143,7 @@ func Start(ctx context.Context) error {
 		return fmt.Errorf("error retrieving instance account: %w", err)
 	}
 
-	if os.Getenv("GTS_STORAGE_BACKEND") == "s3" {
+	if config.Getenv("STORAGE_BACKEND") == "s3" {
 		var err error
 		state.Storage, err = storage.NewS3Storage()
 		if err != nil {

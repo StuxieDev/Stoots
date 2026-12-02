@@ -17,10 +17,10 @@ Restart=on-failure
 # Wazero artifacts in the given directory between restarts, so that it doesn't need to compile on startup every time.
 #
 # You may need to change the exact path depending on where you've got Stoots installed, for example if you've
-# installed at "~/stoots" then change the value to "GTS_WAZERO_COMPILATION_CACHE=~/stoots/.cache".
+# installed at "~/stoots" then change the value to "STOOTS_WAZERO_COMPILATION_CACHE=~/stoots/.cache".
 #
 # Whatever you do, make sure the dir exists and that the stoots user has permission to write + read from it.
-#Environment="GTS_WAZERO_COMPILATION_CACHE=/stoots/.cache"
+#Environment="STOOTS_WAZERO_COMPILATION_CACHE=/stoots/.cache"
 
 # If you have set `metrics-enabled` to `true` in your Stoots config file, and you want
 # to expose Prometheus metrics at localhost:9464/metrics, uncomment the following two lines:

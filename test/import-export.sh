@@ -17,16 +17,16 @@ _kill() {
 
 stoots() {
     env \
-    GTS_HOST=$HOST \
-    GTS_PROTOCOL='http' \
-    GTS_BIND_ADDRESS=$ADDR \
-    GTS_PORT=$PORT \
-    GTS_DB_TYPE='sqlite' \
-    GTS_DB_ADDRESS=$DB \
-    GTS_STORAGE_BACKEND='local' \
-    GTS_STORAGE_LOCAL_BASE_PATH=$STORAGE \
-    GTS_WEB_ASSET_BASE_DIR='./web/assets' \
-    GTS_WEB_TEMPLATE_BASE_DIR='./web/template' \
+    STOOTS_HOST=$HOST \
+    STOOTS_PROTOCOL='http' \
+    STOOTS_BIND_ADDRESS=$ADDR \
+    STOOTS_PORT=$PORT \
+    STOOTS_DB_TYPE='sqlite' \
+    STOOTS_DB_ADDRESS=$DB \
+    STOOTS_STORAGE_BACKEND='local' \
+    STOOTS_STORAGE_LOCAL_BASE_PATH=$STORAGE \
+    STOOTS_WEB_ASSET_BASE_DIR='./web/assets' \
+    STOOTS_WEB_TEMPLATE_BASE_DIR='./web/template' \
     go run ./cmd/stoots ${@}
 }
 

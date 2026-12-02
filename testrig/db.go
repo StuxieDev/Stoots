@@ -30,13 +30,13 @@ import (
 
 // NewTestDB returns a new initialized, empty database for testing.
 //
-// If the environment variable GTS_DB_ADDRESS is set, it will take that
+// If the environment variable STOOTS_DB_ADDRESS (or GTS_DB_ADDRESS) is set, it will take that
 // value as the database address instead.
 //
-// If the environment variable GTS_DB_TYPE is set, it will take that
+// If the environment variable STOOTS_DB_TYPE (or GTS_DB_TYPE) is set, it will take that
 // value as the database type instead.
 //
-// If the environment variable GTS_DB_PORT is set, it will take that
+// If the environment variable STOOTS_DB_PORT (or GTS_DB_PORT) is set, it will take that
 // value as the port instead.
 func NewTestDB(state *state.State) db.DB {
 	state.Caches.Init()

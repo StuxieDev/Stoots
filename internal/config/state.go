@@ -108,9 +108,11 @@ func (st *ConfigState) Reset() {
 	// Create new viper.
 	st.viper = viper.New()
 
-	// Flag 'some-flag-name' becomes env var 'GTS_SOME_FLAG_NAME'
+	// Flag 'some-flag-name' becomes env var 'STOOTS_SOME_FLAG_NAME'.
+	// GoToSocial's GTS_SOME_FLAG_NAME works too (see env.go).
+	adoptLegacyEnv()
 	st.viper.SetEnvKeyReplacer(strings.NewReplacer("-", "_"))
-	st.viper.SetEnvPrefix("gts")
+	st.viper.SetEnvPrefix("stoots")
 
 	// Load appropriate
 	// named vals from env.

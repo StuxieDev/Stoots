@@ -26,7 +26,7 @@ import (
 
 // NewTestRouter returns a Router suitable for testing
 //
-// If the environment variable GTS_WEB_TEMPLATE_BASE_DIR set, it will take that
+// If the environment variable STOOTS_WEB_TEMPLATE_BASE_DIR (or GTS_WEB_TEMPLATE_BASE_DIR) is set, it will take that
 // value as the template base directory instead.
 func NewTestRouter(db db.DB) *router.Router {
 	r, err := router.New(context.Background(), router.Config{})

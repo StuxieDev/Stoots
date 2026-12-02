@@ -56,9 +56,9 @@ func InitTestConfig() {
 
 func testDefaults() config.Configuration {
 	return config.Configuration{
-		LogLevel:           envStr("GTS_LOG_LEVEL", "error"),
-		LogFormat:          envStr("GTS_LOG_FORMAT", "logfmt"),
-		LogTimestampFormat: envStr("GTS_LOG_TIMESTAMP_FORMAT", "02/01/2006 15:04:05.000"),
+		LogLevel:           envStr("LOG_LEVEL", "error"),
+		LogFormat:          envStr("LOG_FORMAT", "logfmt"),
+		LogTimestampFormat: envStr("LOG_TIMESTAMP_FORMAT", "02/01/2006 15:04:05.000"),
 		LogDbQueries:       true,
 		ApplicationName:    "gotosocial",
 		LandingPageUser:    "",
@@ -67,22 +67,22 @@ func testDefaults() config.Configuration {
 		AccountDomain:      "localhost:8080",
 		Protocol:           "http",
 		BindAddress:        "127.0.0.1",
-		Port:               envInt("GTS_PORT", 8080),
+		Port:               envInt("PORT", 8080),
 		TrustedProxies:     []netip.Prefix{config.MustParsePrefix("127.0.0.1/32"), config.MustParsePrefix("::1")},
 
 		Database: config.DatabaseConfiguration{
-			Type:                   envStr("GTS_DB_TYPE", "sqlite"),
-			Address:                envStr("GTS_DB_ADDRESS", ":memory:"),
+			Type:                   envStr("DB_TYPE", "sqlite"),
+			Address:                envStr("DB_ADDRESS", ":memory:"),
 			MaxOpenConnsMultiplier: 8,
 
 			Postgres: config.PostgresConfiguration{
-				Port:             uint16(envInt("GTS_DB_PORT", 0)), //nolint
-				User:             envStr("GTS_DB_USER", ""),
-				Password:         envStr("GTS_DB_PASSWORD", ""),
-				Database:         envStr("GTS_DB_DATABASE", ""),
-				TLSMode:          envStr("GTS_DB_TLS_MODE", ""),
-				TLSCACert:        envStr("GTS_DB_TLS_CA_CERT", ""),
-				ConnectionString: envStr("GTS_DB_POSTGRES_CONNECTION_STRING", ""),
+				Port:             uint16(envInt("DB_PORT", 0)), //nolint
+				User:             envStr("DB_USER", ""),
+				Password:         envStr("DB_PASSWORD", ""),
+				Database:         envStr("DB_DATABASE", ""),
+				TLSMode:          envStr("DB_TLS_MODE", ""),
+				TLSCACert:        envStr("DB_TLS_CA_CERT", ""),
+				ConnectionString: envStr("DB_POSTGRES_CONNECTION_STRING", ""),
 			},
 
 			SQLite: config.SQLiteConfiguration{
@@ -93,8 +93,8 @@ func testDefaults() config.Configuration {
 			},
 		},
 
-		WebTemplateBaseDir: envStr("GTS_WEB_TEMPLATE_BASE_DIR", "./web/template/"),
-		WebAssetBaseDir:    envStr("GTS_WEB_ASSET_BASE_DIR", "./web/assets/"),
+		WebTemplateBaseDir: envStr("WEB_TEMPLATE_BASE_DIR", "./web/template/"),
+		WebAssetBaseDir:    envStr("WEB_ASSET_BASE_DIR", "./web/assets/"),
 
 		InstanceFederationMode:         config.InstanceFederationModeDefault,
 		InstanceFederationSpamFilter:   true,
@@ -141,18 +141,18 @@ func testDefaults() config.Configuration {
 		// the testrig uses in-memory storage by default, so we can
 		// safely set this value to 'test' to avoid running storage
 		// migrations, and other silly things like that
-		StorageBackend:       envStr("GTS_STORAGE_BACKEND", "test"),
+		StorageBackend:       envStr("STORAGE_BACKEND", "test"),
 		StorageLocalBasePath: "",
 
-		StorageS3Endpoint:     envStr("GTS_STORAGE_S3_ENDPOINT", ""),
-		StorageS3AccessKey:    envStr("GTS_STORAGE_S3_ACCESS_KEY", ""),
-		StorageS3SecretKey:    envStr("GTS_STORAGE_S3_SECRET_KEY", ""),
-		StorageS3BucketName:   envStr("GTS_STORAGE_S3_BUCKET", ""),
-		StorageS3BucketLookup: envStr("GTS_STORAGE_S3_BUCKET_LOOKUP", ""),
-		StorageS3UseSSL:       envBool("GTS_STORAGE_S3_USE_SSL", true),
-		StorageS3Region:       envStr("GTS_STORAGE_S3_REGION", ""),
-		StorageS3Proxy:        envBool("GTS_STORAGE_S3_PROXY", false),
-		StorageS3RedirectURL:  envStr("GTS_STORAGE_S3_REDIRECT_URL", ""),
+		StorageS3Endpoint:     envStr("STORAGE_S3_ENDPOINT", ""),
+		StorageS3AccessKey:    envStr("STORAGE_S3_ACCESS_KEY", ""),
+		StorageS3SecretKey:    envStr("STORAGE_S3_SECRET_KEY", ""),
+		StorageS3BucketName:   envStr("STORAGE_S3_BUCKET", ""),
+		StorageS3BucketLookup: envStr("STORAGE_S3_BUCKET_LOOKUP", ""),
+		StorageS3UseSSL:       envBool("STORAGE_S3_USE_SSL", true),
+		StorageS3Region:       envStr("STORAGE_S3_REGION", ""),
+		StorageS3Proxy:        envBool("STORAGE_S3_PROXY", false),
+		StorageS3RedirectURL:  envStr("STORAGE_S3_REDIRECT_URL", ""),
 
 		StatusesMaxChars:               5000,
 		StatusesPollMaxOptions:         6,
@@ -215,8 +215,8 @@ func testDefaults() config.Configuration {
 		Cache: config.Defaults.Cache,
 
 		// Testrig-specific flags.
-		TestrigSkipDBSetup:    envBool("GTS_TESTRIG_SKIP_DB_SETUP", false),
-		TestrigSkipDBTeardown: envBool("GTS_TESTRIG_SKIP_DB_TEARDOWN", false),
+		TestrigSkipDBSetup:    envBool("TESTRIG_SKIP_DB_SETUP", false),
+		TestrigSkipDBTeardown: envBool("TESTRIG_SKIP_DB_TEARDOWN", false),
 	}
 }
 
@@ -241,7 +241,10 @@ func envStr(key string, _default string) string {
 }
 
 func env[T any](key string, _default T, parse func(string) T) T {
-	value, ok := os.LookupEnv(key)
+	value, ok := os.LookupEnv(config.EnvPrefix + key)
+	if !ok {
+		value, ok = os.LookupEnv(config.LegacyEnvPrefix + key)
+	}
 	if ok {
 		return parse(value)
 	}

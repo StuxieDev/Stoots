@@ -31,12 +31,12 @@ sleep 5
 $_docker exec "$CID" psql --user "$DB_USER" --password "$DB_PASS" -c "GRANT ALL PRIVILEGES ON DATABASE \"${DB_NAME}\" TO \"${DB_USER}\";"
 
 env \
-GTS_DB_TYPE=postgres \
-GTS_DB_ADDRESS=${DB_IP} \
-GTS_DB_PORT=${DB_PORT} \
-GTS_DB_USER=${DB_USER} \
-GTS_DB_PASSWORD=${DB_PASS} \
-GTS_DB_DATABASE=${DB_NAME} \
-GTS_LOG_LEVEL=trace \
-GTS_PORT=${GTS_DB_PORT:-${RANDOM}} \
+STOOTS_DB_TYPE=postgres \
+STOOTS_DB_ADDRESS=${DB_IP} \
+STOOTS_DB_PORT=${DB_PORT} \
+STOOTS_DB_USER=${DB_USER} \
+STOOTS_DB_PASSWORD=${DB_PASS} \
+STOOTS_DB_DATABASE=${DB_NAME} \
+STOOTS_LOG_LEVEL=trace \
+STOOTS_PORT=${STOOTS_DB_PORT:-${RANDOM}} \
 go run -v -tags='debug nosqlite' ./cmd/stoots testrig start

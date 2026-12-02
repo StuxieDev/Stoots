@@ -14,6 +14,7 @@ Brings in GoToSocial's work since the 0.22 branch point. **Before upgrading:** b
 
 ### Added
 
+- `STOOTS_` environment variables: `STOOTS_HOST` sets `host`, and so on. GoToSocial's `GTS_` names still work, `STOOTS_` wins when both are set, and Stoots logs the `GTS_` ones it finds so you can rename them
 - Much better search on SQLite and Postgres, using full-text search indexes
 - Relay actors: admins can run local relay accounts, with settings panel pages, matchers, moderation and profile pages for them
 - Removing someone from your followers (`/api/v1/accounts/{id}/remove_from_followers`)
@@ -25,6 +26,7 @@ Brings in GoToSocial's work since the 0.22 branch point. **Before upgrading:** b
 
 ### Changed
 
+- The docs and examples use `STOOTS_` variables, and the moving guide explains how to tidy up onto `/stoots/storage`
 - The web server no longer uses the gin framework (upstream's replacement), with fewer database lookups when federating
 - `account-domain` no longer has GoToSocial's subdomain limitation
 - Logging: levelled CLI output goes to stderr, and logging behaviour follows the configuration
