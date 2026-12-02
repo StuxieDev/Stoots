@@ -36,7 +36,7 @@ const prodCfg = {
 };
 
 skulk({
-	name: "GoToSocial",
+	name: "Stoots",
 	basePath: __dirname,
 	assetPath: "../assets/",
 	prodCfg: {

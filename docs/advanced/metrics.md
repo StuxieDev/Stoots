@@ -1,6 +1,6 @@
 # Metrics
 
-GoToSocial uses the [OpenTelemetry][otel] Go SDK to enable instance admins to expose runtime metrics in the Prometheus metrics format.
+Stoots uses the [OpenTelemetry][otel] Go SDK to enable instance admins to expose runtime metrics in the Prometheus metrics format.
 
 Currently, the following metrics are collected:
 
@@ -16,17 +16,17 @@ To enable metrics, first set the `metrics-enabled` configuration value to `true`
 metrics-enabled: true
 ```
 
-Then, you will need to set some additional environment variables on the GoToSocial process in order to configure OpenTelemetry to expose metrics in the Prometheus format:
+Then, you will need to set some additional environment variables on the Stoots process in order to configure OpenTelemetry to expose metrics in the Prometheus format:
 
 ```env
 OTEL_METRICS_PRODUCERS=prometheus
 OTEL_METRICS_EXPORTER=prometheus
 ```
 
-By default, this configuration will instantiate an additional HTTP server running alongside the standard GoToSocial HTTP server, which exposes a Prometheus metrics endpoint at `localhost:9464/metrics`.
+By default, this configuration will instantiate an additional HTTP server running alongside the standard Stoots HTTP server, which exposes a Prometheus metrics endpoint at `localhost:9464/metrics`.
 
 !!! tip
-    If you are running GoToSocial using the [example systemd service definition](https://codeberg.org/superseriousbusiness/gotosocial/raw/branch/main/example/gotosocial.service), you can easily set these environment variables by uncommenting the relevant two lines in that file, and reloading + restarting the service.
+    If you are running Stoots using the [example systemd service definition](https://github.com/StuxieDev/Stoots/raw/main/example/stoots.service), you can easily set these environment variables by uncommenting the relevant two lines in that file, and reloading + restarting the service.
 
 If you wish, you can further customize this metrics HTTP server by using the following environment variables to change the host and port:
 
@@ -39,7 +39,7 @@ OTEL_EXPORTER_PROMETHEUS_PORT=9999
 
 ### Bare metal, no reverse proxy
 
-If you have deployed GoToSocial in a "bare-metal" fashion without a reverse proxy, you can expose the metrics endpoint to the outside world by setting `OTEL_EXPORTER_PROMETHEUS_HOST` to your host value. For example, if your GtS instance `host` configuration value is set to `example.org`, you should set `OTEL_EXPORTER_PROMETHEUS_HOST=example.org`. You should then be able to access your metrics at `http://example.org:9464/metrics`. GoToSocial running in this fashion will not serve LetsEncrypt certificates at the metrics endpoint, so you will be limited to using HTTP rather than HTTPS.
+If you have deployed Stoots in a "bare-metal" fashion without a reverse proxy, you can expose the metrics endpoint to the outside world by setting `OTEL_EXPORTER_PROMETHEUS_HOST` to your host value. For example, if your Stoots instance `host` configuration value is set to `example.org`, you should set `OTEL_EXPORTER_PROMETHEUS_HOST=example.org`. You should then be able to access your metrics at `http://example.org:9464/metrics`. Stoots running in this fashion will not serve LetsEncrypt certificates at the metrics endpoint, so you will be limited to using HTTP rather than HTTPS.
 
 ### Bare metal, with reverse proxy
 
@@ -55,7 +55,7 @@ This will instruct Nginx to forward requests to `example.org/metrics` to the sep
 
 ### Docker
 
-If you are running GoToSocial inside a Docker container, to make the metrics endpoint reachable from outside of the container, you will have to set `OTEL_EXPORTER_PROMETHEUS_HOST` to either `0.0.0.0` or the ip address / hostname of the Docker container. If you do not set this, you will only be able to access the metrics endpoint from within the Docker container itself, which is probably not what you want.
+If you are running Stoots inside a Docker container, to make the metrics endpoint reachable from outside of the container, you will have to set `OTEL_EXPORTER_PROMETHEUS_HOST` to either `0.0.0.0` or the ip address / hostname of the Docker container. If you do not set this, you will only be able to access the metrics endpoint from within the Docker container itself, which is probably not what you want.
 
 ## Enabling basic authentication
 
@@ -94,7 +94,7 @@ When you're finished editing, reload + restart Nginx, and you should see a basic
 You can scrape your `/metrics` endpoint with a Prometheus instance using the following configuration in your `scrape_configs`:
 
 ```yaml
-- job_name: gotosocial
+- job_name: stoots
   metrics_path: /metrics
   scheme: https
   basic_auth:
@@ -109,7 +109,7 @@ Change `example.org` to your hostname in the above snippet. If you are not using
 
 ## Viewing metrics on Grafana
 
-Instructions on how to set up Grafana are beyond the scope of this document. However, once you have set up a Grafana to pull from your Prometheus instance, you can import the [example Grafana dashboard](https://codeberg.org/superseriousbusiness/gotosocial/raw/branch/main/example/metrics/gotosocial_grafana_dashboard.json) into your Grafana frontend to easily view GoToSocial Go runtime and HTTP metrics.
+Instructions on how to set up Grafana are beyond the scope of this document. However, once you have set up a Grafana to pull from your Prometheus instance, you can import the [example Grafana dashboard](https://github.com/StuxieDev/Stoots/raw/main/example/metrics/stoots_grafana_dashboard.json) into your Grafana frontend to easily view Stoots Go runtime and HTTP metrics.
 
 [otel]: https://opentelemetry.io/
 [prom]: https://prometheus.io/docs/instrumenting/exposition_formats/

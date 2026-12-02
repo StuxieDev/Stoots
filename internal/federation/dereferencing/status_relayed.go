@@ -373,7 +373,7 @@ func (d *Dereferencer) dereferenceRelayableStatus(
 
 	// We didn't have the status yet + we dereffed it.
 	//
-	// Convert the statusable to GtS format so we
+	// Convert the statusable to Stoots format so we
 	// can do relevance checks *before* storing it.
 	//
 	// This will also fetch the status author account.

@@ -52,7 +52,7 @@ type WebLayout enumType
 const (
 	WebLayoutUnknown WebLayout = 0
 
-	// "Classic" / default GtS microblog view.
+	// "Classic" / default Stoots microblog view.
 	WebLayoutMicroblog WebLayout = 1
 
 	// 'gram-style gallery view with media only.

@@ -61,7 +61,7 @@ export default function RelaySubscriptionsOverview() {
 					by an admin on this instance, targeting a remote relay actor URI.
 				</p>
 				<a
-					href="https://docs.gotosocial.org/en/stable/admin/relay_subscriptions/"
+					href="https://docs.stoots.stuxie.dev/admin/relay_subscriptions/"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"

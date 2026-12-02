@@ -170,7 +170,7 @@ EXPECT=$(cat << "EOF"
     "instance-stats-mode": "baffle",
     "instance-subscriptions-process-cron": "0 23 * * *",
     "landing-page-user": "admin",
-    "letsencrypt-cert-dir": "/gotosocial/storage/certs",
+    "letsencrypt-cert-dir": "/stoots/storage/certs",
     "letsencrypt-email-address": "",
     "letsencrypt-enabled": true,
     "letsencrypt-port": 80,
@@ -376,7 +376,7 @@ GTS_ADVANCED_THROTTLING_MULTIPLIER=-1 \
 GTS_ADVANCED_THROTTLING_RETRY_AFTER='10s' \
 GTS_ADVANCED_HEADER_FILTER_MODE='block' \
 GTS_REQUEST_ID_HEADER='X-Trace-Id' \
-go run ./cmd/gotosocial/... --config-path internal/config/testdata/test.yaml debug config)
+go run ./cmd/stoots/... --config-path internal/config/testdata/test.yaml debug config)
 
 OUTPUT_OUT=$(mktemp)
 echo "$OUTPUT" > "$OUTPUT_OUT"

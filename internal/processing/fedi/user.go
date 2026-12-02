@@ -41,7 +41,7 @@ func (p *Processor) UserGet(
 	// just serve the AP representation of our account anyway.
 	//
 	// This ensures that we don't get stuck in a loop with another
-	// GtS instance, where each instance is trying repeatedly to
+	// Stoots instance, where each instance is trying repeatedly to
 	// dereference the other account that's making the request
 	// before it will reveal its own account.
 	//

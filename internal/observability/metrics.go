@@ -77,7 +77,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	meter := meterProvider.Meter(serviceName)
 
 	_, err = meter.Int64ObservableGauge(
-		"gotosocial.instance.total_users",
+		"stoots.instance.total_users",
 		metric.WithDescription("Total number of users on this instance"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			userCount, err := state.DB.CountInstanceAccounts(ctx)
@@ -93,7 +93,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableGauge(
-		"gotosocial.instance.total_statuses",
+		"stoots.instance.total_statuses",
 		metric.WithDescription("Total number of statuses on this instance"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			statusCount, err := state.DB.CountInstanceStatuses(ctx)
@@ -109,7 +109,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableGauge(
-		"gotosocial.instance.total_federating_instances",
+		"stoots.instance.total_federating_instances",
 		metric.WithDescription("Total number of other instances this instance is federating with"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			federatingCount, err := state.DB.CountInstancePeers(ctx)
@@ -125,7 +125,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableGauge(
-		"gotosocial.workers.delivery.count",
+		"stoots.workers.delivery.count",
 		metric.WithDescription("Current number of delivery workers"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			o.Observe(int64(state.Workers.Delivery.Len()))
@@ -137,7 +137,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableUpDownCounter(
-		"gotosocial.workers.delivery.queue",
+		"stoots.workers.delivery.queue",
 		metric.WithDescription("Current number of queued delivery worker tasks"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			o.Observe(int64(state.Workers.Delivery.Queue.Len()))
@@ -149,7 +149,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableGauge(
-		"gotosocial.workers.dereference.count",
+		"stoots.workers.dereference.count",
 		metric.WithDescription("Current number of dereference workers"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			o.Observe(int64(state.Workers.Dereference.Len()))
@@ -161,7 +161,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableUpDownCounter(
-		"gotosocial.workers.dereference.queue",
+		"stoots.workers.dereference.queue",
 		metric.WithDescription("Current number of queued dereference worker tasks"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			o.Observe(int64(state.Workers.Dereference.Queue.Len()))
@@ -173,7 +173,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableGauge(
-		"gotosocial.workers.client_api.count",
+		"stoots.workers.client_api.count",
 		metric.WithDescription("Current number of client API workers"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			o.Observe(int64(state.Workers.Client.Len()))
@@ -185,7 +185,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableUpDownCounter(
-		"gotosocial.workers.client_api.queue",
+		"stoots.workers.client_api.queue",
 		metric.WithDescription("Current number of queued client API worker tasks"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			o.Observe(int64(state.Workers.Client.Queue.Len()))
@@ -197,7 +197,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableGauge(
-		"gotosocial.workers.fedi_api.count",
+		"stoots.workers.fedi_api.count",
 		metric.WithDescription("Current number of federator API workers"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			o.Observe(int64(state.Workers.Federator.Len()))
@@ -209,7 +209,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableUpDownCounter(
-		"gotosocial.workers.fedi_api.queue",
+		"stoots.workers.fedi_api.queue",
 		metric.WithDescription("Current number of queued federator API worker tasks"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			o.Observe(int64(state.Workers.Federator.Queue.Len()))
@@ -221,7 +221,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableGauge(
-		"gotosocial.workers.processing.count",
+		"stoots.workers.processing.count",
 		metric.WithDescription("Current number of processing workers"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			o.Observe(int64(state.Workers.Processing.Len()))
@@ -233,7 +233,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableUpDownCounter(
-		"gotosocial.workers.processing.queue",
+		"stoots.workers.processing.queue",
 		metric.WithDescription("Current number of queued processing worker tasks"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			o.Observe(int64(state.Workers.Processing.Queue.Len()))
@@ -245,7 +245,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableGauge(
-		"gotosocial.workers.webpush.count",
+		"stoots.workers.webpush.count",
 		metric.WithDescription("Current number of webpush workers"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			o.Observe(int64(state.Workers.WebPush.Len()))
@@ -257,7 +257,7 @@ func InitializeMetrics(ctx context.Context, state *state.State) error {
 	}
 
 	_, err = meter.Int64ObservableUpDownCounter(
-		"gotosocial.workers.webpush.queue",
+		"stoots.workers.webpush.queue",
 		metric.WithDescription("Current number of queued webpush worker tasks"),
 		metric.WithInt64Callback(func(ctx context.Context, o metric.Int64Observer) error {
 			o.Observe(int64(state.Workers.WebPush.Queue.Len()))

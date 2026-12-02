@@ -29,7 +29,7 @@ import (
 
 // WebPage encapsulates variables for
 // rendering an HTML template within
-// a standard GtS "page" template.
+// a standard Stoots "page" template.
 type WebPage struct {
 
 	// Name of the template for rendering
@@ -77,7 +77,7 @@ type JavascriptEntry struct {
 }
 
 // TemplateWebPage renders the given HTML template and
-// page params within the standard GtS "page" template.
+// page params within the standard Stoots "page" template.
 //
 // ogMeta, stylesheets, javascript, and any extra
 // properties will be provided to the template if

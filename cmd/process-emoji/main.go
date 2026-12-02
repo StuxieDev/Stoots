@@ -66,7 +66,7 @@ func main() {
 
 	config.SetHost("example.com")
 	config.SetStorageBackend("disk")
-	config.SetStorageLocalBasePath("/tmp/gotosocial")
+	config.SetStorageLocalBasePath("/tmp/stoots")
 	config.SetDbType("sqlite")
 	config.SetDbAddress(":memory:")
 

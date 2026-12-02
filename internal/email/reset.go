@@ -19,7 +19,7 @@ package email
 
 const (
 	resetTemplate = "email_reset.tmpl"
-	resetSubject  = "GoToSocial Password Reset"
+	resetSubject  = "Stoots Password Reset"
 )
 
 // ResetData represents data passed into the reset email address template.

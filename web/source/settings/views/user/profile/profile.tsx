@@ -148,7 +148,7 @@ function ProfileForm({ data: profile }: ProfileFormProps) {
 					<br/>After changing settings and/or uploading a new avatar or header, be sure to scroll to the bottom of this page and click "Save profile info" to confirm your changes.
 				</p>
 				<a
-					href="https://docs.gotosocial.org/en/stable/user_guide/settings/#profile"
+					href="https://docs.stoots.stuxie.dev/user_guide/settings/#profile"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"
@@ -253,7 +253,7 @@ function ProfileForm({ data: profile }: ProfileFormProps) {
 			<div className="form-section-docs">
 				<h3>Basic Information</h3>
 				<a
-					href="https://docs.gotosocial.org/en/stable/user_guide/settings/#basic-information"
+					href="https://docs.stoots.stuxie.dev/user_guide/settings/#basic-information"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"
@@ -268,14 +268,14 @@ function ProfileForm({ data: profile }: ProfileFormProps) {
 			<TextInput
 				field={form.displayName}
 				label="Display name"
-				placeholder="A GoToSocial User"
+				placeholder="A Stoots User"
 				autoCapitalize="words"
 				spellCheck="false"
 			/>
 			<TextArea
 				field={form.note}
 				label="Bio"
-				placeholder="Just trying out GoToSocial, my pronouns are they/them and I like sloths."
+				placeholder="Just trying out Stoots, my pronouns are they/them and I like sloths."
 				autoCapitalize="sentences"
 				rows={8}
 			/>
@@ -289,7 +289,7 @@ function ProfileForm({ data: profile }: ProfileFormProps) {
 			<div className="form-section-docs">
 				<h3>Visibility and privacy</h3>
 				<a
-					href="https://docs.gotosocial.org/en/stable/user_guide/settings/#visibility-and-privacy"
+					href="https://docs.stoots.stuxie.dev/user_guide/settings/#visibility-and-privacy"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"
@@ -302,7 +302,7 @@ function ProfileForm({ data: profile }: ProfileFormProps) {
 				label="Visibility level of posts to show on your profile web page, and in your RSS feed (if enabled)."
 				options={
 					<>
-						<option value="public">Show Public posts only (the GoToSocial default)</option>
+						<option value="public">Show Public posts only (the Stoots default)</option>
 						<option value="unlisted">Show Public and Unlisted posts (the Mastodon default)</option>
 						<option value="none">Show no posts</option>
 					</>
@@ -336,7 +336,7 @@ function ProfileForm({ data: profile }: ProfileFormProps) {
 			<div className="form-section-docs">
 				<h3>Advanced</h3>
 				<a
-					href="https://docs.gotosocial.org/en/stable/user_guide/settings/#advanced"
+					href="https://docs.stoots.stuxie.dev/user_guide/settings/#advanced"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"

@@ -64,7 +64,7 @@ func (suite *ParseMentionTestSuite) TestParseMentionFunc() {
 		},
 		{
 			namestring: "@foss_satan@aaaaaaaaaaaaaaaaaaa.example.org",
-			err:        errors.New("error fetching mention remote target account: enrichAccount: error webfingering account: fingerRemoteAccount: error webfingering @foss_satan@aaaaaaaaaaaaaaaaaaa.example.org: failed to discover webfinger URL fallback for: aaaaaaaaaaaaaaaaaaa.example.org through host-meta: GET request for https://aaaaaaaaaaaaaaaaaaa.example.org/.well-known/host-meta failed: "),
+			err:        errors.New("error fetching mention remote target account: enrichAccount: error webfingering account: fingerOnce: error webfingering @foss_satan@aaaaaaaaaaaaaaaaaaa.example.org: failed to discover webfinger URL fallback for: aaaaaaaaaaaaaaaaaaa.example.org through host-meta: GET request for https://aaaaaaaaaaaaaaaaaaa.example.org/.well-known/host-meta failed: "),
 		},
 		{
 			namestring: "pee pee poo poo",

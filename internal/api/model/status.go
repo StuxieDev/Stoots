@@ -124,7 +124,7 @@ type Status struct {
 // visibility information for a requested status.
 // The information layout largerly matches how we
 // cache and store visibility, mute and filtering
-// results internally, and is more for GoToSocial
+// results internally, and is more for Stoots
 // developer debug information rather than knowing
 // exactly which mention etc was muted or filtered.
 //

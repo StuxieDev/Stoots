@@ -9,7 +9,7 @@ IFS='
 license_filter() { grep -iE '.*/license(\.\w+)?$'; }
 
 OUTPUT='./web/assets/all_licenses.txt'
-echo 'The GoToSocial software uses the following dependencies, whose licenses are reproduced in full:' > "$OUTPUT" # reset output
+echo 'The Stoots software uses the following dependencies, whose licenses are reproduced in full:' > "$OUTPUT" # reset output
 echo >> "$OUTPUT"
 
 # Copy over any licenses in our golang dependencies

@@ -31,7 +31,7 @@ export default function RelaySubscriptionNew() {
 					<p>
 						You can use this form to create a new relay subscription targeting a remote actor URI.
 						<br/>For help with this form and its various flags, see the documentation section <a
-							href="https://docs.gotosocial.org/en/stable/admin/relay_subscriptions/#create-a-relay-subscription"
+							href="https://docs.stoots.stuxie.dev/admin/relay_subscriptions/#create-a-relay-subscription"
 							target="_blank"
 							rel="noreferrer"
 						>

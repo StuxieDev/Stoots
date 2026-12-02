@@ -25,7 +25,7 @@ import (
 
 // LiveGETRequest swagger:operation GET /livez liveGet
 //
-// Returns code 200 with no body if GoToSocial is "live", ie., able to respond to HTTP requests.
+// Returns code 200 with no body if Stoots is "live", ie., able to respond to HTTP requests.
 //
 //	---
 //	tags:
@@ -40,7 +40,7 @@ func (m *Module) LiveGETRequest(c *gin.Context) {
 
 // LiveHEADRequest swagger:operation HEAD /livez liveHead
 //
-// Returns code 200 if GoToSocial is "live", ie., able to respond to HTTP requests.
+// Returns code 200 if Stoots is "live", ie., able to respond to HTTP requests.
 //
 //	---
 //	tags:

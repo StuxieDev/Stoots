@@ -19,9 +19,9 @@ package email
 
 const (
 	newReportTemplate    = "email_new_report.tmpl"
-	newReportSubject     = "GoToSocial New Report"
+	newReportSubject     = "Stoots New Report"
 	reportClosedTemplate = "email_report_closed.tmpl"
-	reportClosedSubject  = "GoToSocial Report Closed"
+	reportClosedSubject  = "Stoots Report Closed"
 )
 
 type NewReportData struct {

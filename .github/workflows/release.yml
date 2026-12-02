@@ -1,0 +1,136 @@
+name: Release
+
+# staging: tests, then publishes ghcr.io/stuxiedev/stoots:staging.
+# main: tests, then publishes ghcr.io/stuxiedev/stoots:<version> and :latest, binary
+# archives, and a GitHub release for the version in VERSION.md (tagged v<version> by the
+# commit script). If that release already exists, main publishes nothing new.
+on:
+  push:
+    branches: [staging, main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  meta:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(tr -d '[:space:]' < VERSION.md)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            if ! git rev-parse "v$version" >/dev/null 2>&1; then
+              echo "::error::Tag v$version doesn't exist. Release with commit.sh on test, then merge through staging."
+              exit 1
+            fi
+            if gh release view "v$version" >/dev/null 2>&1; then
+              echo "Release v$version already exists; nothing to publish."
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: meta
+    if: needs.meta.outputs.publish == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    name: Container image
+    needs: [meta, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: tags
+        run: |
+          v="${{ needs.meta.outputs.version }}"
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            echo "tags=ghcr.io/stuxiedev/stoots:$v,ghcr.io/stuxiedev/stoots:latest" >> "$GITHUB_OUTPUT"
+            echo "version=$v" >> "$GITHUB_OUTPUT"
+          else
+            echo "tags=ghcr.io/stuxiedev/stoots:staging" >> "$GITHUB_OUTPUT"
+            echo "version=$v-staging+${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/build-push-action@v6
+        id: push
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: VERSION=${{ steps.tags.outputs.version }}
+          tags: ${{ steps.tags.outputs.tags }}
+          labels: org.opencontainers.image.version=${{ steps.tags.outputs.version }}
+      - name: Summary
+        run: |
+          echo "Published ${{ steps.tags.outputs.tags }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Pinned: ghcr.io/stuxiedev/stoots@${{ steps.push.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
+
+  binaries:
+    name: Binary archives and GitHub release
+    needs: [meta, test, image]
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Web assets, API reference and licences
+        run: |
+          command -v yarn >/dev/null || npm install -g yarn@1.22.22
+          yarn --cwd ./web/source install --frozen-lockfile
+          yarn --cwd ./web/source ts-patch install
+          yarn --cwd ./web/source build
+          go run ./vendor/github.com/go-swagger/go-swagger/cmd/swagger generate spec --scan-models --exclude-deps -o web/assets/swagger.yaml
+          sed -i "s/REPLACE_ME/$VERSION/" web/assets/swagger.yaml
+          sh ./scripts/bundle_licenses.sh
+      - name: Build archives
+        run: |
+          mkdir -p dist
+          for target in linux/amd64 linux/arm64 freebsd/amd64 freebsd/arm64; do
+            os="${target%/*}"; arch="${target#*/}"
+            CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
+              -tags "netgo osusergo static_build timetzdata nomsgpack stdlibjson" \
+              -ldflags "-s -w -extldflags '-static' -X 'main.Version=$VERSION'" \
+              -o stoots ./cmd/stoots
+            tar -czf "dist/stoots_${VERSION}_${os}_${arch}.tar.gz" \
+              stoots LICENSE NOTICE.md README.md web/assets web/template example/config.yaml
+          done
+          (cd dist && sha256sum *.tar.gz > checksums.txt)
+      - name: Release notes
+        run: |
+          awk -v v="## v$VERSION " 'index($0, v) == 1 {on=1; next} on && /^## v/ {exit} on' CHANGELOG.md > notes.md
+          printf '\n**Container image:** `ghcr.io/stuxiedev/stoots:%s`\n' "$VERSION" >> notes.md
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VERSION" dist/* --title "Stoots v$VERSION" --notes-file notes.md --verify-tag

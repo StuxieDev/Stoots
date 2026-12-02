@@ -17,23 +17,23 @@ When configuring an object storage backend, the `storage-s3-endpoint` **must not
 storage-backend: "local"
 
 # String. Directory to use as a base path for storing files.
-# Make sure whatever user/group gotosocial is running as has permission to access
+# Make sure whatever user/group stoots is running as has permission to access
 # this directory, and create new subdirectories and files within it.
 # Only required when running with the local storage backend.
-# Examples: ["/home/gotosocial/storage", "/opt/gotosocial/datastorage"]
-# Default: "/gotosocial/storage"
-storage-local-base-path: "/gotosocial/storage"
+# Examples: ["/home/stoots/storage", "/opt/stoots/datastorage"]
+# Default: "/stoots/storage"
+storage-local-base-path: "/stoots/storage"
 
 # String. API endpoint of the S3 compatible service.
 # Only required when running with the s3 storage backend.
 # Examples: ["minio:9000", "s3.nl-ams.scw.cloud", "s3.us-west-002.backblazeb2.com"]
-# GoToSocial uses "DNS-style" when accessing buckets.
+# Stoots uses "DNS-style" when accessing buckets.
 # If you are using Scaleways object storage, please remove the "bucket name" from the endpoint address
 # Default: ""
 storage-s3-endpoint: ""
 
 # Bool. Set this to true if data stored in S3 should be proxied through
-# GoToSocial instead of forwarding the request to a presigned URL.
+# Stoots instead of forwarding the request to a presigned URL.
 #
 # In most cases you won't need to touch this setting, but it might be useful
 # if it's not possible for your bucket provider to generate presigned URLs,
@@ -59,7 +59,7 @@ storage-s3-proxy: false
 # and you have a CDN set up to proxy your bucket, serving from "cdn.some-fancy-host.org",
 # then you should set storage-s3-redirect-url to "https://cdn.some-fancy-host.org".
 #
-# This will allow your GoToSocial instance to *upload* data to "s3.my-storage.example.org",
+# This will allow your Stoots instance to *upload* data to "s3.my-storage.example.org",
 # but direct callers to *download* that data from "https://cdn.some-fancy-host.org".
 #
 # This value is ignored if storage-backend is not s3, or if storage-s3-proxy is true.
@@ -94,7 +94,7 @@ storage-s3-secret-key: ""
 # If you have already encoded your bucket name in the storage-s3-endpoint, this
 # value will be used as a directory containing your data.
 #
-# The bucket must exist prior to starting GoToSocial
+# The bucket must exist prior to starting Stoots
 #
 # Only required when running with the s3 storage backend.
 # Examples: ["gts","cool-instance"]
@@ -155,7 +155,7 @@ cache:
 
 ### Creating a bucket
 
-GoToSocial by default creates signed URL's which means we don't need to change anything major on the policies of the bucket.
+Stoots by default creates signed URL's which means we don't need to change anything major on the policies of the bucket.
 
 1. Login to AWS -> select S3 as service.
 2. Click Create Bucket
@@ -198,13 +198,13 @@ If you are using a CDN in front of your S3 bucket, and you want to serve media f
 
 For example, if you have your `storage-s3-endpoint` value set to "s3.my-storage.example.org", and you have a CDN set up to proxy your bucket, serving from "cdn.some-fancy-host.org", then you should set `storage-s3-redirect-url` to "https://cdn.some-fancy-host.org".
 
-This will allow your GoToSocial instance to *upload* data to "s3.my-storage.example.org", but direct callers to *download* that data from "https://cdn.some-fancy-host.org".
+This will allow your Stoots instance to *upload* data to "s3.my-storage.example.org", but direct callers to *download* that data from "https://cdn.some-fancy-host.org".
 
 ## Storage migration
 
 Migration between backends is freely possible. To do so, you only have to move the directories (and their contents) between the different implementations.
 
-When moving from one backend to another, the database will still contain references to headers and avatars from remote accounts pointing to the old storage backend which may result in them not loading correctly in clients. This will resolve itself over time, but you can force GoToSocial to refetch the avatar and header the next time you interact with a remote account. Execute the following query on your database when GoToSocial is not running, or restart GoToSocial after doing so. This will ensure the caches are cleared out too.
+When moving from one backend to another, the database will still contain references to headers and avatars from remote accounts pointing to the old storage backend which may result in them not loading correctly in clients. This will resolve itself over time, but you can force Stoots to refetch the avatar and header the next time you interact with a remote account. Execute the following query on your database when Stoots is not running, or restart Stoots after doing so. This will ensure the caches are cleared out too.
 
 ```sql
 UPDATE accounts SET (avatar_media_attachment_id, avatar_remote_url, header_media_attachment_id, header_remote_url, fetched_at) = (null, null, null, null, null) WHERE domain IS NOT null;

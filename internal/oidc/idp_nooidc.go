@@ -29,7 +29,7 @@ import (
 type IDP struct{}
 
 func NewIDP(ctx context.Context) (*IDP, error) {
-	return nil, errors.New("gotosocial was compiled without OIDC support")
+	return nil, errors.New("stoots was compiled without OIDC support")
 }
 
 func (i *IDP) HandleCallback(ctx context.Context, code string) (*Claims, gtserror.WithCode) {

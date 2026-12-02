@@ -1,6 +1,6 @@
 # General
 
-The top-level configuration for GoToSocial, including basic things like host, port, bind address, and trusted-proxies.
+The top-level configuration for Stoots, including basic things like host, port, bind address, and trusted-proxies.
 
 ## Settings
 
@@ -51,9 +51,9 @@ log-format: "logfmt"
 log-timestamp-format: "02/01/2006 15:04:05.000"
 
 # String. Application name to use internally.
-# Examples: ["My Application","gotosocial"]
-# Default: "gotosocial"
-application-name: "gotosocial"
+# Examples: ["My Application","stoots"]
+# Default: "stoots"
+application-name: "stoots"
 
 # String. The user that will be shown instead of the landing page. if no user is set, the landing page will be shown.
 # Examples: "admin"
@@ -72,7 +72,7 @@ host: "localhost"
 # or is just shorter/easier to remember.
 #
 # To make this setting work properly, you need to redirect requests at "example.org/.well-known/webfinger"
-# to "gts.example.org/.well-known/webfinger" so that GtS can handle them properly.
+# to "gts.example.org/.well-known/webfinger" so that Stoots can handle them properly.
 #
 # You should also redirect requests at "example.org/.well-known/nodeinfo" in the same way.
 #
@@ -85,7 +85,7 @@ host: "localhost"
 # DO NOT change this after your server has already run once, or you will break things!
 #
 # Please read the appropriate section of the installation guide before you go messing around with this setting:
-# https://docs.gotosocial.org/en/latest/advanced/host-account-domain/
+# https://docs.stoots.stuxie.dev/advanced/host-account-domain/
 #
 # Examples: ["example.org","server.com"]
 # Default: ""
@@ -96,7 +96,7 @@ account-domain: ""
 # ONLY CHANGE THIS TO HTTP FOR LOCAL TESTING! IN 99.99% OF CASES YOU SHOULD NOT CHANGE THIS!
 #
 # This should be the protocol part of the URI that your server is actually reachable on.
-# So even if you're running GoToSocial behind a reverse proxy that handles SSL certificates
+# So even if you're running Stoots behind a reverse proxy that handles SSL certificates
 # for you, instead of using built-in letsencrypt, it should still be https, not http.
 #
 # Again, ONLY CHANGE THIS TO HTTP FOR LOCAL TESTING! If you set this to `http`, start your instance,
@@ -107,12 +107,12 @@ account-domain: ""
 # Default: "https"
 protocol: "https"
 
-# String. Address to bind the GoToSocial HTTP server to.
+# String. Address to bind the Stoots HTTP server to.
 # This can be an IPv4 address, an IPv6 address, or a hostname.
 #
 # The default value will bind to all interfaces, which makes the server
 # accessible by other machines. For most setups you won't need to change this.
-# However, if you are using GoToSocial in a reverse proxy setup with the proxy
+# However, if you are using Stoots in a reverse proxy setup with the proxy
 # running on the same machine, you may want to set this to "localhost" or equivalent,
 # so that the proxy definitely can't be bypassed.
 #
@@ -120,9 +120,9 @@ protocol: "https"
 # Default: "0.0.0.0"
 bind-address: "0.0.0.0"
 
-# Int. Listen port for the GoToSocial webserver + API. If you're running behind a reverse proxy and/or in a docker,
+# Int. Listen port for the Stoots webserver + API. If you're running behind a reverse proxy and/or in a docker,
 # container, just set this to whatever you like (or leave the default), and make sure it's forwarded properly.
-# If you are running with built-in letsencrypt enabled, and running GoToSocial directly on a host machine, you will
+# If you are running with built-in letsencrypt enabled, and running Stoots directly on a host machine, you will
 # probably want to set this to 443 (standard https port), unless you have other services already using that port.
 # This *MUST NOT* be the same as the letsencrypt port specified below, unless letsencrypt is turned off.
 # Examples: [443, 6666, 8080]

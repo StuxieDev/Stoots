@@ -60,13 +60,13 @@ export default function EmailChange({user, oidcEnabled}: { user: User, oidcEnabl
 					This instance is running with OIDC as its authorization + identity provider.
 					<br/>
 					You can still change your email address using this settings panel,
-					but it will only affect which address GoToSocial uses to contact you,
+					but it will only affect which address Stoots uses to contact you,
 					not the email address you use to log in.
 					<br/>
 					To change the email address you use to log in, contact your OIDC provider.
 				</p> }
 				<a
-					href="https://docs.gotosocial.org/en/stable/user_guide/settings/#email-change"
+					href="https://docs.stoots.stuxie.dev/user_guide/settings/#email-change"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"

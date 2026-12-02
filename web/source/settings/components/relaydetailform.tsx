@@ -160,10 +160,10 @@ function RelayMatchers({
 	const docsLink = useMemo(() => {
 		if (conn.account_id) {
 			// This is a relay subscription.
-			return "https://docs.gotosocial.org/en/stable/admin/relay_subscriptions/#relay-matchers";
+			return "https://docs.stoots.stuxie.dev/admin/relay_subscriptions/#relay-matchers";
 		} else {
 			// Must be a relay push.
-			return "https://docs.gotosocial.org/en/stable/user_guide/relay_pushes/#relay-matchers";
+			return "https://docs.stoots.stuxie.dev/user_guide/relay_pushes/#relay-matchers";
 		}
 	}, [conn.account_id]);
 

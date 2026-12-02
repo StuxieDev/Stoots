@@ -66,15 +66,15 @@ type Nodeinfo struct {
 
 // NodeInfoSoftware represents the name and version number of the software of this node.
 type NodeInfoSoftware struct {
-	// example: gotosocial
+	// example: stoots
 	Name string `json:"name"`
 	// example: 0.1.2 1234567
 	Version string `json:"version"`
 	// Repository for the software. Omitted in version 2.0.
-	// example: https://codeberg.org/superseriousbusiness/gotosocial
+	// example: https://github.com/StuxieDev/Stoots
 	Repository string `json:"repository,omitempty"`
 	// Homepage for the software. Omitted in version 2.0.
-	// example: https://docs.gotosocial.org
+	// example: https://docs.stoots.stuxie.dev
 	Homepage string `json:"homepage,omitempty"`
 }
 

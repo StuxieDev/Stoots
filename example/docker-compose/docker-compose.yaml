@@ -1,26 +1,26 @@
 services:
-  gotosocial:
-    image: docker.io/superseriousbusiness/gotosocial:latest
-    container_name: gotosocial
+  stoots:
+    image: ghcr.io/stuxiedev/stoots:latest
+    container_name: stoots
     user: 1000:1000
     networks:
-      - gotosocial
+      - stoots
     environment:
       # Change this to your actual host value.
       GTS_HOST: example.org
       GTS_DB_TYPE: sqlite
-      # Path in the GtS Docker container where
+      # Path in the Stoots Docker container where
       # the sqlite.db file will be stored.
-      GTS_DB_ADDRESS: /gotosocial/storage/sqlite.db
+      GTS_DB_ADDRESS: /stoots/storage/sqlite.db
       # Change this to true if you're not running
-      # GoToSocial behind a reverse proxy.
+      # Stoots behind a reverse proxy.
       GTS_LETSENCRYPT_ENABLED: "false"
       # Set your email address here if you
       # want to receive letsencrypt notices.
       GTS_LETSENCRYPT_EMAIL_ADDRESS: ""
-      # Path in the GtS Docker container where the
+      # Path in the Stoots Docker container where the
       # Wazero compilation cache will be stored.
-      GTS_WAZERO_COMPILATION_CACHE: /gotosocial/.cache
+      GTS_WAZERO_COMPILATION_CACHE: /stoots/.cache
       ## For reverse proxy setups:
       GTS_TRUSTED_PROXIES: "172.18.0.1/16"
       ## Set the timezone of your server:
@@ -34,15 +34,15 @@ services:
     volumes:
       # Your data volume, for your
       # sqlite.db file and media files.
-      - ~/gotosocial/data:/gotosocial/storage
+      - ~/stoots/data:/stoots/storage
       # OPTIONAL: To mount volume for the WAZERO
       # compilation cache, for speedier restart
       # times, uncomment the below line:
-      #- ~/gotosocial/.cache:/gotosocial/.cache
+      #- ~/stoots/.cache:/stoots/.cache
     restart: "always"
 
 networks:
-  gotosocial:
+  stoots:
     ipam:
       driver: default
       config:

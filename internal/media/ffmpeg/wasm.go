@@ -56,7 +56,7 @@ func initWASM(ctx context.Context) error {
 			" Reason: " + reason + "." +
 			" Wazero in interpreter mode is too slow to use ffmpeg" +
 			" (this will also affect SQLite if in use)." +
-			" For more info and possible workarounds, please check: https://docs.gotosocial.org/en/latest/getting_started/releases/#supported-platforms")
+			" For more info and possible workarounds, please check: https://docs.stoots.stuxie.dev/getting_started/releases/#supported-platforms")
 	}
 
 	// Allocate new runtime compiler config.

@@ -1,6 +1,6 @@
 # Importing posts from previous instances
 
-As of v0.18.0, GoToSocial can import your archived posts from previous instances.
+As of v0.18.0, Stoots can import your archived posts from previous instances.
 
 !!! tip
     This process creates a *copy* of your previous posts. ActivityPub as deployed in the Fediverse in early 2025 does not yet have a way to *move* posts, or make existing posts retrievable from a new location. If your previous instance goes away, so do the original posts — but you'll still have your imported copies.
@@ -28,15 +28,15 @@ The limitations on interactions with other accounts are an intentional politenes
 
 ## How to import your posts
 
-The process currently requires third-party tools which use the GTS API. In the future, we may integrate this into GoToSocial itself: please follow [issue #2](https://codeberg.org/superseriousbusiness/gotosocial/issues/2) for updates.
+The process currently requires third-party tools which use the Stoots API. In the future, we may integrate this into Stoots itself: please follow issue #2 for updates.
 
-[`slurp`](https://codeberg.org/vyr/slurp) (by GTS developer Vyr Cossont) can import [post archives from Mastodon](https://codeberg.org/vyr/slurp#importing-a-mastodon-archive) as well as [from Pixelfed](https://codeberg.org/vyr/slurp#importing-a-pixelfed-archive). Please consult `slurp`'s docs, [Mastodon's instructions for exporting your data](https://docs.joinmastodon.org/user/moving/#export), and ["Importing Pixelfed Posts to GoToSocial with Slurp" by Jeff Sikes](https://box464.com/posts/gotosocial-slurp/) for more details. You'll need to be familiar with command-line basics, and have Git and a Go compiler installed.
+[`slurp`](https://codeberg.org/vyr/slurp) (by Vyr Cossont) can import [post archives from Mastodon](https://codeberg.org/vyr/slurp#importing-a-mastodon-archive) as well as [from Pixelfed](https://codeberg.org/vyr/slurp#importing-a-pixelfed-archive). Please consult `slurp`'s docs, [Mastodon's instructions for exporting your data](https://docs.joinmastodon.org/user/moving/#export), and ["Importing Pixelfed Posts to Stoots with Slurp" by Jeff Sikes](https://box464.com/posts/gotosocial-slurp/) for more details. You'll need to be familiar with command-line basics, and have Git and a Go compiler installed.
 
 !!! warning
     If importing from Pixelfed, note that Pixelfed archives don't contain your photos, so your original instance and account must still work at the time of import.
 
 ## For developers
 
-You can use GoToSocial's backdating feature through the `scheduled_at` parameter to `POST /v1/statuses/create`. If this date-time parameter is set and the date is in the *past*, the post will be treated as a backdated import, and the `scheduled_at` date will be used to set the post's creation date and ID. (GoToSocial uses [ULIDs](https://github.com/ulid/spec) for IDs, which may be sorted lexicographically to sort them by time.) Additionally, the post will not be pushed to followers or timelines, or generate notifications. The return type when creating a backdated post is a `status`, as when posting normally.
+You can use Stoots's backdating feature through the `scheduled_at` parameter to `POST /v1/statuses/create`. If this date-time parameter is set and the date is in the *past*, the post will be treated as a backdated import, and the `scheduled_at` date will be used to set the post's creation date and ID. (Stoots uses [ULIDs](https://github.com/ulid/spec) for IDs, which may be sorted lexicographically to sort them by time.) Additionally, the post will not be pushed to followers or timelines, or generate notifications. The return type when creating a backdated post is a `status`, as when posting normally.
 
-Since this process uses the GTS API, the original post doesn't have to be an ActivityPub activity, and could come from a blog, Cohost, Bluesky, Usenet, etc.
+Since this process uses the Stoots API, the original post doesn't have to be an ActivityPub activity, and could come from a blog, Cohost, Bluesky, Usenet, etc.

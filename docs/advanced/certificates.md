@@ -2,7 +2,7 @@
 
 As explained in the [deployment considerations](../getting_started/index.md), federation requires the use of TLS as most instances refuse to federate over unencrypted transports.
 
-GoToSocial comes with built-in support for provisioning and renewing its own TLS certificates through Lets Encrypt. This guide looks at how you can provision your own certificates independently from GoToSocial. This can be useful if you want full control over how the certificates are provisioned, or because you're using a [reverse proxy](../getting_started/reverse_proxy/index.md) which is doing TLS termination.
+Stoots comes with built-in support for provisioning and renewing its own TLS certificates through Lets Encrypt. This guide looks at how you can provision your own certificates independently from Stoots. This can be useful if you want full control over how the certificates are provisioned, or because you're using a [reverse proxy](../getting_started/reverse_proxy/index.md) which is doing TLS termination.
 
 There are a few different ways you can get TLS certificates:
 
@@ -50,13 +50,13 @@ For the DNS challenge, the API of your registrar needs to be supported by your A
 
 There are 3 configuration options that are important:
 
-* [`letsencrypt-enabled`](../configuration/tls.md) controls if GoToSocial will try to provision its own certificates
-* [`tls-certificate-chain`](../configuration/tls.md) filesystem path where GoToSocial can find the TLS certificate chain + the public key
-* [`tls-certificate-key`](../configuration/tls.md) filesystem path where GoToSocial can find the associated TLS private key
+* [`letsencrypt-enabled`](../configuration/tls.md) controls if Stoots will try to provision its own certificates
+* [`tls-certificate-chain`](../configuration/tls.md) filesystem path where Stoots can find the TLS certificate chain + the public key
+* [`tls-certificate-key`](../configuration/tls.md) filesystem path where Stoots can find the associated TLS private key
 
 ### Without reverse proxy
 
-When running GoToSocial directly exposed to the internet, but you still want to use your own certificates you can set the following options:
+When running Stoots directly exposed to the internet, but you still want to use your own certificates you can set the following options:
 
 ```yaml
 letsencrypt-enabled: false
@@ -64,14 +64,14 @@ tls-certificate-chain: "/path/to/combined-certificate-chain-public.key"
 tls-certificate-key: "/path/to/private.key"
 ```
 
-This disables the built-in provisioning of certificates through Lets Encrypt and tells GoToSocial where to find the certificates on disk.
+This disables the built-in provisioning of certificates through Lets Encrypt and tells Stoots where to find the certificates on disk.
 
 !!! tip
-    Restart GoToSocial after renewing your certificates. It won't pick up on certificate rotation by itself when they are provided like this.
+    Restart Stoots after renewing your certificates. It won't pick up on certificate rotation by itself when they are provided like this.
 
 ### With reverse proxy
 
-When running GoToSocial behind a [reverse proxy](../getting_started/reverse_proxy/index.md) which you also use for TLS termination, you'll need the following instead:
+When running Stoots behind a [reverse proxy](../getting_started/reverse_proxy/index.md) which you also use for TLS termination, you'll need the following instead:
 
 ```yaml
 letsencrypt-enabled: false
@@ -79,12 +79,12 @@ tls-certificate-chain: ""
 tls-certificate-key: ""
 ```
 
-It's important to ensure the `tls-certificate-*` options are unset or set to the empty string. Otherwise GoToSocial will attempt to handle TLS itself.
+It's important to ensure the `tls-certificate-*` options are unset or set to the empty string. Otherwise Stoots will attempt to handle TLS itself.
 
 !!! danger "Protocol configuration option"
     Do **not** change the [`protocol`](../configuration/general.md) configuration option to `http`. This should only ever by set to `http` for development purposes. It needs to be set to `https` even when running behind a TLS-terminating reverse proxy.
 
-You'll also want to change the [`port`](../configuration/general.md) GoToSocial binds on, so it no longer tries to use port 443.
+You'll also want to change the [`port`](../configuration/general.md) Stoots binds on, so it no longer tries to use port 443.
 
 To configure TLS in your reverse proxy, please refer to their documentation:
 
