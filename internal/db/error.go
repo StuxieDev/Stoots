@@ -27,7 +27,8 @@ var (
 	// of DB dialect. It is returned when no rows (entries) can be found for a query.
 	ErrNoEntries = sql.ErrNoRows
 
-	// ErrAlreadyExists is returned when a conflict was encountered in the db when doing an insert.
+	// ErrAlreadyExists is returned when a conflict
+	// was encountered in the db when doing an insert.
 	ErrAlreadyExists = errors.New("already exists")
 
 	// ErrMultipleEntries is returned when multiple entries

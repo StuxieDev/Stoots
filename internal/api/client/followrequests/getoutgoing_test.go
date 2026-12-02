@@ -18,7 +18,6 @@
 package followrequests_test
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -31,7 +30,7 @@ import (
 
 	"code.superseriousbusiness.org/gotosocial/internal/api/model"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
-	"github.com/stretchr/testify/assert"
+	"code.superseriousbusiness.org/gotosocial/testrig"
 	"github.com/stretchr/testify/suite"
 	"github.com/tomnomnom/linkheader"
 )
@@ -41,16 +40,15 @@ type GetOutgoingTestSuite struct {
 }
 
 func (suite *GetOutgoingTestSuite) TestGetOutgoing() {
-	requestingAccount := suite.testAccounts["local_account_1"]
+	requester := suite.testAccounts["local_account_1"]
 	targetAccount := suite.testAccounts["remote_account_2"]
 
 	// put a follow request in the database
 	fr := &gtsmodel.FollowRequest{
 		ID:              "01JWKX18JFKWXKXK5FSKVM4HDP",
 		CreatedAt:       time.Now(),
-		UpdatedAt:       time.Now(),
-		URI:             fmt.Sprintf("%s/follow/01JWKX18JFKWXKXK5FSKVM4HDP", requestingAccount.URI),
-		AccountID:       requestingAccount.ID,
+		URI:             fmt.Sprintf("%s/follow/01JWKX18JFKWXKXK5FSKVM4HDP", requester.URI),
+		AccountID:       requester.ID,
 		TargetAccountID: targetAccount.ID,
 	}
 
@@ -58,10 +56,10 @@ func (suite *GetOutgoingTestSuite) TestGetOutgoing() {
 	suite.NoError(err)
 
 	recorder := httptest.NewRecorder()
-	ctx := suite.newContext(recorder, http.MethodGet, []byte{}, "/api/v1/follow_requests/outgoing", "")
+	c := suite.newContext(recorder, http.MethodGet, []byte{}, "/api/v1/follow_requests/outgoing", "")
 
 	// call the handler
-	suite.followRequestModule.OutgoingFollowRequestGETHandler(ctx)
+	suite.followRequestModule.OutgoingFollowRequestGETHandler(c)
 
 	// 1. we should have OK because our request was valid
 	suite.Equal(http.StatusOK, recorder.Code)
@@ -72,38 +70,39 @@ func (suite *GetOutgoingTestSuite) TestGetOutgoing() {
 
 	// check the response
 	b, err := io.ReadAll(result.Body)
-	assert.NoError(suite.T(), err)
-	dst := new(bytes.Buffer)
-	err = json.Indent(dst, b, "", "  ")
-	suite.NoError(err)
+	if err != nil {
+		suite.Fail(err.Error())
+	}
+
+	out := testrig.MustJSONStringFromBytes(b)
 	suite.Equal(`[
   {
-    "id": "01FHMQX3GAABWSM0S2VZEC2SWC",
-    "username": "Some_User",
     "acct": "Some_User@example.org",
-    "display_name": "some user",
-    "locked": true,
-    "discoverable": true,
-    "indexable": true,
-    "noindex": false,
-    "bot": false,
-    "created_at": "2020-08-10T12:13:28.000Z",
-    "note": "i'm a real son of a gun",
-    "url": "http://example.org/@Some_User",
     "avatar": "",
     "avatar_static": "",
-    "header": "http://localhost:8080/assets/default_header.webp",
-    "header_static": "http://localhost:8080/assets/default_header.webp",
-    "header_description": "Flat gray background (default header).",
-    "followers_count": 0,
-    "following_count": 0,
-    "statuses_count": 1,
-    "last_status_at": "2023-11-02",
+    "bot": false,
+    "created_at": "2020-08-10T12:13:28.000Z",
+    "discoverable": true,
+    "display_name": "some user",
     "emojis": [],
     "fields": [],
-    "group": false
+    "followers_count": 0,
+    "following_count": 0,
+    "group": false,
+    "header": "http://localhost:8080/assets/default_header.webp",
+    "header_description": "Flat gray background (default header).",
+    "header_static": "http://localhost:8080/assets/default_header.webp",
+    "id": "01FHMQX3GAABWSM0S2VZEC2SWC",
+    "indexable": true,
+    "last_status_at": "2023-11-02",
+    "locked": true,
+    "noindex": false,
+    "note": "i'm a real son of a gun",
+    "statuses_count": 1,
+    "url": "http://example.org/@Some_User",
+    "username": "Some_User"
   }
-]`, dst.String())
+]`, out)
 }
 
 func (suite *GetOutgoingTestSuite) TestGetOutgoingPageNewestToOldestLimit2() {
@@ -134,8 +133,8 @@ func (suite *GetOutgoingTestSuite) testGetOutgoingPage(limit int, direction stri
 	ctx := suite.T().Context()
 
 	// The authed local account we are going to use for HTTP requests
-	requestingAccount := suite.testAccounts["local_account_1"]
-	suite.clearAccountRelations(requestingAccount.ID)
+	requester := suite.testAccounts["local_account_1"]
+	suite.clearAccountRelations(requester.ID)
 
 	// Get current time.
 	now := time.Now()
@@ -145,7 +144,7 @@ func (suite *GetOutgoingTestSuite) testGetOutgoingPage(limit int, direction stri
 	// Have each account in the testrig follow req the
 	// account requesting their followers from the API.
 	for _, targetAccount := range suite.testAccounts {
-		if requestingAccount.ID == targetAccount.ID {
+		if requester.ID == targetAccount.ID {
 			// we cannot be our own target...
 			continue
 		}
@@ -158,9 +157,8 @@ func (suite *GetOutgoingTestSuite) testGetOutgoingPage(limit int, direction stri
 		err := suite.db.PutFollowRequest(ctx, &gtsmodel.FollowRequest{
 			ID:              id,
 			CreatedAt:       now,
-			UpdatedAt:       now,
-			URI:             fmt.Sprintf("%s/follow/%s", requestingAccount.URI, id),
-			AccountID:       requestingAccount.ID,
+			URI:             fmt.Sprintf("%s/follow/%s", requester.URI, id),
+			AccountID:       requester.ID,
 			TargetAccountID: targetAccount.ID,
 		})
 		suite.NoError(err)
@@ -170,7 +168,7 @@ func (suite *GetOutgoingTestSuite) testGetOutgoingPage(limit int, direction stri
 	}
 
 	// Get _ALL_ follow requests we expect to see without any paging (this filters invisible).
-	apiRsp, err := suite.processor.Account().OutgoingFollowRequestsGet(ctx, requestingAccount, nil)
+	apiRsp, err := suite.processor.Account().OutgoingFollowRequestsGet(ctx, requester, nil, "")
 	suite.NoError(err)
 	expectAccounts := apiRsp.Items // interfaced{} account slice
 
@@ -183,7 +181,7 @@ func (suite *GetOutgoingTestSuite) testGetOutgoingPage(limit int, direction stri
 		// Set the starting query to page from
 		// newest (ie., first entry in slice).
 		acc := expectAccounts[0].(*model.Account)
-		newest, _ := suite.db.GetFollowRequest(ctx, requestingAccount.ID, acc.ID)
+		newest, _ := suite.db.GetFollowRequest(ctx, requester.ID, acc.ID)
 		expectAccounts = expectAccounts[1:]
 		query = fmt.Sprintf("limit=%d&max_id=%s", limit, newest.ID)
 
@@ -191,7 +189,7 @@ func (suite *GetOutgoingTestSuite) testGetOutgoingPage(limit int, direction stri
 		// Set the starting query to page from
 		// oldest (ie., last entry in slice).
 		acc := expectAccounts[len(expectAccounts)-1].(*model.Account)
-		oldest, _ := suite.db.GetFollowRequest(ctx, requestingAccount.ID, acc.ID)
+		oldest, _ := suite.db.GetFollowRequest(ctx, requester.ID, acc.ID)
 		expectAccounts = expectAccounts[:len(expectAccounts)-1]
 		query = fmt.Sprintf("limit=%d&min_id=%s", limit, oldest.ID)
 	}
@@ -199,12 +197,12 @@ func (suite *GetOutgoingTestSuite) testGetOutgoingPage(limit int, direction stri
 	for p := 0; ; p++ {
 		// Prepare new request for endpoint
 		recorder := httptest.NewRecorder()
-		ctx := suite.newContext(recorder, http.MethodGet, []byte{}, "/api/v1/follow_requests/outgoing", "")
-		ctx.Request.URL.RawQuery = query // setting provided next query value
+		c := suite.newContext(recorder, http.MethodGet, []byte{}, "/api/v1/follow_requests/outgoing", "")
+		c.R.URL.RawQuery = query // setting provided next query value
 
 		// call the handler and check for valid response code.
 		suite.T().Logf("direction=%q page=%d query=%q", direction, p, query)
-		suite.followRequestModule.OutgoingFollowRequestGETHandler(ctx)
+		suite.followRequestModule.OutgoingFollowRequestGETHandler(c)
 		suite.Equal(http.StatusOK, recorder.Code)
 
 		var accounts []*model.Account

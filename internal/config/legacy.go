@@ -19,7 +19,7 @@ package config
 
 import "os"
 
-// Stoots's default locations, used by servers moving to Stoots.
+// GoToSocial's default locations, used by servers moving to Stoots.
 const (
 	legacyStorageLocalBasePath = "/gotosocial/storage"
 	legacyLetsEncryptCertDir   = "/gotosocial/storage/certs"
@@ -27,9 +27,9 @@ const (
 
 var legacyPathsUsed []string
 
-// UseLegacyPaths lets a Stoots server switch to Stoots without
+// UseLegacyPaths lets a GoToSocial server switch to Stoots without
 // changing its volume mounts. For each path still on Stoots' default
-// whose default location is missing or empty, it uses Stoots's old
+// whose default location is missing or empty, it uses GoToSocial's old
 // default location instead, if that has something in it. (The Stoots
 // container creates its default folders, so they always exist there.)
 func UseLegacyPaths() {

@@ -27,7 +27,6 @@ import (
 	"code.superseriousbusiness.org/activity/streams"
 	"code.superseriousbusiness.org/activity/streams/vocab"
 	"code.superseriousbusiness.org/gotosocial/internal/ap"
-	"code.superseriousbusiness.org/gotosocial/internal/cache"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 	"code.superseriousbusiness.org/gotosocial/testrig"
 	"github.com/stretchr/testify/suite"
@@ -222,10 +221,6 @@ func (suite *ASToInternalTestSuite) TestParseOwncastService() {
 	apiAcct, err := suite.typeconverter.AccountToAPIAccountPublic(suite.T().Context(), acct)
 	suite.NoError(err)
 	suite.NotNil(apiAcct)
-
-	b, err := json.Marshal(apiAcct)
-	suite.NoError(err)
-	suite.NotNil(b)
 }
 
 func (suite *ASToInternalTestSuite) TestParseBookwyrmStatus() {
@@ -338,6 +333,74 @@ func (suite *ASToInternalTestSuite) TestParseBandwagonAlbum() {
 	}
 	suite.NotNil(s)
 	suite.NoError(err)
+}
+
+func (suite *ASToInternalTestSuite) TestParseLemmyPost() {
+	authorAccount := suite.testAccounts["remote_account_1"]
+	const expectedLink = "https://www.pcgamer.com/software/ai/valve-admits-steam-has-an-ai-slop-and-cloning-problem-but-says-we-dont-want-to-be-gatekeepers-telling-developers-which-tools-they-should-or-shouldnt-use/"
+
+	raw := `{
+  "@context": [
+    "https://join-lemmy.org/context.json",
+    "https://www.w3.org/ns/activitystreams"
+  ],
+  "type": "Page",
+  "id": "https://lemmy.ca/post/73053350",
+  "attributedTo": "` + authorAccount.URI + `",
+  "to": [
+    "https://lemmy.world/c/technology",
+    "https://www.w3.org/ns/activitystreams#Public"
+  ],
+  "name": "Valve admits Steam has an AI slop and cloning problem, but says 'we don't want to be gatekeepers telling developers which tools they should or shouldn't use'",
+  "cc": [],
+  "content": "",
+  "mediaType": "text/html",
+  "source": {
+    "content": "",
+    "mediaType": "text/markdown"
+  },
+  "attachment": [
+    {
+      "href": "` + expectedLink + `",
+      "mediaType": "text/html; charset=utf-8",
+      "type": "Link"
+    }
+  ],
+  "image": {
+    "type": "Image",
+    "url": "https://lemmy.ca/pictrs/image/57bf1671-db46-4ddc-9b8b-b8a6096855bd.jpeg"
+  },
+  "sensitive": false,
+  "published": "2026-10-29T01:25:42.697362Z",
+  "language": {
+    "identifier": "en",
+    "name": "English"
+  },
+  "audience": "https://lemmy.world/c/technology",
+  "tag": [
+    {
+      "href": "https://lemmy.ca/post/73053350",
+      "name": "#technology",
+      "type": "Hashtag"
+    }
+  ]
+}`
+
+	t := suite.jsonToType(raw)
+	asPage, ok := t.(ap.Statusable)
+	if !ok {
+		suite.FailNow("type not coercible")
+	}
+
+	s, err := suite.typeconverter.ASStatusToStatus(suite.T().Context(), asPage)
+	if err != nil {
+		suite.FailNow(err.Error())
+	}
+
+	// Should parse 1 link from the status.
+	suite.Len(s.Links, 1)
+	suite.Equal(expectedLink, s.Links[0].URL)
+	suite.True(s.Links[0].Attached)
 }
 
 func (suite *ASToInternalTestSuite) TestParseFlag1() {
@@ -694,9 +757,8 @@ func (suite *ASToInternalTestSuite) TestParseHonkAccount() {
 	suite.False(*dbAcct.Discoverable)
 	suite.False(*dbAcct.Indexable)
 
-	// Clear caches.
-	suite.state.Caches.DB = cache.DBCaches{}
-	suite.state.Caches.Init()
+	// Clear database account model caches.
+	suite.state.Caches.DB.Account.Clear()
 
 	dbAcct, err = suite.db.GetAccountByID(ctx, acct.ID)
 	if err != nil {

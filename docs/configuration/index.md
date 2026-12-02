@@ -26,7 +26,7 @@ It's recommended to create your own configuration file with only the settings yo
 
 It can be necessary to have a `config.yaml` in a container, as some settings aren't easily managed with environment variables or command line flags.
 
-To do so, create a `config.yaml` on the host, mount it in the container and then tell Stoots to pickup the configuration file. The latter can be done by either setting the command the container is run with to `--config-path /path/inside/container/to/config.yaml` or using the `GTS_CONFIG_PATH` environment variable.
+To do so, create a `config.yaml` on the host, mount it in the container and then tell Stoots to pickup the configuration file. The latter can be done by either setting the command the container is run with to `--config-path /path/inside/container/to/config.yaml` or using the `STOOTS_CONFIG_PATH` environment variable.
 
 For a compose file, you can amend the configuration like so:
 
@@ -47,7 +47,7 @@ Or, for the environment variable:
 services:
   stoots:
     environment:
-      GTS_CONFIG_PATH: /stoots/config.yaml
+      STOOTS_CONFIG_PATH: /stoots/config.yaml
     volumes:
       - type: bind
         source: /path/on/the/host/to/config.yaml
@@ -66,12 +66,12 @@ podman run \
     --config-path /stoots/config.yaml
 ```
 
-Using the `GTS_CONFIG_PATH` environment variable instead:
+Using the `STOOTS_CONFIG_PATH` environment variable instead:
 
 ```sh
 podman run \
     --mount type=bind,source=/path/on/the/host/to/config.yaml,destination=/stoots/config.yaml,readonly \
-    --env 'GTS_CONFIG_PATH=/stoots/config.yaml' \
+    --env 'STOOTS_CONFIG_PATH=/stoots/config.yaml' \
     ghcr.io/stuxiedev/stoots:latest
 ```
 
@@ -79,23 +79,27 @@ podman run \
 
 You can also configure Stoots by setting [environment variables](https://en.wikipedia.org/wiki/Environment_variable). These environment variables follow the format:
 
-1. Prepend `GTS_` to the config flag.
+1. Prepend `STOOTS_` to the config flag.
 2. Uppercase-all.
 3. Replace dash (`-`) with underscore (`_`).
 
 So for example, instead of setting `media-image-max-size` to `2097152` in your config.yaml, you could set the environment variable:
 
 ```text
-GTS_MEDIA_IMAGE_MAX_SIZE=2097152
+STOOTS_MEDIA_IMAGE_MAX_SIZE=2097152
 ```
 
 If you're in doubt about any of the names of these environment variables, just check the `--help` for the subcommand you're using.
+
+!!! note "Moving from GoToSocial"
+    
+    GoToSocial's `GTS_` prefix still works: `GTS_MEDIA_IMAGE_MAX_SIZE` sets the same thing as `STOOTS_MEDIA_IMAGE_MAX_SIZE`. If both are set, the `STOOTS_` one wins. Stoots logs any `GTS_` variables it finds when it starts, so you can rename them when convenient.
 
 !!! tip "Environment variable arrays"
     
     If you need to use an environment variable to set a configuration option that accepts an array, provide each value in a comma-separated list.
     
-    For example, `instance-languages` may be set in the config.yaml file as an array like so: `["nl", "de", "fr", "en"]`. To set the same values as an environment variable, use: `GTS_INSTANCE_LANGUAGES="nl,de,fr,en"`
+    For example, `instance-languages` may be set in the config.yaml file as an array like so: `["nl", "de", "fr", "en"]`. To set the same values as an environment variable, use: `STOOTS_INSTANCE_LANGUAGES="nl,de,fr,en"`
 
 ### Command Line Flags
 
@@ -115,7 +119,7 @@ The above configuration methods override each other in the order in which they w
 command line flags > environment variables > config file
 ```
 
-That is, if you set `media-image-max-size` to `2097152` in your config file, but then *ALSO* set the environment variable `GTS_MEDIA_MAX_IMAGE_SIZE=9999999`, then the final value will be `9999999`, because environment variables have a *higher priority* than values set in config.yaml.
+That is, if you set `media-image-max-size` to `2097152` in your config file, but then *ALSO* set the environment variable `STOOTS_MEDIA_MAX_IMAGE_SIZE=9999999`, then the final value will be `9999999`, because environment variables have a *higher priority* than values set in config.yaml.
 
 Command line flags have the highest priority, so if you set `--media-image-max-size 13121312`, then the final value will be `13121312` regardless of what you've set elsewhere.
 
@@ -127,18 +131,18 @@ Reasonable default values are provided for *most* of the configuration parameter
 
 See the [example config file](https://github.com/StuxieDev/Stoots/blob/main/example/config.yaml) for the default values, or run `stoots --help`.
 
-## `GTS_WAZERO_COMPILATION_CACHE`
+## `STOOTS_WAZERO_COMPILATION_CACHE`
 
 On startup, Stoots compiles embedded WebAssembly `ffmpeg` and `ffprobe` binaries into [Wazero](https://wazero.io/)-compatible modules, which are used for media processing without requiring any external dependencies.
 
 To speed up startup time of Stoots, you can cache the compiled modules between restarts so that Stoots doesn't have to compile them on every startup from scratch.
 
-You can instruct Stoots on where to store the Wazero artifacts by setting the environment variable `GTS_WAZERO_COMPILATION_CACHE` to a directory, which will be used by Stoots to store two smallish artifacts of ~50MiB or so each (~100MiB total).
+You can instruct Stoots on where to store the Wazero artifacts by setting the environment variable `STOOTS_WAZERO_COMPILATION_CACHE` to a directory, which will be used by Stoots to store two smallish artifacts of ~50MiB or so each (~100MiB total).
 
 For an example of this in action, see the [docker-compose.yaml](https://github.com/StuxieDev/Stoots/raw/main/example/docker-compose/docker-compose.yaml), and the [stoots.service](https://github.com/StuxieDev/Stoots/raw/main/example/stoots.service) example files.
 
 If you want to provide this value to Stoots outside of systemd or Docker, you can do so in the following manner when starting up your Stoots server:
 
 ```bash
-GTS_WAZERO_COMPILATION_CACHE=~/stoots/.cache ./stoots --config-path ./config.yaml server start
+STOOTS_WAZERO_COMPILATION_CACHE=~/stoots/.cache ./stoots --config-path ./config.yaml server start
 ```

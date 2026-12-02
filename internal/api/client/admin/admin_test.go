@@ -20,9 +20,9 @@ package admin_test
 import (
 	"bytes"
 	"fmt"
-	"net/http"
 	"net/http/httptest"
 
+	"code.superseriousbusiness.org/gopkg/httputil"
 	adminactions "code.superseriousbusiness.org/gotosocial/internal/admin"
 	"code.superseriousbusiness.org/gotosocial/internal/api/client/admin"
 	"code.superseriousbusiness.org/gotosocial/internal/config"
@@ -31,7 +31,6 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/processing"
 	"code.superseriousbusiness.org/gotosocial/internal/state"
 	"code.superseriousbusiness.org/gotosocial/testrig"
-	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -40,7 +39,7 @@ type AdminStandardTestSuite struct {
 	suite.Suite
 	processor  *processing.Processor
 	sentEmails map[string]string
-	state      state.State
+	state      *state.State
 
 	// standard suite models
 	testTokens          map[string]*gtsmodel.Token
@@ -70,12 +69,12 @@ func (suite *AdminStandardTestSuite) SetupSuite() {
 }
 
 func (suite *AdminStandardTestSuite) SetupTest() {
-	suite.state.Caches.Init()
+	suite.state = new(state.State)
 
 	testrig.InitTestConfig()
 	testrig.InitTestLog()
 
-	suite.state.DB = testrig.NewTestDB(&suite.state)
+	suite.state.DB = testrig.NewTestDB(suite.state)
 	suite.state.Storage = testrig.NewInMemoryStorage()
 
 	testrig.StandardDBSetup(suite.state.DB, nil)
@@ -85,50 +84,50 @@ func (suite *AdminStandardTestSuite) SetupTest() {
 
 	suite.sentEmails = make(map[string]string)
 	suite.processor = testrig.NewTestProcessor(
-		&suite.state,
+		suite.state,
 		testrig.NewTestFederator(
-			&suite.state,
+			suite.state,
 			testrig.NewTestTransportController(
-				&suite.state,
+				suite.state,
 				testrig.NewMockHTTPClient(nil, "../../../../testrig/media"),
 			),
-			testrig.NewTestMediaManager(&suite.state),
+			testrig.NewTestMediaManager(suite.state),
 		),
 		testrig.NewEmailSender("../../../../web/template/", suite.sentEmails),
 		testrig.NewNoopWebPushSender(),
-		testrig.NewTestMediaManager(&suite.state),
+		testrig.NewTestMediaManager(suite.state),
 	)
-	testrig.StartWorkers(&suite.state, suite.processor.Workers())
-	suite.adminModule = admin.New(&suite.state, suite.processor)
+	testrig.StartWorkers(suite.state, suite.processor.Workers())
+	suite.adminModule = admin.New(suite.state, suite.processor, testrig.LoadTemplates(suite.state, ""))
 }
 
 func (suite *AdminStandardTestSuite) TearDownTest() {
 	testrig.StandardDBTeardown(suite.state.DB)
 	testrig.StandardStorageTeardown(suite.state.Storage)
-	testrig.StopWorkers(&suite.state)
+	testrig.StopWorkers(suite.state)
 }
 
-func (suite *AdminStandardTestSuite) newContext(recorder *httptest.ResponseRecorder, requestMethod string, requestBody []byte, requestPath string, bodyContentType string) *gin.Context {
-	ctx, _ := testrig.CreateGinTestContext(recorder, nil)
-
-	ctx.Set(oauth.SessionAuthorizedAccount, suite.testAccounts["admin_account"])
-	ctx.Set(oauth.SessionAuthorizedToken, oauth.DBTokenToToken(suite.testTokens["admin_account"]))
-	ctx.Set(oauth.SessionAuthorizedApplication, suite.testApplications["admin_account"])
-	ctx.Set(oauth.SessionAuthorizedUser, suite.testUsers["admin_account"])
-
+func (suite *AdminStandardTestSuite) newContext(recorder *httptest.ResponseRecorder, requestMethod string, requestBody []byte, requestPath string, bodyContentType string) *httputil.Context {
 	protocol := config.GetProtocol()
 	host := config.GetHost()
 
 	baseURI := fmt.Sprintf("%s://%s", protocol, host)
 	requestURI := fmt.Sprintf("%s/%s", baseURI, requestPath)
 
-	ctx.Request = httptest.NewRequest(http.MethodPatch, requestURI, bytes.NewReader(requestBody)) // the endpoint we're hitting
+	req := httptest.NewRequest(requestMethod, requestURI, bytes.NewReader(requestBody)) // the endpoint we're hitting
+
+	c := httputil.ToContext(recorder, req)
+
+	c.V.Set(oauth.SessionAuthorizedAccount, suite.testAccounts["admin_account"])
+	c.V.Set(oauth.SessionAuthorizedToken, oauth.DBTokenToToken(suite.testTokens["admin_account"]))
+	c.V.Set(oauth.SessionAuthorizedApplication, suite.testApplications["admin_account"])
+	c.V.Set(oauth.SessionAuthorizedUser, suite.testUsers["admin_account"])
 
 	if bodyContentType != "" {
-		ctx.Request.Header.Set("Content-Type", bodyContentType)
+		c.R.Header.Set("Content-Type", bodyContentType)
 	}
 
-	ctx.Request.Header.Set("accept", "application/json")
+	c.R.Header.Set("accept", "application/json")
 
-	return ctx
+	return c
 }

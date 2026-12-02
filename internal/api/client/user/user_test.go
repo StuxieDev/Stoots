@@ -22,6 +22,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 
+	"code.superseriousbusiness.org/gopkg/httputil"
 	"code.superseriousbusiness.org/gotosocial/internal/admin"
 	"code.superseriousbusiness.org/gotosocial/internal/api/client/user"
 	"code.superseriousbusiness.org/gotosocial/internal/db"
@@ -34,7 +35,6 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/storage"
 	"code.superseriousbusiness.org/gotosocial/internal/typeutils"
 	"code.superseriousbusiness.org/gotosocial/testrig"
-	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -46,7 +46,7 @@ type UserStandardTestSuite struct {
 	federator    *federation.Federator
 	processor    *processing.Processor
 	storage      *storage.Driver
-	state        state.State
+	state        *state.State
 
 	testTokens       map[string]*gtsmodel.Token
 	testApplications map[string]*gtsmodel.Application
@@ -57,8 +57,8 @@ type UserStandardTestSuite struct {
 }
 
 func (suite *UserStandardTestSuite) SetupTest() {
-	suite.state.Caches.Init()
-	testrig.StartNoopWorkers(&suite.state)
+	suite.state = new(state.State)
+	testrig.StartNoopWorkers(suite.state)
 
 	testrig.InitTestConfig()
 	testrig.InitTestLog()
@@ -68,31 +68,31 @@ func (suite *UserStandardTestSuite) SetupTest() {
 	suite.testUsers = testrig.NewTestUsers()
 	suite.testAccounts = testrig.NewTestAccounts()
 
-	suite.db = testrig.NewTestDB(&suite.state)
+	suite.db = testrig.NewTestDB(suite.state)
 	suite.state.DB = suite.db
 	suite.state.AdminActions = admin.New(suite.state.DB, &suite.state.Workers)
 	suite.storage = testrig.NewInMemoryStorage()
 	suite.state.Storage = suite.storage
 
-	suite.tc = typeutils.NewConverter(&suite.state)
+	suite.tc = typeutils.NewConverter(suite.state)
 
-	suite.mediaManager = testrig.NewTestMediaManager(&suite.state)
+	suite.mediaManager = testrig.NewTestMediaManager(suite.state)
 	suite.federator = testrig.NewTestFederator(
-		&suite.state,
+		suite.state,
 		testrig.NewTestTransportController(
-			&suite.state,
+			suite.state,
 			testrig.NewMockHTTPClient(nil, "../../../../testrig/media"),
 		),
 		suite.mediaManager,
 	)
 	suite.processor = testrig.NewTestProcessor(
-		&suite.state,
+		suite.state,
 		suite.federator,
 		testrig.NewEmailSender("../../../../web/template/", nil),
 		testrig.NewNoopWebPushSender(),
 		suite.mediaManager,
 	)
-	suite.userModule = user.New(suite.processor)
+	suite.userModule = user.New(suite.processor, testrig.LoadTemplates(suite.state, ""))
 	testrig.StandardDBSetup(suite.db, suite.testAccounts)
 	testrig.StandardStorageSetup(suite.storage, "../../../../testrig/media")
 }
@@ -100,10 +100,10 @@ func (suite *UserStandardTestSuite) SetupTest() {
 func (suite *UserStandardTestSuite) TearDownTest() {
 	testrig.StandardDBTeardown(suite.db)
 	testrig.StandardStorageTeardown(suite.storage)
-	testrig.StopWorkers(&suite.state)
+	testrig.StopWorkers(suite.state)
 }
 
-func (suite *UserStandardTestSuite) POST(path string, formValues map[string][]string, handler gin.HandlerFunc) (*http.Response, int) {
+func (suite *UserStandardTestSuite) POST(path string, formValues map[string][]string, handler httputil.HandlerFunc) (*http.Response, int) {
 	var (
 		oauthToken = oauth.DBTokenToToken(suite.testTokens["local_account_1"])
 		app        = suite.testApplications["application_1"]
@@ -113,20 +113,18 @@ func (suite *UserStandardTestSuite) POST(path string, formValues map[string][]st
 	)
 
 	// Prepare context.
+	req := httptest.NewRequest(http.MethodPost, target, nil)
+	req.Header.Set("accept", "application/json")
+	req.Form = url.Values(formValues)
 	recorder := httptest.NewRecorder()
-	ctx, _ := testrig.CreateGinTestContext(recorder, nil)
-	ctx.Set(oauth.SessionAuthorizedApplication, app)
-	ctx.Set(oauth.SessionAuthorizedToken, oauthToken)
-	ctx.Set(oauth.SessionAuthorizedUser, user)
-	ctx.Set(oauth.SessionAuthorizedAccount, account)
-
-	// Prepare request.
-	ctx.Request = httptest.NewRequest(http.MethodPost, target, nil)
-	ctx.Request.Header.Set("accept", "application/json")
-	ctx.Request.Form = url.Values(formValues)
+	c := httputil.ToContext(recorder, req)
+	c.V.Set(oauth.SessionAuthorizedApplication, app)
+	c.V.Set(oauth.SessionAuthorizedToken, oauthToken)
+	c.V.Set(oauth.SessionAuthorizedUser, user)
+	c.V.Set(oauth.SessionAuthorizedAccount, account)
 
 	// Call the handler.
-	handler(ctx)
+	handler(c)
 
 	// Return response.
 	return recorder.Result(), recorder.Code

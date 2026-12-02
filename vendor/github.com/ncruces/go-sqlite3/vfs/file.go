@@ -127,6 +127,7 @@ func (vfsOS) OpenFilename(name *Filename, flags OpenFlag) (File, OpenFlag, error
 	file := vfsFile{
 		File:  f,
 		flags: flags | _FLAG_PSOW,
+		mmap:  NewMemoryMapper(f, flags),
 	}
 	if osBatchAtomic(f) {
 		file.flags |= _FLAG_ATOMIC
@@ -143,6 +144,7 @@ func (vfsOS) OpenFilename(name *Filename, flags OpenFlag) (File, OpenFlag, error
 type vfsFile struct {
 	*os.File
 	shm   SharedMemory
+	mmap  MemoryMapper
 	lock  LockLevel
 	flags OpenFlag
 }
@@ -157,12 +159,19 @@ var (
 )
 
 func (f *vfsFile) Close() error {
+	if f.flags == 0 {
+		return nil
+	}
 	if !isUnix && f.flags&OPEN_DELETEONCLOSE != 0 {
 		defer os.Remove(f.Name())
+	}
+	if f.mmap != nil {
+		f.mmap.Close()
 	}
 	if f.shm != nil {
 		f.shm.Close()
 	}
+	f.flags = 0
 	f.Unlock(LOCK_NONE)
 	return f.File.Close()
 }
@@ -187,7 +196,7 @@ func (f *vfsFile) Sync(flags SyncFlag) error {
 			return nil
 		}
 		defer d.Close()
-		err = osSync(f.File, f.flags, flags)
+		err = osSync(d, f.flags, flags)
 		if err != nil {
 			return sysError{err, _IOERR_DIR_FSYNC}
 		}

@@ -22,7 +22,6 @@ import (
 
 	"code.superseriousbusiness.org/gopkg/log"
 	"code.superseriousbusiness.org/gotosocial/internal/cache"
-	"code.superseriousbusiness.org/gotosocial/internal/config"
 	"code.superseriousbusiness.org/gotosocial/internal/gtserror"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 )
@@ -63,6 +62,7 @@ func (f *Filter) AccountVisible(ctx context.Context, requester *gtsmodel.Account
 
 // isAccountVisibleTo will check if account is visible to requester. It is the "meat" of the logic to Filter{}.AccountVisible() which is called within cache loader callback.
 func (f *Filter) isAccountVisibleTo(ctx context.Context, requester *gtsmodel.Account, account *gtsmodel.Account) (bool, error) {
+
 	// Check whether target account is visible to anyone.
 	visible, err := f.isAccountVisible(ctx, account)
 	if err != nil {
@@ -113,13 +113,14 @@ func (f *Filter) isAccountVisible(ctx context.Context, account *gtsmodel.Account
 	if account.IsLocal() {
 		// This is a local account.
 
-		if account.Username == config.GetHost() {
-			// This is the instance actor account.
+		if account.IsInstance() || account.IsRelayActor() {
+			// Always visible.
 			return true, nil
 		}
 
 		// Fetch the local user model for this account.
-		user, err := f.state.DB.GetUserByAccountID(ctx, account.ID)
+		user, err := f.state.DB.GetUserByAccountID(ctx,
+			account.ID)
 		if err != nil {
 			err := gtserror.Newf("db error getting user for account %s: %w", account.ID, err)
 			return false, err

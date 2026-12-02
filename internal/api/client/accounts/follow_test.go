@@ -29,12 +29,12 @@ import (
 	"testing"
 	"time"
 
+	"code.superseriousbusiness.org/gopkg/httputil"
 	"code.superseriousbusiness.org/gotosocial/internal/api/client/accounts"
 	"code.superseriousbusiness.org/gotosocial/internal/api/model"
+	apiutil "code.superseriousbusiness.org/gotosocial/internal/api/util"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 	"code.superseriousbusiness.org/gotosocial/internal/oauth"
-	"code.superseriousbusiness.org/gotosocial/testrig"
-	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 	"github.com/tomnomnom/linkheader"
@@ -46,23 +46,18 @@ type FollowTestSuite struct {
 
 func (suite *FollowTestSuite) TestFollowSelf() {
 	testAcct := suite.testAccounts["local_account_1"]
+	req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("http://localhost:8080%s", strings.Replace(accounts.FollowPath, ":id", testAcct.ID, 1)), nil)
 	recorder := httptest.NewRecorder()
-	ctx, _ := testrig.CreateGinTestContext(recorder, nil)
-	ctx.Set(oauth.SessionAuthorizedAccount, testAcct)
-	ctx.Set(oauth.SessionAuthorizedToken, oauth.DBTokenToToken(suite.testTokens["local_account_1"]))
-	ctx.Set(oauth.SessionAuthorizedApplication, suite.testApplications["application_1"])
-	ctx.Set(oauth.SessionAuthorizedUser, suite.testUsers["local_account_1"])
-	ctx.Request = httptest.NewRequest(http.MethodPost, fmt.Sprintf("http://localhost:8080%s", strings.Replace(accounts.FollowPath, ":id", testAcct.ID, 1)), nil)
+	c := httputil.ToContext(recorder, req)
+	c.V.Set(oauth.SessionAuthorizedAccount, testAcct)
+	c.V.Set(oauth.SessionAuthorizedToken, oauth.DBTokenToToken(suite.testTokens["local_account_1"]))
+	c.V.Set(oauth.SessionAuthorizedApplication, suite.testApplications["application_1"])
+	c.V.Set(oauth.SessionAuthorizedUser, suite.testUsers["local_account_1"])
 
-	ctx.Params = gin.Params{
-		gin.Param{
-			Key:   accounts.IDKey,
-			Value: testAcct.ID,
-		},
-	}
+	c.SetPathValue(apiutil.IDKey, testAcct.ID)
 
 	// call the handler
-	suite.accountsModule.AccountFollowPOSTHandler(ctx)
+	suite.accountsModule.AccountFollowPOSTHandler(c)
 
 	// 1. status should be Not Acceptable due to self-follow attempt
 	suite.Equal(http.StatusNotAcceptable, recorder.Code)
@@ -104,8 +99,8 @@ func (suite *FollowTestSuite) testGetFollowersPage(limit int, direction string) 
 	ctx := suite.T().Context()
 
 	// The authed local account we are going to use for HTTP requests
-	requestingAccount := suite.testAccounts["local_account_1"]
-	suite.clearAccountRelations(requestingAccount.ID)
+	requester := suite.testAccounts["local_account_1"]
+	suite.clearAccountRelations(requester.ID)
 
 	// Get current time.
 	now := time.Now()
@@ -115,7 +110,7 @@ func (suite *FollowTestSuite) testGetFollowersPage(limit int, direction string) 
 	// Have each account in the testrig follow the account
 	// that is requesting their followers from the API.
 	for _, account := range suite.testAccounts {
-		targetAccount := requestingAccount
+		targetAccount := requester
 		if account.ID == targetAccount.ID {
 			// we cannot be our own target...
 			continue
@@ -129,7 +124,6 @@ func (suite *FollowTestSuite) testGetFollowersPage(limit int, direction string) 
 		err := suite.db.PutFollow(ctx, &gtsmodel.Follow{
 			ID:              id,
 			CreatedAt:       now,
-			UpdatedAt:       now,
 			URI:             fmt.Sprintf("%s/follow/%s", account.URI, id),
 			AccountID:       account.ID,
 			TargetAccountID: targetAccount.ID,
@@ -141,7 +135,7 @@ func (suite *FollowTestSuite) testGetFollowersPage(limit int, direction string) 
 	}
 
 	// Get _ALL_ follows we expect to see without any paging (this filters invisible).
-	apiRsp, err := suite.processor.Account().FollowersGet(ctx, requestingAccount, requestingAccount.ID, nil)
+	apiRsp, err := suite.processor.Account().FollowersGet(ctx, requester, requester.ID, nil)
 	suite.NoError(err)
 	expectAccounts := apiRsp.Items // interfaced{} account slice
 
@@ -154,7 +148,7 @@ func (suite *FollowTestSuite) testGetFollowersPage(limit int, direction string) 
 		// Set the starting query to page from
 		// newest (ie., first entry in slice).
 		acc := expectAccounts[0].(*model.Account)
-		newest, _ := suite.db.GetFollow(ctx, acc.ID, requestingAccount.ID)
+		newest, _ := suite.db.GetFollow(ctx, acc.ID, requester.ID)
 		expectAccounts = expectAccounts[1:]
 		query = fmt.Sprintf("limit=%d&max_id=%s", limit, newest.ID)
 
@@ -162,7 +156,7 @@ func (suite *FollowTestSuite) testGetFollowersPage(limit int, direction string) 
 		// Set the starting query to page from
 		// oldest (ie., last entry in slice).
 		acc := expectAccounts[len(expectAccounts)-1].(*model.Account)
-		oldest, _ := suite.db.GetFollow(ctx, acc.ID, requestingAccount.ID)
+		oldest, _ := suite.db.GetFollow(ctx, acc.ID, requester.ID)
 		expectAccounts = expectAccounts[:len(expectAccounts)-1]
 		query = fmt.Sprintf("limit=%d&min_id=%s", limit, oldest.ID)
 	}
@@ -170,14 +164,14 @@ func (suite *FollowTestSuite) testGetFollowersPage(limit int, direction string) 
 	for p := 0; ; p++ {
 		// Prepare new request for endpoint
 		recorder := httptest.NewRecorder()
-		endpoint := fmt.Sprintf("/api/v1/accounts/%s/followers", requestingAccount.ID)
-		ctx := suite.newContext(recorder, http.MethodGet, []byte{}, endpoint, "")
-		ctx.Params = gin.Params{{Key: "id", Value: requestingAccount.ID}}
-		ctx.Request.URL.RawQuery = query // setting provided next query value
+		endpoint := fmt.Sprintf("/api/v1/accounts/%s/followers", requester.ID)
+		c := suite.newContext(recorder, http.MethodGet, []byte{}, endpoint, "")
+		c.SetPathValue("id", requester.ID)
+		c.R.URL.RawQuery = query // setting provided next query value
 
 		// call the handler and check for valid response code.
 		suite.T().Logf("direction=%q page=%d query=%q", direction, p, query)
-		suite.accountsModule.AccountFollowersGETHandler(ctx)
+		suite.accountsModule.AccountFollowersGETHandler(c)
 		suite.Equal(http.StatusOK, recorder.Code)
 
 		var accounts []*model.Account
@@ -306,8 +300,8 @@ func (suite *FollowTestSuite) testGetFollowingPage(limit int, direction string) 
 	ctx := suite.T().Context()
 
 	// The authed local account we are going to use for HTTP requests
-	requestingAccount := suite.testAccounts["local_account_1"]
-	suite.clearAccountRelations(requestingAccount.ID)
+	requester := suite.testAccounts["local_account_1"]
+	suite.clearAccountRelations(requester.ID)
 
 	// Get current time.
 	now := time.Now()
@@ -317,7 +311,7 @@ func (suite *FollowTestSuite) testGetFollowingPage(limit int, direction string) 
 	// Have the account that is requesting their following
 	// list from the API follow each account in the testrig.
 	for _, targetAccount := range suite.testAccounts {
-		account := requestingAccount
+		account := requester
 		if targetAccount.ID == account.ID {
 			// we cannot be our own target...
 			continue
@@ -331,7 +325,6 @@ func (suite *FollowTestSuite) testGetFollowingPage(limit int, direction string) 
 		err := suite.db.PutFollow(ctx, &gtsmodel.Follow{
 			ID:              id,
 			CreatedAt:       now,
-			UpdatedAt:       now,
 			URI:             fmt.Sprintf("%s/follow/%s", account.URI, id),
 			AccountID:       account.ID,
 			TargetAccountID: targetAccount.ID,
@@ -343,7 +336,7 @@ func (suite *FollowTestSuite) testGetFollowingPage(limit int, direction string) 
 	}
 
 	// Get _ALL_ follows we expect to see without any paging (this filters invisible).
-	apiRsp, err := suite.processor.Account().FollowingGet(ctx, requestingAccount, requestingAccount.ID, nil)
+	apiRsp, err := suite.processor.Account().FollowingGet(ctx, requester, requester.ID, nil)
 	suite.NoError(err)
 	expectAccounts := apiRsp.Items // interfaced{} account slice
 
@@ -356,7 +349,7 @@ func (suite *FollowTestSuite) testGetFollowingPage(limit int, direction string) 
 		// Set the starting query to page from
 		// newest (ie., first entry in slice).
 		acc := expectAccounts[0].(*model.Account)
-		newest, _ := suite.db.GetFollow(ctx, requestingAccount.ID, acc.ID)
+		newest, _ := suite.db.GetFollow(ctx, requester.ID, acc.ID)
 		expectAccounts = expectAccounts[1:]
 		query = fmt.Sprintf("limit=%d&max_id=%s", limit, newest.ID)
 
@@ -364,7 +357,7 @@ func (suite *FollowTestSuite) testGetFollowingPage(limit int, direction string) 
 		// Set the starting query to page from
 		// oldest (ie., last entry in slice).
 		acc := expectAccounts[len(expectAccounts)-1].(*model.Account)
-		oldest, _ := suite.db.GetFollow(ctx, requestingAccount.ID, acc.ID)
+		oldest, _ := suite.db.GetFollow(ctx, requester.ID, acc.ID)
 		expectAccounts = expectAccounts[:len(expectAccounts)-1]
 		query = fmt.Sprintf("limit=%d&min_id=%s", limit, oldest.ID)
 	}
@@ -372,14 +365,14 @@ func (suite *FollowTestSuite) testGetFollowingPage(limit int, direction string) 
 	for p := 0; ; p++ {
 		// Prepare new request for endpoint
 		recorder := httptest.NewRecorder()
-		endpoint := fmt.Sprintf("/api/v1/accounts/%s/following", requestingAccount.ID)
-		ctx := suite.newContext(recorder, http.MethodGet, []byte{}, endpoint, "")
-		ctx.Params = gin.Params{{Key: "id", Value: requestingAccount.ID}}
-		ctx.Request.URL.RawQuery = query // setting provided next query value
+		endpoint := fmt.Sprintf("/api/v1/accounts/%s/following", requester.ID)
+		c := suite.newContext(recorder, http.MethodGet, []byte{}, endpoint, "")
+		c.SetPathValue("id", requester.ID)
+		c.R.URL.RawQuery = query // setting provided next query value
 
 		// call the handler and check for valid response code.
 		suite.T().Logf("direction=%q page=%d query=%q", direction, p, query)
-		suite.accountsModule.AccountFollowingGETHandler(ctx)
+		suite.accountsModule.AccountFollowingGETHandler(c)
 		suite.Equal(http.StatusOK, recorder.Code)
 
 		var accounts []*model.Account

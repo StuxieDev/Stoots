@@ -5,8 +5,8 @@ set -ex
 HOST='localhost:8080'
 ADDR='127.0.0.1'
 PORT='8080'
-DB=$(mktemp)
-STORAGE=$(mktemp -d)
+DB="$(mktemp)"
+STORAGE="$(mktemp -d)"
 EXPORT="$(mktemp --suffix '.json')"
 
 _kill() {
@@ -17,21 +17,30 @@ _kill() {
 
 stoots() {
     env \
-    GTS_HOST=$HOST \
-    GTS_PROTOCOL='http' \
-    GTS_BIND_ADDRESS=$ADDR \
-    GTS_PORT=$PORT \
-    GTS_DB_TYPE='sqlite' \
-    GTS_DB_ADDRESS=$DB \
-    GTS_STORAGE_BACKEND='local' \
-    GTS_STORAGE_LOCAL_BASE_PATH=$STORAGE \
-    GTS_WEB_ASSET_BASE_DIR='./web/assets' \
-    GTS_WEB_TEMPLATE_BASE_DIR='./web/template' \
+    STOOTS_HOST=$HOST \
+    STOOTS_PROTOCOL='http' \
+    STOOTS_BIND_ADDRESS=$ADDR \
+    STOOTS_PORT=$PORT \
+    STOOTS_DB_TYPE='sqlite' \
+    STOOTS_DB_ADDRESS=$DB \
+    STOOTS_STORAGE_BACKEND='local' \
+    STOOTS_STORAGE_LOCAL_BASE_PATH=$STORAGE \
+    STOOTS_WEB_ASSET_BASE_DIR='./web/assets' \
+    STOOTS_WEB_TEMPLATE_BASE_DIR='./web/template' \
     go run ./cmd/stoots ${@}
 }
 
 # Cleanup instance, database file, export file, storage on exit
 trap "_kill 9; rm -f $DB; rm -f $EXPORT; rm -rf $STORAGE" exit
+
+# Ensure server runs once
+# to create instance account
+gotosocial server start &
+
+# Kill server
+sleep 5
+_kill 15
+sleep 5
 
 # Iterate list of usernames
 for username in scoobert \
@@ -51,14 +60,6 @@ for username in scoobert \
     stoots admin account confirm \
         --username ${username}
 done
-
-# Ensure server runs once
-stoots server start &
-
-# Kill server
-sleep 5
-_kill 15
-sleep 5
 
 # Export current gts database to file
 stoots admin export --path "$EXPORT" \

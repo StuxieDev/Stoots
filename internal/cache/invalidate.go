@@ -18,7 +18,6 @@
 package cache
 
 import (
-	"code.superseriousbusiness.org/gotosocial/internal/cache/timeline"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 )
 
@@ -318,6 +317,14 @@ func (c *Caches) OnInvalidatePollVote(vote *gtsmodel.PollVote) {
 	c.DB.PollVoteIDs.Invalidate(vote.PollID)
 }
 
+func (c *Caches) OnInvalidateRelayActor(relayActor *gtsmodel.RelayActor) {
+	// Invalidate all associated matchers.
+	c.DB.RelayMatcher.InvalidateIDs("ID", relayActor.MatcherIDs)
+
+	// Invalidate relay actor account.
+	c.DB.Account.Invalidate("URI", relayActor.URI)
+}
+
 func (c *Caches) OnInvalidateRelayPush(relayPush *gtsmodel.RelayPush) {
 	// Invalidate list of relay pushes for account.
 	c.DB.RelayPushIDs.Invalidate(relayPush.AccountID)
@@ -442,13 +449,9 @@ func (c *Caches) OnInvalidateDomainLimit(domainLimit *gtsmodel.DomainLimit) {
 	// of prepared statuses for the limited
 	// domain may have changed and we don't
 	// want to include "hide" result statuses.
-	for _, timeline := range []*timeline.StatusTimelines{
-		&c.Timelines.Home,
-		&c.Timelines.List,
-		&c.Timelines.Tag,
-	} {
-		timeline.ClearAll()
-	}
+	c.Timelines.Home.ClearAll()
+	c.Timelines.List.ClearAll()
+	c.Timelines.Tag.ClearAll()
 
 	// Clear public timeline
 	// for the same reason.

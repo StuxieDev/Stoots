@@ -27,15 +27,15 @@ import (
 	"strconv"
 	"strings"
 
-	"code.superseriousbusiness.org/gopkg/log"
+	"code.superseriousbusiness.org/gopkg/buffers"
 	apimodel "code.superseriousbusiness.org/gotosocial/internal/api/model"
 	"code.superseriousbusiness.org/gotosocial/internal/config"
 	"code.superseriousbusiness.org/gotosocial/internal/db"
 	"code.superseriousbusiness.org/gotosocial/internal/gtserror"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
-	"code.superseriousbusiness.org/gotosocial/internal/language"
 	"code.superseriousbusiness.org/gotosocial/internal/regexes"
 	"code.superseriousbusiness.org/gotosocial/internal/text"
+	"code.superseriousbusiness.org/gotosocial/internal/util"
 )
 
 // toAPISize converts a set of media dimensions
@@ -113,6 +113,78 @@ func misskeyReportInlineURLs(content string) []*url.URL {
 		}
 	}
 	return urls
+}
+
+func (c *Converter) linksToHTML(
+	ctx context.Context,
+	linkIDs []gtsmodel.LinkID,
+	links []*gtsmodel.Link,
+) (string, error) {
+	l := len(linkIDs)
+	if l == 0 {
+		// Nothing to do.
+		return "", nil
+	}
+
+	// Make sure equal length
+	// slices to avoid panic.
+	if len(links) != l {
+		return "", gtserror.New("len(links) != len(linkIDs)")
+	}
+
+	// Extract out-of-body URIs from links.
+	urls := make([]*url.URL, 0, l)
+	for i, linkID := range linkIDs {
+		if linkID.InBody() {
+			// Link is already in body,
+			// no need to append it.
+			continue
+		}
+
+		// Ensure link
+		// is populated.
+		link := links[i]
+		err := c.state.DB.PopulateLink(ctx, link)
+		if err != nil {
+			return "", gtserror.Newf("error populating link: %w", err)
+		}
+
+		// Depunify domain host for nicer presentation.
+		link.URLParsed.Host, err = util.DePunify(link.URLParsed.Host)
+		if err != nil {
+			return "", gtserror.Newf("error depunifying link: %w", err)
+		}
+
+		urls = append(urls, link.URLParsed)
+	}
+
+	if len(urls) == 0 {
+		// No relevant
+		// URLs to write.
+		return "", nil
+	}
+
+	// Format links as
+	// list of anchors.
+	buf := buffers.Get1k()
+	buf.B = append(buf.B, "<ul>"...)
+	for _, uri := range urls {
+		urlStr := uri.String()
+		buf.B = append(buf.B, "<li>"...)
+		buf.B = append(buf.B, "<a href=\""+urlStr+"\">"...)
+		buf.B = append(buf.B, urlStr...)
+		buf.B = append(buf.B, "</a>"...)
+		buf.B = append(buf.B, "</li>"...)
+	}
+	buf.B = append(buf.B, "</ul>"...)
+
+	// Finish with the buffer.
+	str := string(buf.B)
+	buffers.Put1k(buf)
+
+	// Run HTML snippet through the
+	// sanitizer to catch devious links.
+	return text.SanitizeHTML(str), nil
 }
 
 // placeholderAttachments separates any attachments with missing local URL
@@ -224,16 +296,23 @@ func (c *Converter) pendingReplyNote(
 	)
 
 	var note strings.Builder
-	note.WriteString(`<hr>`)
-	note.WriteString(`<p><i lang="en">ℹ️ Note from ` + host + `: `)
-	note.WriteString(`This reply is pending your approval. You can quickly accept it by liking, boosting or replying to it. You can also accept or reject it at the following link: `)
-	note.WriteString(`<a href="` + settingsURL + `" `)
-	note.WriteString(`rel="noreferrer noopener" target="_blank">`)
+	note.WriteString(`<hr><p><i lang="en">ℹ️ Note from `)
+	note.WriteString(host)
+	note.WriteString(`: This reply is pending your approval. You can quickly accept it by liking, boosting or replying to it. You can also accept or reject it at the following link: <a href="`)
 	note.WriteString(settingsURL)
-	note.WriteString(`</a>.`)
-	note.WriteString(`</i></p>`)
+	note.WriteString(`" rel="noreferrer noopener" target="_blank">`)
+	note.WriteString(settingsURL)
+	note.WriteString(`</a>.</i></p>`)
 
 	return systemMessage("gts-pending-reply", note.String()), nil
+}
+
+func ownPendingStatusNote() string {
+	var note strings.Builder
+	note.WriteString(`<hr><p><i lang="en">ℹ️ Note from `)
+	note.WriteString(config.GetHost())
+	note.WriteString(`: Your reply is awaiting approval by the replied-to account. You must wait for your reply to be approved before you can make further posts below it.</i></p>`)
+	return systemMessage("gts-pending-reply", note.String())
 }
 
 // systemMessage wraps a note with a div with semantic classes that aren't allowed through the sanitizer,
@@ -254,103 +333,4 @@ func systemMessage(
 	wrappedNote.WriteString(`</div>`)
 
 	return wrappedNote.String()
-}
-
-// ContentToContentLanguage tries to
-// extract a content string and language
-// tag string from the given intermediary
-// content.
-//
-// Either/both of the returned strings may
-// be empty, depending on how things go.
-func ContentToContentLanguage(
-	ctx context.Context,
-	content gtsmodel.Content,
-) (
-	string, // content
-	string, // language
-) {
-	var (
-		contentStr string
-		langTagStr string
-	)
-
-	switch contentMap := content.ContentMap; {
-	// Simplest case: no `contentMap`.
-	// Return `content`, even if empty.
-	case contentMap == nil:
-		return content.Content, ""
-
-	// `content` and `contentMap` set.
-	// Try to infer "primary" language.
-	case content.Content != "":
-		// Assume `content` is intended
-		// primary content, and look for
-		// corresponding language tag.
-		contentStr = content.Content
-
-		for t, c := range contentMap {
-			if contentStr == c {
-				langTagStr = t
-				break
-			}
-		}
-
-	// `content` not set; `contentMap`
-	// is set with only one value.
-	// This must be the "primary" lang.
-	case len(contentMap) == 1:
-		// Use an empty loop to
-		// get the values we want.
-		// nolint:revive
-		for langTagStr, contentStr = range contentMap {
-		}
-
-	// Only `contentMap` is set, with more
-	// than one value. Map order is not
-	// guaranteed so we can't know the
-	// "primary" language.
-	//
-	// Try to select content using our
-	// instance's configured languages.
-	//
-	// In case of no hits, just take the
-	// first tag and content in the map.
-	default:
-		instanceLangs := config.GetInstanceLanguages()
-		for _, langTagStr = range instanceLangs.TagStrs() {
-			if contentStr = contentMap[langTagStr]; contentStr != "" {
-				// Hit!
-				break
-			}
-		}
-
-		// If nothing found, just take
-		// the first entry we can get by
-		// breaking after the first iter.
-		if contentStr == "" {
-			for langTagStr, contentStr = range contentMap {
-				break
-			}
-		}
-	}
-
-	if langTagStr != "" {
-		// Found a lang tag for this content,
-		// make sure it's valid / parseable.
-		lang, err := language.Parse(langTagStr)
-		if err != nil {
-			log.Warnf(
-				ctx,
-				"could not parse %s as BCP47 language tag in status contentMap: %v",
-				langTagStr, err,
-			)
-		} else {
-			// Inferred the language!
-			// Use normalized version.
-			langTagStr = lang.TagStr
-		}
-	}
-
-	return contentStr, langTagStr
 }

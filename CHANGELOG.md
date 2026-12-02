@@ -10,9 +10,45 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 
 ## Unreleased
 
+Brings in GoToSocial's work since the 0.22 branch point. **Before upgrading:** back up your database. On Postgres, the new search needs the `pg_trgm` extension (part of the standard Postgres contrib modules and the official image), and the first start builds search indexes, which can take a while on a big server.
+
+### Added
+
+- `STOOTS_` environment variables: `STOOTS_HOST` sets `host`, and so on. GoToSocial's `GTS_` names still work, `STOOTS_` wins when both are set, and Stoots logs the `GTS_` ones it finds so you can rename them
+- Much better search on SQLite and Postgres, using full-text search indexes
+- Relay actors: admins can run local relay accounts, with settings panel pages, matchers, moderation and profile pages for them
+- Removing someone from your followers (`/api/v1/accounts/{id}/remove_from_followers`)
+- `database-transfer`, a tool for moving a server between SQLite and Postgres
+- Incoming posts written in Markdown are shown properly, and `Link` attachments are stored and shown
+- PeerTube videos can be fetched, with a link to the video
+- `blocks_count` in the account source API, and an API for getting several accounts at once
+- A notifications timeline cache
+
 ### Changed
 
+- The page footer says "Powered by Stoots" and links to the Stoots website (stoots.stuxie.dev), with a separate "Source code" link to the code, which every page keeps offering as the AGPL asks
+- The docs and examples use `STOOTS_` variables, and the moving guide explains how to tidy up onto `/stoots/storage`
+- The web server no longer uses the gin framework (upstream's replacement), with fewer database lookups when federating
+- `account-domain` no longer has GoToSocial's subdomain limitation
+- Logging: levelled CLI output goes to stderr, and logging behaviour follows the configuration
+- Updated dependencies
 - CI is much faster: the Go tests run in 8 balanced shards side by side, with compiled packages cached, a newer push cancels the run it replaces, and releases don't rerun tests that already passed for the same files
+
+### Fixed
+
+- Interaction requests: approving boost requests, side effects of accepted like and boost requests, pending interactions on the web, getting requests by post, and replying to your own post while it awaits approval
+- Domain matching with ports and IP addresses, and IPv6 prefixes in trusted proxies and Let's Encrypt
+- S3 presigned URLs include the key prefix
+- Panics: waiting on media could deadlock, and panic recovery
+- Expired remote polls showing as votable, polls closing, poll option names with HTML
+- Notifications for old posts that arrive late, status stubbing, attachments of deleted posts
+- Ogg audio uses `audio/ogg` and `.oga`
+- Emojis still processing aren't returned by the API; thumbnail sizes after reprocessing
+- The outgoing HTTP proxy setting, report filtering, undeliverable instances on Postgres, pre blocks losing spaces, error pages' status codes
+
+### Security
+
+- Settings-panel sign-in checks are stricter about the session's user
 
 ## v0.1.1 — 2026-12-01
 

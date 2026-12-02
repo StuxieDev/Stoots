@@ -49,7 +49,7 @@ If desired, update the Stoots Docker image tag to the version of Stoots you want
 
 ### Host
 
-Change the `GTS_HOST` environment variable to the domain you are running Stoots on.
+Change the `STOOTS_HOST` environment variable to the domain you are running Stoots on.
 
 ### Server Timezone (optional but recommended)
 
@@ -72,17 +72,17 @@ For example, let's say you created the `~/stoots/data` directory for a user with
 
 If you want to use [LetsEncrypt](../../configuration/tls.md) for TLS certificates (https), you should also:
 
-1. Change the value of `GTS_LETSENCRYPT_ENABLED` to `"true"`.
+1. Change the value of `STOOTS_LETSENCRYPT_ENABLED` to `"true"`.
 2. Remove the `#` before `- "80:80"` in the `ports` section.
-3. (Optional) Set `GTS_LETSENCRYPT_EMAIL_ADDRESS` to a valid email address to receive certificate expiry warnings etc.
+3. (Optional) Set `STOOTS_LETSENCRYPT_EMAIL_ADDRESS` to a valid email address to receive certificate expiry warnings etc.
 
 !!! info "Optional configuration"
     
     There are many other configuration options documented in the config.yaml file, which you can use to further customize the behavior of your Stoots instance. These use sensible defaults where possible, so you don't necessarily need to make any changes to them right now, but here are a few you may be interested in:
     
-    - `GTS_INSTANCE_LANGUAGES`: array of [BCP47 language tags](https://en.wikipedia.org/wiki/IETF_language_tag) which determines the preferred languages of your instance.
-    - `GTS_MEDIA_REMOTE_CACHE_DAYS`: number of days to keep remote media cached in storage.
-    - `GTS_SMTP_*`: settings to allow your Stoots instance to connect to an email server and send notification emails.
+    - `STOOTS_INSTANCE_LANGUAGES`: array of [BCP47 language tags](https://en.wikipedia.org/wiki/IETF_language_tag) which determines the preferred languages of your instance.
+    - `STOOTS_MEDIA_REMOTE_CACHE_DAYS`: number of days to keep remote media cached in storage.
+    - `STOOTS_SMTP_*`: settings to allow your Stoots instance to connect to an email server and send notification emails.
 
     If you decide to set/change any of these variables later on, be sure to restart your Stoots instance after making the changes.
     
@@ -157,7 +157,7 @@ Now that Stoots is running, you should create at least a user for yourself. How 
 
 ### Done
 
-Stoots should now be running on your machine! To verify this, open your browser navigate to whatever you set as your `GTS_HOST` value. You should see the Stoots landing page. Well done!
+Stoots should now be running on your machine! To verify this, open your browser navigate to whatever you set as your `STOOTS_HOST` value. You should see the Stoots landing page. Well done!
 
 ## (Optional) Reverse Proxy
 

@@ -20,9 +20,9 @@
 package ffmpeg
 
 import (
+	"code.superseriousbusiness.org/gotosocial/internal/config"
 	"context"
 	"errors"
-	"os"
 	"runtime"
 	"sync/atomic"
 	"unsafe"
@@ -62,7 +62,7 @@ func initWASM(ctx context.Context) error {
 	// Allocate new runtime compiler config.
 	cfg := wazero.NewRuntimeConfigCompiler()
 
-	if dir := os.Getenv("GTS_WAZERO_COMPILATION_CACHE"); dir != "" {
+	if dir := config.Getenv("WAZERO_COMPILATION_CACHE"); dir != "" {
 		// Use on-filesystem compilation cache given by env.
 		cache, err := wazero.NewCompilationCacheWithDir(dir)
 		if err != nil {

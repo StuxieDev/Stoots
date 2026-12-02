@@ -19,8 +19,7 @@ package testrig
 
 import (
 	"bytes"
-	"encoding/json"
-	"encoding/xml"
+	"context"
 	"io"
 	"net/http"
 	"strings"
@@ -54,8 +53,9 @@ const (
 // Unlike the other test interfaces provided in this package, you'll probably want to call this function
 // PER TEST rather than per suite, so that the do function can be set on a test by test (or even more granular)
 // basis.
-func NewTestTransportController(state *state.State, client pub.HttpClient) transport.Controller {
-	return transport.NewController(state, NewTestFederatingDB(state), client)
+func NewTestTransportController(state *state.State, client pub.HttpClient) *transport.Controller {
+	ctx := context.WithValue(context.Background(), "testrig-transport-controller-key", NewTestAccounts()["instance_account"]) //nolint
+	return transport.NewController(ctx, state, NewTestFederatingDB(state), client)
 }
 
 type MockHTTPClient struct {
@@ -146,10 +146,7 @@ func NewMockHTTPClient(do func(req *http.Request) (*http.Response, error), relat
 			if err != nil {
 				panic(err)
 			}
-			noteJSON, err := json.Marshal(noteI)
-			if err != nil {
-				panic(err)
-			}
+			noteJSON := MustJSONBytes(noteI)
 			responseCode = http.StatusOK
 			responseBytes = noteJSON
 			responseContentType = applicationActivityJSON
@@ -160,10 +157,7 @@ func NewMockHTTPClient(do func(req *http.Request) (*http.Response, error), relat
 			if err != nil {
 				panic(err)
 			}
-			personJSON, err := json.Marshal(personI)
-			if err != nil {
-				panic(err)
-			}
+			personJSON := MustJSONBytes(personI)
 			responseCode = http.StatusOK
 			responseBytes = personJSON
 			responseContentType = applicationActivityJSON
@@ -174,10 +168,7 @@ func NewMockHTTPClient(do func(req *http.Request) (*http.Response, error), relat
 			if err != nil {
 				panic(err)
 			}
-			groupJSON, err := json.Marshal(groupI)
-			if err != nil {
-				panic(err)
-			}
+			groupJSON := MustJSONBytes(groupI)
 			responseCode = http.StatusOK
 			responseBytes = groupJSON
 			responseContentType = applicationActivityJSON
@@ -187,10 +178,7 @@ func NewMockHTTPClient(do func(req *http.Request) (*http.Response, error), relat
 			if err != nil {
 				panic(err)
 			}
-			serviceJSON, err := json.Marshal(serviceI)
-			if err != nil {
-				panic(err)
-			}
+			serviceJSON := MustJSONBytes(serviceI)
 			responseCode = http.StatusOK
 			responseBytes = serviceJSON
 			responseContentType = applicationActivityJSON
@@ -200,10 +188,7 @@ func NewMockHTTPClient(do func(req *http.Request) (*http.Response, error), relat
 			if err != nil {
 				panic(err)
 			}
-			emojiJSON, err := json.Marshal(emojiI)
-			if err != nil {
-				panic(err)
-			}
+			emojiJSON := MustJSONBytes(emojiI)
 			responseCode = http.StatusOK
 			responseBytes = emojiJSON
 			responseContentType = applicationActivityJSON
@@ -237,10 +222,7 @@ func NewMockHTTPClient(do func(req *http.Request) (*http.Response, error), relat
 					if err != nil {
 						panic(err)
 					}
-					personJSON, err := json.Marshal(personI)
-					if err != nil {
-						panic(err)
-					}
+					personJSON := MustJSONBytes(personI)
 					responseCode = http.StatusOK
 					responseBytes = personJSON
 					responseContentType = applicationActivityJSON
@@ -312,10 +294,7 @@ func HostMetaResponse(req *http.Request) (
 		return
 	}
 
-	hmXML, err := xml.Marshal(hm)
-	if err != nil {
-		panic(err)
-	}
+	hmXML := MustXMLBytes(hm)
 	responseCode = http.StatusOK
 	responseBytes = hmXML
 	responseContentType = "application/xml"
@@ -370,10 +349,7 @@ func WellKnownNodeInfoResponse(req *http.Request) (
 		return
 	}
 
-	niJSON, err := json.Marshal(wkr)
-	if err != nil {
-		panic(err)
-	}
+	niJSON := MustJSONBytes(wkr)
 	responseCode = http.StatusOK
 	responseBytes = niJSON
 	responseContentType = "application/json"
@@ -434,10 +410,7 @@ func NodeInfoResponse(req *http.Request) (
 		return
 	}
 
-	niJSON, err := json.Marshal(ni)
-	if err != nil {
-		panic(err)
-	}
+	niJSON := MustJSONBytes(ni)
 	responseCode = http.StatusOK
 	responseBytes = niJSON
 	responseContentType = "application/json"
@@ -652,10 +625,7 @@ func WebfingerResponse(req *http.Request) (
 		return
 	}
 
-	wfrJSON, err := json.Marshal(wfr)
-	if err != nil {
-		panic(err)
-	}
+	wfrJSON := MustJSONBytes(wfr)
 	responseCode = http.StatusOK
 	responseBytes = wfrJSON
 	responseContentType = applicationJSON

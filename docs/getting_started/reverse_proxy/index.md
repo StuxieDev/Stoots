@@ -23,7 +23,7 @@ In the compose file:
 * Comment out the `- "443:8080"` line in the `ports` definition
 * If you had enabled Lets Encrypt support:
     * Comment out the `- "80:80"` line in the `ports` definition
-    * Set `GTS_LETSENCRYPT_ENABLED` back to `"false"` or comment it out
+    * Set `STOOTS_LETSENCRYPT_ENABLED` back to `"false"` or comment it out
 * Uncomment the `- "127.0.0.1:8080:8080"` line instead
 
 This now causes Docker to only forward connections on `127.0.0.1` on port `8080` to the container, effectively isolating it from the outside world. You can now tell your reverse-proxy to send requests there instead.

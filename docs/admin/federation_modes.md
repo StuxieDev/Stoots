@@ -1,6 +1,6 @@
 # Federation Modes
 
-Stoots currently offers both 'blocklist' and 'allowlist' federation modes, which can be set using the `instance-federation-mode` setting in the config.yaml, or using the `GTS_INSTANCE_FEDERATION_MODE` environment variable. These are described below.
+Stoots currently offers both 'blocklist' and 'allowlist' federation modes, which can be set using the `instance-federation-mode` setting in the config.yaml, or using the `STOOTS_INSTANCE_FEDERATION_MODE` environment variable. These are described below.
 
 ## Blocklist federation mode (default)
 

@@ -27,7 +27,6 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/db"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 	"code.superseriousbusiness.org/gotosocial/internal/id"
-	"code.superseriousbusiness.org/gotosocial/internal/util"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -81,7 +80,7 @@ func (suite *RelationshipTestSuite) TestGetBlockBy() {
 
 			// Attempt to place the block in database (if not already).
 			if err := suite.db.PutBlock(ctx, block); err != nil {
-				if err != db.ErrAlreadyExists {
+				if !errors.Is(err, db.ErrAlreadyExists) {
 					// Unrecoverable database error.
 					t.Fatalf("error creating block: %v", err)
 				}
@@ -111,8 +110,8 @@ func (suite *RelationshipTestSuite) TestGetBlockBy() {
 			},
 		} {
 
-			// Clear database caches.
-			suite.state.Caches.Init()
+			// Clear block model database caches.
+			suite.state.Caches.DB.Block.Clear()
 
 			t.Logf("checking database lookup %q", lookup)
 
@@ -169,8 +168,6 @@ func (suite *RelationshipTestSuite) TestGetFollowBy() {
 		// Clear database-set fields.
 		f1.CreatedAt = time.Time{}
 		f2.CreatedAt = time.Time{}
-		f1.UpdatedAt = time.Time{}
-		f2.UpdatedAt = time.Time{}
 
 		return reflect.DeepEqual(f1, f2)
 	}
@@ -223,8 +220,8 @@ func (suite *RelationshipTestSuite) TestGetFollowBy() {
 				return suite.db.GetFollow(ctx, follow.AccountID, follow.TargetAccountID)
 			},
 		} {
-			// Clear database caches.
-			suite.state.Caches.Init()
+			// Clear follow model database caches.
+			suite.state.Caches.DB.Follow.Clear()
 
 			t.Logf("checking database lookup %q", lookup)
 
@@ -281,8 +278,6 @@ func (suite *RelationshipTestSuite) TestGetFollowRequestBy() {
 		// Clear database-set fields.
 		f1.CreatedAt = time.Time{}
 		f2.CreatedAt = time.Time{}
-		f1.UpdatedAt = time.Time{}
-		f2.UpdatedAt = time.Time{}
 
 		return reflect.DeepEqual(f1, f2)
 	}
@@ -336,8 +331,8 @@ func (suite *RelationshipTestSuite) TestGetFollowRequestBy() {
 			},
 		} {
 
-			// Clear database caches.
-			suite.state.Caches.Init()
+			// Clear follow request model database caches.
+			suite.state.Caches.DB.FollowRequest.Clear()
 
 			t.Logf("checking database lookup %q", lookup)
 
@@ -548,10 +543,10 @@ func (suite *RelationshipTestSuite) TestDeleteAccountMutes() {
 }
 
 func (suite *RelationshipTestSuite) TestGetRelationship() {
-	requestingAccount := suite.testAccounts["local_account_1"]
+	requester := suite.testAccounts["local_account_1"]
 	targetAccount := suite.testAccounts["admin_account"]
 
-	relationship, err := suite.db.GetRelationship(suite.T().Context(), requestingAccount.ID, targetAccount.ID)
+	relationship, err := suite.db.GetRelationship(suite.T().Context(), requester.ID, targetAccount.ID)
 	suite.NoError(err)
 	suite.NotNil(relationship)
 
@@ -570,33 +565,33 @@ func (suite *RelationshipTestSuite) TestGetRelationship() {
 }
 
 func (suite *RelationshipTestSuite) TestIsFollowingYes() {
-	requestingAccount := suite.testAccounts["local_account_1"]
+	requester := suite.testAccounts["local_account_1"]
 	targetAccount := suite.testAccounts["admin_account"]
-	isFollowing, err := suite.db.IsFollowing(suite.T().Context(), requestingAccount.ID, targetAccount.ID)
+	isFollowing, err := suite.db.IsFollowing(suite.T().Context(), requester.ID, targetAccount.ID)
 	suite.NoError(err)
 	suite.True(isFollowing)
 }
 
 func (suite *RelationshipTestSuite) TestIsFollowingNo() {
-	requestingAccount := suite.testAccounts["admin_account"]
+	requester := suite.testAccounts["admin_account"]
 	targetAccount := suite.testAccounts["local_account_2"]
-	isFollowing, err := suite.db.IsFollowing(suite.T().Context(), requestingAccount.ID, targetAccount.ID)
+	isFollowing, err := suite.db.IsFollowing(suite.T().Context(), requester.ID, targetAccount.ID)
 	suite.NoError(err)
 	suite.False(isFollowing)
 }
 
 func (suite *RelationshipTestSuite) TestIsMutualFollowing() {
-	requestingAccount := suite.testAccounts["local_account_1"]
+	requester := suite.testAccounts["local_account_1"]
 	targetAccount := suite.testAccounts["admin_account"]
-	isMutualFollowing, err := suite.db.IsMutualFollowing(suite.T().Context(), requestingAccount.ID, targetAccount.ID)
+	isMutualFollowing, err := suite.db.IsMutualFollowing(suite.T().Context(), requester.ID, targetAccount.ID)
 	suite.NoError(err)
 	suite.True(isMutualFollowing)
 }
 
 func (suite *RelationshipTestSuite) TestIsMutualFollowingNo() {
-	requestingAccount := suite.testAccounts["local_account_1"]
+	requester := suite.testAccounts["local_account_1"]
 	targetAccount := suite.testAccounts["local_account_2"]
-	isMutualFollowing, err := suite.db.IsMutualFollowing(suite.T().Context(), requestingAccount.ID, targetAccount.ID)
+	isMutualFollowing, err := suite.db.IsMutualFollowing(suite.T().Context(), requester.ID, targetAccount.ID)
 	suite.NoError(err)
 	suite.True(isMutualFollowing)
 }
@@ -930,8 +925,8 @@ func (suite *RelationshipTestSuite) TestUpdateFollow() {
 	follow := &gtsmodel.Follow{}
 	*follow = *suite.testFollows["local_account_1_admin_account"]
 
-	follow.Notify = util.Ptr(true)
-	if err := suite.db.UpdateFollow(ctx, follow, "notify"); err != nil {
+	follow.Flags.SetNotify(true)
+	if err := suite.db.UpdateFollow(ctx, follow, "flags"); err != nil {
 		suite.FailNow(err.Error())
 	}
 
@@ -940,7 +935,7 @@ func (suite *RelationshipTestSuite) TestUpdateFollow() {
 		suite.FailNow(err.Error())
 	}
 
-	suite.True(*dbFollow.Notify)
+	suite.True(dbFollow.Flags.Notify())
 
 	relationship, err := suite.db.GetRelationship(ctx, follow.AccountID, follow.TargetAccountID)
 	if err != nil {

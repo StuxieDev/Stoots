@@ -49,7 +49,7 @@ import (
 // can only alias names to accounts it also vouches for.
 func (d *Dereferencer) fingerRemoteAccount(
 	ctx context.Context,
-	transport transport.Transport,
+	transport *transport.Transport,
 	username string,
 	host string,
 ) (
@@ -95,7 +95,7 @@ func (d *Dereferencer) fingerRemoteAccount(
 // from the response subject, and the account's ActivityPub URI.
 func (d *Dereferencer) fingerOnce(
 	ctx context.Context,
-	transport transport.Transport,
+	transport *transport.Transport,
 	username string,
 	host string,
 	target string,
@@ -107,23 +107,24 @@ func (d *Dereferencer) fingerOnce(
 ) {
 	b, err := transport.Finger(ctx, username, host)
 	if err != nil {
-		err = gtserror.Newf("error webfingering %s: %w", target, err)
+		err := gtserror.Newf("error webfingering %s: %w", target, err)
 		return "", "", nil, err
 	}
 
 	var resp apimodel.WellKnownResponse
+
 	if err := json.Unmarshal(b, &resp); err != nil {
-		err = gtserror.Newf("error parsing response as JSON for %s: %w", target, err)
+		err := gtserror.Newf("error parsing response as JSON for %s: %w", target, err)
 		return "", "", nil, err
 	}
 
 	if len(resp.Links) == 0 {
-		err = gtserror.Newf("no links found in response for %s", target)
+		err := gtserror.Newf("no links found in response for %s", target)
 		return "", "", nil, err
 	}
 
 	if resp.Subject == "" {
-		err = gtserror.Newf("no subject found in response for %s", target)
+		err := gtserror.Newf("no subject found in response for %s", target)
 		return "", "", nil, err
 	}
 
@@ -151,20 +152,16 @@ func (d *Dereferencer) fingerOnce(
 
 		uri, err := url.Parse(link.Href)
 		if err != nil {
-			log.Warnf(ctx,
-				"invalid href for ActivityPub self link %s for %s: %v",
-				link.Href, target, err,
-			)
+			log.Warnf(ctx, "invalid href for ActivityPub self link %s for %s: %v",
+				link.Href, target, err)
 
 			// Funky URL, ignore.
 			continue
 		}
 
 		if uri.Scheme != "http" && uri.Scheme != "https" {
-			log.Warnf(ctx,
-				"invalid href for ActivityPub self link %s for %s: schema must be http or https",
-				link.Href, target,
-			)
+			log.Warnf(ctx, "invalid href for ActivityPub self link %s for %s: schema must be http or https",
+				link.Href, target)
 
 			// Can't handle this
 			// schema, ignore.

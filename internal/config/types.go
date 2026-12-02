@@ -28,7 +28,32 @@ import (
 // Deprecated is a placeholder type
 // for use with config fields that have
 // the "deprecated-by" field tag set.
-type Deprecated string
+type Deprecated struct{ set bool }
+
+func (d *Deprecated) Set(in string) error {
+	if in != "" {
+		d.set = true
+	}
+	return nil
+}
+
+func (d *Deprecated) String() string {
+	if d.set {
+		return "1"
+	}
+	return ""
+}
+
+func (d *Deprecated) MarshalText() ([]byte, error) {
+	return []byte(d.String()), nil
+}
+
+func (d *Deprecated) UnmarshalText(text []byte) error {
+	if len(text) > 0 {
+		d.set = true
+	}
+	return nil
+}
 
 // CronExpression is a wrapper for cronexpr.Expression
 // to allow parsing by CLI "flag"-like utilities.
@@ -70,7 +95,7 @@ func (expr *CronExpression) String() string {
 type IPPrefixes []netip.Prefix
 
 func (p *IPPrefixes) Set(in string) error {
-	prefix, err := netip.ParsePrefix(in)
+	prefix, err := ParsePrefix(in)
 	if err != nil {
 		return err
 	}
@@ -87,6 +112,35 @@ func (p *IPPrefixes) Strings() []string {
 		strs[i] = prefix.String()
 	}
 	return strs
+}
+
+// MustParsePrefix calls ParsePrefix(), panicking on error.
+func MustParsePrefix(in string) netip.Prefix {
+	prefix, err := ParsePrefix(in)
+	if err != nil {
+		panic(err)
+	}
+	return prefix
+}
+
+// ParsePrefix attempts to parse a netip.Prefix, catching the case where
+// a single address was provided, and handling as /32 | /128 accordingly.
+func ParsePrefix(in string) (prefix netip.Prefix, err error) {
+	prefix, err = netip.ParsePrefix(in)
+	switch {
+	case err == nil:
+	case strings.Contains(err.Error(), "no '/'"):
+		var addr netip.Addr
+		addr, err = netip.ParseAddr(in)
+		if err != nil {
+			return prefix, err
+		}
+		// i.e. ipv4 = {ip}/32
+		//      ipv6 = {ip}/128
+		len := addr.BitLen()
+		prefix, err = addr.Prefix(len)
+	}
+	return prefix, err
 }
 
 type InstanceDirectoryMode int16

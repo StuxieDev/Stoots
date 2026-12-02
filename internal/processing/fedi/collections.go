@@ -81,13 +81,15 @@ func (p *Processor) OutboxGet(
 	var params ap.CollectionParams
 	params.ID = collectionID
 
-	switch {
+	// Instance and relay actors, and user accounts
+	// who hide collections, all hide their outbox.
+	hideOutbox := (!receiver.IsLocalUserAccount()) ||
+		*receiver.Settings.HideCollections
 
-	case receiver.IsInstance() ||
-		*receiver.Settings.HideCollections:
-		// If account that hides collections, or instance
-		// account (ie., can't post / have relationships),
-		// just return barest stub of collection.
+	switch {
+	case hideOutbox:
+		// If hiding outbox, just
+		// return stub of collection.
 		obj = ap.NewASOrderedCollection(params)
 
 	case page == nil || auth.handshakingURI != nil:
@@ -221,13 +223,15 @@ func (p *Processor) FollowersGet(
 	var params ap.CollectionParams
 	params.ID = collectionID
 
-	switch {
+	// Instance and relay actors, and user accounts
+	// who hide collections, all hide their followers.
+	hideFollowers := (!receiver.IsLocalUserAccount()) ||
+		*receiver.Settings.HideCollections
 
-	case receiver.IsInstance() ||
-		*receiver.Settings.HideCollections:
-		// If account that hides collections, or instance
-		// account (ie., can't post / have relationships),
-		// just return barest stub of collection.
+	switch {
+	case hideFollowers:
+		// If hiding followers, just
+		// return stub of collection.
 		obj = ap.NewASOrderedCollection(params)
 
 	case page == nil || auth.handshakingURI != nil:
@@ -333,12 +337,15 @@ func (p *Processor) FollowingGet(ctx context.Context, requestedUser string, page
 	var params ap.CollectionParams
 	params.ID = collectionID
 
+	// Instance and relay actors, and user accounts
+	// who hide collections, all hide their following.
+	hideFollowing := (!receiver.IsLocalUserAccount()) ||
+		*receiver.Settings.HideCollections
+
 	switch {
-	case receiver.IsInstance() ||
-		*receiver.Settings.HideCollections:
-		// If account that hides collections, or instance
-		// account (ie., can't post / have relationships),
-		// just return barest stub of collection.
+	case hideFollowing:
+		// If hiding following, just
+		// return stub of collection.
 		obj = ap.NewASOrderedCollection(params)
 
 	case page == nil || auth.handshakingURI != nil:
