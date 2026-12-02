@@ -1,19 +1,54 @@
 # Roadmap
 
-What's planned for Stoots. Finished items come off this list as the [changelog](CHANGELOG.md) records them.
+What's planned for Stoots. Finished items come off this list as the [changelog](CHANGELOG.md) records them. "Upstream #N" is the matching GoToSocial issue, for checking whether a later merge already brings a fix.
 
-## 0.2: Settling in
+## 0.3: Safety and federation reliability
 
+- [ ] Defederating a server also rejects and drops follow requests from it (upstream #3256)
+- [ ] Refresh a remote server's keys when its signatures stop checking out, so servers that rotated keys keep federating (upstream #3197)
+- [ ] Find and fix outgoing federation stalling or stopping (upstream #4309)
+- [ ] Home timeline only shows replies between people you follow (upstream #3783)
+- [ ] "Forgot password" reset by email (upstream #263)
+- [ ] Verified profile links (`rel="me"`), shown like Mastodon's green tick (upstream #2216, #2352)
 - [ ] A `stoots migrate check` command that reports what a moving GoToSocial server will keep and change before the switch
-- [ ] Publish the docs site at docs.stoots.stuxie.dev
-- [ ] A Stoots project website on stoots.stuxie.dev
 
-## Moving whole servers
+## Bugs to fix
 
+- [ ] Boost notifications aren't sent (upstream #3508)
+- [ ] Account stats reset or show the wrong follower, following and post counts (upstream #3094)
+- [ ] A user's RSS feed is empty although they have public posts (upstream #4664)
+- [ ] Malformed `Accept` for follows from Juick (upstream #3268)
+- [ ] Floods of duplicate key errors in the Postgres log (upstream #1744)
+
+## Safety and security
+
+- [ ] PKCE for OAuth sign-ins, and other OAuth hardening (upstream #2225, #2232)
+- [ ] Screen and approve servers before fully federating with them (upstream #515)
+
+## Moving accounts and servers
+
+- [ ] Backfill a remote account's older posts from its outbox (upstream #266)
+- [ ] A way for people to remove their own account (upstream #4429)
+- [ ] Unsuspend an account (upstream #3539)
+- [ ] Heal federation after a server's host or keys changed (upstream #3264)
 - [ ] Import a whole Mastodon server: accounts, posts, media, follows and settings
 - [ ] Import a whole Akkoma or Pleroma server
 - [ ] Import a whole Misskey, Sharkey or Iceshrimp server
 - [ ] Import accounts from a GoToSocial server into an existing Stoots server (merging two servers)
+
+## Everyday features
+
+- [ ] Local-only posting from apps, not just the settings panel (upstream #3309)
+- [ ] See whether a post of yours reached other servers (upstream #2295)
+- [ ] A "copy link" / share button beside the handle on profiles (upstream #3648)
+- [ ] The avatar in the webfinger response (upstream #4286)
+- [ ] A `sitemap.xml` for public profiles and posts (upstream #4789)
+
+## Hosting
+
+- [ ] Track the media cache's size so the disk doesn't fill up (upstream #1997)
+- [ ] Email over SMTPS (implicit TLS), not just STARTTLS (upstream #3372)
+- [ ] Path-style S3 bucket access, for MinIO and similar (upstream #4785)
 
 ## Making it our own
 
@@ -28,6 +63,4 @@ What's planned for Stoots. Finished items come off this list as the [changelog](
 
 ## Leo's own tasks
 
-- [ ] Point docs.stoots.stuxie.dev at GitHub Pages (CNAME to stuxiedev.github.io) and turn on Pages for the repo
-- [ ] Make the `stoots` container package public
-- [ ] Turn on private vulnerability reporting for the repo
+Nothing right now.
