@@ -26,6 +26,7 @@ Brings in GoToSocial's work since the 0.22 branch point. **Before upgrading:** b
 
 ### Changed
 
+- The page footer says "Powered by Stoots" and links to the Stoots website (stoots.stuxie.dev), with a separate "Source code" link to the code, which every page keeps offering as the AGPL asks
 - The docs and examples use `STOOTS_` variables, and the moving guide explains how to tidy up onto `/stoots/storage`
 - The web server no longer uses the gin framework (upstream's replacement), with fewer database lookups when federating
 - `account-domain` no longer has GoToSocial's subdomain limitation

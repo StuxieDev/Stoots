@@ -40,14 +40,25 @@
         {{- end }}
         <li id="version">
             <a
-                href="https://github.com/StuxieDev/Stoots"
+                href="https://stoots.stuxie.dev"
                 class="nounderline"
-                rel="nofollow noreferrer noopener"
+                rel="noopener"
                 target="_blank"
             >
                 <span aria-hidden="true">🏳️‍🌈</span>
-                Source - Stoots {{ .instance.Version }}
+                Powered by Stoots {{ .instance.Version }}
                 <span aria-hidden="true">🏳️‍⚧️</span>
+            </a>
+        </li>
+        {{- /* Stoots is AGPL-3.0: this link offers every visitor the source (section 13). Keep it visible. */}}
+        <li id="source">
+            <a
+                href="https://github.com/StuxieDev/Stoots"
+                class="nounderline"
+                rel="noopener"
+                target="_blank"
+            >
+                Source code
             </a>
         </li>
         {{- if .instance.ContactAccount }} 
