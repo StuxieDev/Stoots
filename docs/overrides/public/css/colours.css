@@ -98,6 +98,22 @@
 }
 
 /* "Beta" tag beside the title and the beta notice (both switched with extra.beta in mkdocs.yml). */
+/* The logo is the same pink-to-blue as the header, so it sits on a white tile to stand out. */
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+	background: #ffffff;
+	border-radius: 0.4rem;
+	padding: 0.12rem;
+	height: 1.6rem;
+	width: auto;
+}
+.md-nav__title .md-nav__button.md-logo img,
+.md-nav__title .md-nav__button.md-logo svg {
+	background: #ffffff;
+	border-radius: 0.5rem;
+	padding: 0.15rem;
+}
+
 /* A solid white pill with pink text, the same size and shape as the website's. */
 .md-header__topic:first-child {
 	display: flex;
