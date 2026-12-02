@@ -155,9 +155,25 @@ func initPostgreSQL(t *testing.T) (config.DatabaseConfiguration, func(), error) 
 	// from output, this should be CID.
 	cid := strings.TrimSpace(string(output))
 
-	// Give time for it to start.
+	// Wait until postgres accepts TCP connections. A fixed
+	// pause was too short on busy CI runners. (The image's
+	// first-boot setup server only listens on a unix socket,
+	// so a TCP check passes once the real server is up.)
 	t.Logf("container_id=%s", cid)
-	time.Sleep(time.Second)
+	ready := false
+	for range 120 {
+		check := exec.CommandContext(t.Context(), _docker, "exec", cid,
+			"pg_isready", "--host", addr, "--port", fmt.Sprint(port), "--username", user)
+		if check.Run() == nil {
+			ready = true
+			break
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
+	if !ready {
+		_ = exec.Command(_docker, "kill", cid).Run()
+		return config.DatabaseConfiguration{}, nil, gtserror.Newf("postgres container %s wasn't ready after 60s", cid)
+	}
 
 	kill := func() {
 		// Attempt to kill container with this ID.
