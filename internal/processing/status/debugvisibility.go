@@ -31,7 +31,14 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/util"
 )
 
-func (p *Processor) DebugVisibilityGet(ctx context.Context, requester *gtsmodel.Account, statusURI string) (*apimodel.StatusVisibilityDebugResponse, gtserror.WithCode) {
+func (p *Processor) DebugVisibilityGet(
+	ctx context.Context,
+	requester *gtsmodel.Account,
+	statusURI string,
+) (
+	*apimodel.StatusVisibilityDebugResponse,
+	gtserror.WithCode,
+) {
 	// Don't leak to no-auth, also check empty.
 	if requester == nil || statusURI == "" {
 		const text = "target status not found"
@@ -58,7 +65,7 @@ func (p *Processor) DebugVisibilityGet(ctx context.Context, requester *gtsmodel.
 
 	// Now we know we've been provided a valid URI, try fetch status.
 	status, _, err := p.federator.Dereferencer.GetStatusByURI(ctx,
-		requester.Username,
+		requester,
 		uri,
 	)
 	if err != nil {

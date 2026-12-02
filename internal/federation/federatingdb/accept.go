@@ -55,10 +55,10 @@ func (f *DB) Accept(ctx context.Context, accept vocab.ActivityStreamsAccept) err
 		return nil // Already processed.
 	}
 
-	requestingAcct := activityContext.requestingAcct
-	receivingAcct := activityContext.receivingAcct
+	requesting := activityContext.requesting
+	receiving := activityContext.receiving
 
-	if requestingAcct.IsMoving() {
+	if requesting.IsMoving() {
 		// A Moving account
 		// can't do this.
 		return nil
@@ -74,13 +74,13 @@ func (f *DB) Accept(ctx context.Context, accept vocab.ActivityStreamsAccept) err
 	// Ensure requester is the same as the
 	// Actor of the Accept; you can't Accept
 	// something on someone else's behalf.
-	actorURI, err := ap.ExtractActorURI(accept)
+	actorURI, err := ap.GetOneActorIRI(accept)
 	if err != nil {
 		const text = "Accept had empty or invalid actor property"
 		return gtserror.NewErrorBadRequest(errors.New(text), text)
 	}
 
-	if requestingAcct.URI != actorURI.String() {
+	if requesting.URI != actorURI.String() {
 		const text = "Accept actor and requesting account were not the same"
 		return gtserror.NewErrorBadRequest(errors.New(text), text)
 	}
@@ -97,8 +97,8 @@ func (f *DB) Accept(ctx context.Context, accept vocab.ActivityStreamsAccept) err
 				if err := f.acceptFollowType(
 					ctx,
 					asType,
-					receivingAcct,
-					requestingAcct,
+					requesting,
+					receiving,
 				); err != nil {
 					return err
 				}
@@ -119,8 +119,8 @@ func (f *DB) Accept(ctx context.Context, accept vocab.ActivityStreamsAccept) err
 					acceptID,
 					accept,
 					objIRI.String(),
-					receivingAcct,
-					requestingAcct,
+					requesting,
+					receiving,
 				); err != nil {
 					return err
 				}
@@ -141,16 +141,30 @@ func (f *DB) Accept(ctx context.Context, accept vocab.ActivityStreamsAccept) err
 					acceptID,
 					accept,
 					objIRI,
-					receivingAcct,
-					requestingAcct,
+					requesting,
+					receiving,
 				); err != nil {
 					return err
 				}
 
-			// Todo: ACCEPT POLITE INLINED LIKE REQUEST.
-			//
-			// Implement this when we start
-			// sending out polite LikeRequests.
+			// ACCEPT POLITE INLINED LIKE REQUEST.
+			case name == ap.ActivityLikeRequest:
+				likeReq, ok := asType.(vocab.GoToSocialLikeRequest)
+				if !ok {
+					const text = "malformed LikeRequest as object of Accept"
+					return gtserror.NewErrorBadRequest(errors.New(text), text)
+				}
+
+				if err := f.acceptPoliteLikeRequest(
+					ctx,
+					acceptID,
+					accept,
+					likeReq,
+					requesting,
+					receiving,
+				); err != nil {
+					return err
+				}
 
 			// ACCEPT POLITE INLINED REPLY REQUEST
 			case name == ap.ActivityReplyRequest:
@@ -165,16 +179,30 @@ func (f *DB) Accept(ctx context.Context, accept vocab.ActivityStreamsAccept) err
 					acceptID,
 					accept,
 					replyReq,
-					receivingAcct,
-					requestingAcct,
+					requesting,
+					receiving,
 				); err != nil {
 					return err
 				}
 
-			// Todo: ACCEPT POLITE INLINED ANNOUNCE REQUEST
-			//
-			// Implement this when we start
-			// sending out polite AnnounceRequests.
+			// ACCEPT POLITE INLINED ANNOUNCE REQUEST
+			case name == ap.ActivityAnnounceRequest:
+				announceReq, ok := asType.(vocab.GoToSocialAnnounceRequest)
+				if !ok {
+					const text = "malformed AnnounceRequest as object of Accept"
+					return gtserror.NewErrorBadRequest(errors.New(text), text)
+				}
+
+				if err := f.acceptPoliteAnnounceRequest(
+					ctx,
+					acceptID,
+					accept,
+					announceReq,
+					requesting,
+					receiving,
+				); err != nil {
+					return err
+				}
 
 			// UNHANDLED
 			default:
@@ -191,8 +219,8 @@ func (f *DB) Accept(ctx context.Context, accept vocab.ActivityStreamsAccept) err
 				if err := f.acceptFollowIRI(
 					ctx,
 					objIRI.String(),
-					receivingAcct,
-					requestingAcct,
+					requesting,
+					receiving,
 				); err != nil {
 					return err
 				}
@@ -204,8 +232,8 @@ func (f *DB) Accept(ctx context.Context, accept vocab.ActivityStreamsAccept) err
 					acceptID,
 					accept,
 					objIRI.String(),
-					receivingAcct,
-					requestingAcct,
+					requesting,
+					receiving,
 				); err != nil {
 					return err
 				}
@@ -220,8 +248,8 @@ func (f *DB) Accept(ctx context.Context, accept vocab.ActivityStreamsAccept) err
 					acceptID,
 					accept,
 					objIRI,
-					receivingAcct,
-					requestingAcct,
+					requesting,
+					receiving,
 				); err != nil {
 					return err
 				}
@@ -235,8 +263,8 @@ func (f *DB) Accept(ctx context.Context, accept vocab.ActivityStreamsAccept) err
 func (f *DB) acceptFollowType(
 	ctx context.Context,
 	asType vocab.Type,
-	receivingAcct *gtsmodel.Account,
-	requestingAcct *gtsmodel.Account,
+	requesting *gtsmodel.Account,
+	receiving *gtsmodel.Account,
 ) error {
 	// Cast the vocab.Type object to known AS type.
 	asFollow := asType.(vocab.ActivityStreamsFollow)
@@ -250,14 +278,14 @@ func (f *DB) acceptFollowType(
 
 	// Make sure the creator of the original follow
 	// is the same as whatever inbox this landed in.
-	if follow.AccountID != receivingAcct.ID {
+	if follow.AccountID != receiving.ID {
 		const text = "Follow account and inbox account were not the same"
 		return gtserror.NewErrorUnprocessableEntity(errors.New(text), text)
 	}
 
 	// Make sure the target of the original follow
 	// is the same as the account making the request.
-	if follow.TargetAccountID != requestingAcct.ID {
+	if follow.TargetAccountID != requesting.ID {
 		const text = "Follow target account and requesting account were not the same"
 		return gtserror.NewErrorForbidden(errors.New(text), text)
 	}
@@ -284,8 +312,8 @@ func (f *DB) acceptFollowType(
 		APObjectType:   ap.ActivityFollow,
 		APActivityType: ap.ActivityAccept,
 		GTSModel:       follow,
-		Receiving:      receivingAcct,
-		Requesting:     requestingAcct,
+		Requesting:     requesting,
+		Receiving:      receiving,
 	})
 
 	return nil
@@ -294,8 +322,8 @@ func (f *DB) acceptFollowType(
 func (f *DB) acceptFollowIRI(
 	ctx context.Context,
 	objectIRI string,
-	receivingAcct *gtsmodel.Account,
-	requestingAcct *gtsmodel.Account,
+	requesting *gtsmodel.Account,
+	receiving *gtsmodel.Account,
 ) error {
 	// Get the follow req from the db.
 	followReq, err := f.state.DB.GetFollowRequestByURI(ctx, objectIRI)
@@ -313,14 +341,14 @@ func (f *DB) acceptFollowIRI(
 
 	// Make sure the creator of the original follow
 	// is the same as whatever inbox this landed in.
-	if followReq.AccountID != receivingAcct.ID {
+	if followReq.AccountID != receiving.ID {
 		const text = "Follow account and inbox account were not the same"
 		return gtserror.NewErrorUnprocessableEntity(errors.New(text), text)
 	}
 
 	// Make sure the target of the original follow
 	// is the same as the account making the request.
-	if followReq.TargetAccountID != requestingAcct.ID {
+	if followReq.TargetAccountID != requesting.ID {
 		const text = "Follow target account and requesting account were not the same"
 		return gtserror.NewErrorForbidden(errors.New(text), text)
 	}
@@ -347,8 +375,8 @@ func (f *DB) acceptFollowIRI(
 		APObjectType:   ap.ActivityFollow,
 		APActivityType: ap.ActivityAccept,
 		GTSModel:       follow,
-		Receiving:      receivingAcct,
-		Requesting:     requestingAcct,
+		Requesting:     requesting,
+		Receiving:      receiving,
 	})
 
 	return nil
@@ -359,8 +387,8 @@ func (f *DB) acceptOtherIRI(
 	acceptID *url.URL,
 	accept vocab.ActivityStreamsAccept,
 	objectIRI *url.URL,
-	receivingAcct *gtsmodel.Account,
-	requestingAcct *gtsmodel.Account,
+	requesting *gtsmodel.Account,
+	receiving *gtsmodel.Account,
 ) error {
 	// See if we can get a status from the db.
 	status, err := f.state.DB.GetStatusByURI(ctx, objectIRI.String())
@@ -377,8 +405,8 @@ func (f *DB) acceptOtherIRI(
 			acceptID,
 			accept,
 			status,
-			receivingAcct,
-			requestingAcct,
+			requesting,
+			receiving,
 		)
 	}
 
@@ -396,8 +424,8 @@ func (f *DB) acceptOtherIRI(
 	// by checking that receiver follows requester.
 	following, err := f.state.DB.IsFollowing(
 		ctx,
-		receivingAcct.ID,
-		requestingAcct.ID,
+		receiving.ID,
+		requesting.ID,
 	)
 	if err != nil {
 		err := gtserror.Newf("db error checking following: %w", err)
@@ -430,8 +458,8 @@ func (f *DB) acceptOtherIRI(
 		APActivityType: ap.ActivityAccept,
 		APIRI:          approvedByURI,
 		APObject:       objectIRI,
-		Receiving:      receivingAcct,
-		Requesting:     requestingAcct,
+		Requesting:     requesting,
+		Receiving:      receiving,
 	})
 
 	return nil
@@ -442,8 +470,8 @@ func (f *DB) acceptStoredStatus(
 	acceptID *url.URL,
 	accept vocab.ActivityStreamsAccept,
 	status *gtsmodel.Status,
-	receivingAcct *gtsmodel.Account,
-	requestingAcct *gtsmodel.Account,
+	requesting *gtsmodel.Account,
+	receiving *gtsmodel.Account,
 ) error {
 	// Lock on this status URI
 	// as we may be updating it.
@@ -459,8 +487,8 @@ func (f *DB) acceptStoredStatus(
 
 	// Make sure the target of the interaction (reply/boost)
 	// is the same as the account doing the Accept.
-	if status.BoostOfAccountID != requestingAcct.ID &&
-		status.InReplyToAccountID != requestingAcct.ID {
+	if status.BoostOfAccountID != requesting.ID &&
+		status.InReplyToAccountID != requesting.ID {
 		const text = "status reply to or boost of account and requesting account were not the same"
 		return gtserror.NewErrorForbidden(errors.New(text), text)
 	}
@@ -498,8 +526,8 @@ func (f *DB) acceptStoredStatus(
 		APObjectType:   apObjectType,
 		APActivityType: ap.ActivityAccept,
 		GTSModel:       status,
-		Receiving:      receivingAcct,
-		Requesting:     requestingAcct,
+		Requesting:     requesting,
+		Receiving:      receiving,
 	})
 
 	return nil
@@ -510,8 +538,8 @@ func (f *DB) acceptLikeIRI(
 	acceptID *url.URL,
 	accept vocab.ActivityStreamsAccept,
 	objectIRI string,
-	receivingAcct *gtsmodel.Account,
-	requestingAcct *gtsmodel.Account,
+	requesting *gtsmodel.Account,
+	receiving *gtsmodel.Account,
 ) error {
 	// Lock on this potential Like
 	// URI as we may be updating it.
@@ -550,14 +578,14 @@ func (f *DB) acceptLikeIRI(
 	// Make sure the creator of the original Like
 	// is the same as the inbox processing the Accept;
 	// this also ensures the Like is local.
-	if fave.AccountID != receivingAcct.ID {
+	if fave.AccountID != receiving.ID {
 		const text = "fave creator account and inbox account were not the same"
 		return gtserror.NewErrorUnprocessableEntity(errors.New(text), text)
 	}
 
 	// Make sure the target of the Like is the
 	// same as the account doing the Accept.
-	if fave.TargetAccountID != requestingAcct.ID {
+	if fave.TargetAccountID != requesting.ID {
 		const text = "status fave target account and requesting account were not the same"
 		return gtserror.NewErrorForbidden(errors.New(text), text)
 	}
@@ -586,8 +614,8 @@ func (f *DB) acceptLikeIRI(
 		APObjectType:   ap.ActivityLike,
 		APActivityType: ap.ActivityAccept,
 		GTSModel:       fave,
-		Receiving:      receivingAcct,
-		Requesting:     requestingAcct,
+		Requesting:     requesting,
+		Receiving:      receiving,
 	})
 
 	return nil
@@ -614,8 +642,8 @@ func (f *DB) parseAcceptInteractionRequestable(
 	ctx context.Context,
 	accept vocab.ActivityStreamsAccept,
 	intRequestable ap.InteractionRequestable,
-	receivingAcct *gtsmodel.Account,
-	requestingAcct *gtsmodel.Account,
+	requesting *gtsmodel.Account,
+	receiving *gtsmodel.Account,
 ) (*partialAcceptInteractionRequest, error) {
 	intReqURI := ap.GetJSONLDId(intRequestable)
 	if intReqURI == nil {
@@ -704,8 +732,8 @@ func (f *DB) parseAcceptInteractionRequestable(
 		// checking that receiver follows requester.
 		following, err := f.state.DB.IsFollowing(
 			ctx,
-			receivingAcct.ID,
-			requestingAcct.ID,
+			receiving.ID,
+			requesting.ID,
 		)
 		if err != nil {
 			err := gtserror.Newf("db error checking following: %w", err)
@@ -731,7 +759,7 @@ func (f *DB) parseAcceptInteractionRequestable(
 
 		// The person doing the Accept must be the
 		// same as the target of the interaction request.
-		if intReq.TargetAccountID != requestingAcct.ID {
+		if intReq.TargetAccountID != requesting.ID {
 			const text = "cannot Accept interaction request on another actor's behalf"
 			return nil, gtserror.NewErrorForbidden(errors.New(text), text)
 		}
@@ -762,6 +790,127 @@ func (f *DB) parseAcceptInteractionRequestable(
 	}, nil
 }
 
+// acceptPoliteLikeRequest handles the Accept of a polite LikeRequest,
+// ie., something that looks like this:
+//
+//	{
+//	  "@context": [
+//	    "https://www.w3.org/ns/activitystreams",
+//	    "https://gotosocial.org/ns"
+//	  ],
+//	  "type": "Accept",
+//	  "to": "https://example.com/users/bob",
+//	  "id": "https://example.com/users/alice/activities/1234",
+//	  "actor": "https://example.com/users/alice",
+//	  "object": {
+//	    "type": "LikeRequest",
+//	    "id": "https://example.com/users/bob/interaction_requests/12345",
+//	    "actor": "https://example.com/users/bob",
+//	    "object": "https://example.com/users/alice/statuses/1",
+//	    "instrument": "https://example.org/users/bob/faves/12345"
+//	  },
+//	  "result": "https://example.com/users/alice/authorizations/1"
+//	}
+func (f *DB) acceptPoliteLikeRequest(
+	ctx context.Context,
+	acceptID *url.URL,
+	accept vocab.ActivityStreamsAccept,
+	likeRequest vocab.GoToSocialLikeRequest,
+	requesting *gtsmodel.Account,
+	receiving *gtsmodel.Account,
+) error {
+	// Parse out the Accept and
+	// embedded interaction requestable.
+	partial, err := f.parseAcceptInteractionRequestable(
+		ctx,
+		accept,
+		likeRequest,
+		requesting,
+		receiving,
+	)
+	if err != nil {
+		return err
+	}
+
+	if partial == nil {
+		// Nothing to do!
+		return nil
+	}
+
+	if partial.intReq == nil {
+		log.Debug(ctx, "not interested in remote Accept of remote LikeRequest")
+		return nil
+	}
+
+	// Make sure the stored interaction request
+	// lines up with the Accept LikeRequest.
+	if partial.intReq.InteractionType != gtsmodel.InteractionLike {
+		const text = "Accept LikeRequest targets interaction request that isn't of type Like"
+		return gtserror.NewErrorBadRequest(errors.New(text), text)
+	}
+
+	// The stored fave must be the same as
+	// the instrument of the LikeRequest.
+	fave := partial.intReq.Like
+	if fave.URI != partial.instrumentURI.String() {
+		const text = "Accept LikeRequest mismatched instrument URI"
+		return gtserror.NewErrorForbidden(errors.New(text), text)
+	}
+
+	// Ensure fave is populated.
+	if err := f.state.DB.PopulateStatusFave(ctx, fave); err != nil {
+		return gtserror.Newf("db error populating status fave: %w", err)
+	}
+
+	// The actor of the stored like must be the
+	// same as the actor of the LikeRequest.
+	if fave.Account.URI != partial.actorURI.String() {
+		const text = "Accept LikeRequest mismatched actor URI"
+		return gtserror.NewErrorForbidden(errors.New(text), text)
+	}
+
+	// This all looks good, we can update the
+	// interaction request and stored fave.
+	unlock := f.state.FedLocks.Lock(partial.intReq.InteractionURI)
+	defer unlock()
+
+	authURIStr := partial.authURI.String()
+	partial.intReq.AcceptedAt = time.Now()
+	partial.intReq.AuthorizationURI = authURIStr
+	partial.intReq.ResponseURI = acceptID.String()
+	if err := f.state.DB.UpdateInteractionRequest(ctx,
+		partial.intReq,
+		"accepted_at",
+		"authorization_uri",
+		"response_uri",
+	); err != nil {
+		return gtserror.Newf("db error updating interaction request: %w", err)
+	}
+
+	fave.ApprovedByURI = authURIStr
+	fave.PendingApproval = new(bool)
+	if err := f.state.DB.UpdateStatusFave(ctx,
+		fave,
+		"approved_by_uri",
+		"pending_approval",
+	); err != nil {
+		return gtserror.Newf("db error updating fave: %w", err)
+	}
+
+	// Handle any remaining side effects in the processor.
+	f.state.Workers.Federator.Queue.Push(&messages.FromFediAPI{
+		APObjectType:   ap.ActivityLikeRequest,
+		APActivityType: ap.ActivityAccept,
+		APIRI:          partial.authURI,
+		APObject:       partial.instrumentURI,
+		GTSModel:       partial.intReq,
+		Requesting:     requesting,
+		Receiving:      receiving,
+	})
+
+	return nil
+}
+
 // acceptPoliteReplyRequest handles the Accept of a polite ReplyRequest,
 // ie., something that looks like this:
 //
@@ -788,8 +937,8 @@ func (f *DB) acceptPoliteReplyRequest(
 	acceptID *url.URL,
 	accept vocab.ActivityStreamsAccept,
 	replyRequest vocab.GoToSocialReplyRequest,
-	receivingAcct *gtsmodel.Account,
-	requestingAcct *gtsmodel.Account,
+	requesting *gtsmodel.Account,
+	receiving *gtsmodel.Account,
 ) error {
 	// Parse out the Accept and
 	// embedded interaction requestable.
@@ -797,8 +946,8 @@ func (f *DB) acceptPoliteReplyRequest(
 		ctx,
 		accept,
 		replyRequest,
-		receivingAcct,
-		requestingAcct,
+		requesting,
+		receiving,
 	)
 	if err != nil {
 		return err
@@ -821,17 +970,15 @@ func (f *DB) acceptPoliteReplyRequest(
 			APActivityType: ap.ActivityAccept,
 			APIRI:          partial.authURI,
 			APObject:       partial.instrumentURI,
-			Receiving:      receivingAcct,
-			Requesting:     requestingAcct,
+			Receiving:      receiving,
+			Requesting:     requesting,
 		})
 
 		return nil
 	}
 
-	// We already have a request stored for this interaction.
-	//
-	// Note: this path is not actually possible until v0.21.0,
-	// because we don't send out polite requests yet in v0.20.0.
+	// We already have a request
+	// stored for this interaction.
 
 	// Make sure the stored interaction request
 	// lines up with the Accept ReplyRequest.
@@ -890,8 +1037,124 @@ func (f *DB) acceptPoliteReplyRequest(
 		APIRI:          partial.authURI,
 		APObject:       partial.instrumentURI,
 		GTSModel:       partial.intReq,
-		Receiving:      receivingAcct,
-		Requesting:     requestingAcct,
+		Requesting:     requesting,
+		Receiving:      receiving,
+	})
+
+	return nil
+}
+
+// acceptPoliteAnnounceRequest handles the Accept of a polite AnnounceRequest,
+// ie., something that looks like this:
+//
+//	{
+//	  "@context": [
+//	    "https://www.w3.org/ns/activitystreams",
+//	    "https://gotosocial.org/ns"
+//	  ],
+//	  "type": "Accept",
+//	  "to": "https://example.com/users/bob",
+//	  "id": "https://example.com/users/alice/activities/1234",
+//	  "actor": "https://example.com/users/alice",
+//	  "object": {
+//	    "type": "AnnounceRequest",
+//	    "id": "https://example.com/users/bob/interaction_requests/12345",
+//	    "actor": "https://example.com/users/bob",
+//	    "object": "https://example.com/users/alice/statuses/1",
+//	    "instrument": "https://example.org/users/bob/announces/12345"
+//	  },
+//	  "result": "https://example.com/users/alice/authorizations/1"
+//	}
+func (f *DB) acceptPoliteAnnounceRequest(
+	ctx context.Context,
+	acceptID *url.URL,
+	accept vocab.ActivityStreamsAccept,
+	announceRequest vocab.GoToSocialAnnounceRequest,
+	requesting *gtsmodel.Account,
+	receiving *gtsmodel.Account,
+) error {
+	// Parse out the Accept and
+	// embedded interaction requestable.
+	partial, err := f.parseAcceptInteractionRequestable(
+		ctx,
+		accept,
+		announceRequest,
+		requesting,
+		receiving,
+	)
+	if err != nil {
+		return err
+	}
+
+	if partial == nil {
+		// Nothing to do!
+		return nil
+	}
+
+	if partial.intReq == nil {
+		log.Debug(ctx, "not interested in remote Accept of remote AnnounceRequest")
+		return nil
+	}
+
+	// Make sure the stored interaction request
+	// lines up with the Accept AnnounceRequest.
+	if partial.intReq.InteractionType != gtsmodel.InteractionAnnounce {
+		const text = "Accept AnnounceRequest targets interaction request that isn't of type Announce"
+		return gtserror.NewErrorBadRequest(errors.New(text), text)
+	}
+
+	// The stored boost must be the same as
+	// the instrument of the AnnounceRequest.
+	boost := partial.intReq.Announce
+	if boost.URI != partial.instrumentURI.String() {
+		const text = "Accept AnnounceRequest mismatched instrument URI"
+		return gtserror.NewErrorForbidden(errors.New(text), text)
+	}
+
+	// The actor of the stored boost must be the
+	// same as the actor of the AnnounceRequest.
+	if boost.AccountURI != partial.actorURI.String() {
+		const text = "Accept AnnounceRequest mismatched actor URI"
+		return gtserror.NewErrorForbidden(errors.New(text), text)
+	}
+
+	// This all looks good, we can update the
+	// interaction request and stored fave.
+	unlock := f.state.FedLocks.Lock(partial.intReq.InteractionURI)
+	defer unlock()
+
+	authURIStr := partial.authURI.String()
+	partial.intReq.AcceptedAt = time.Now()
+	partial.intReq.AuthorizationURI = authURIStr
+	partial.intReq.ResponseURI = acceptID.String()
+	if err := f.state.DB.UpdateInteractionRequest(ctx,
+		partial.intReq,
+		"accepted_at",
+		"authorization_uri",
+		"response_uri",
+	); err != nil {
+		return gtserror.Newf("db error updating interaction request: %w", err)
+	}
+
+	boost.ApprovedByURI = authURIStr
+	boost.Flags.SetPendingApproval(false)
+	if err := f.state.DB.UpdateStatus(ctx,
+		boost,
+		"approved_by_uri",
+		"flags",
+	); err != nil {
+		return gtserror.Newf("db error updating boost: %w", err)
+	}
+
+	// Handle any remaining side effects in the processor.
+	f.state.Workers.Federator.Queue.Push(&messages.FromFediAPI{
+		APObjectType:   ap.ActivityAnnounceRequest,
+		APActivityType: ap.ActivityAccept,
+		APIRI:          partial.authURI,
+		APObject:       partial.instrumentURI,
+		GTSModel:       partial.intReq,
+		Requesting:     requesting,
+		Receiving:      receiving,
 	})
 
 	return nil
@@ -907,9 +1170,6 @@ func (f *DB) acceptPoliteReplyRequest(
 //
 // Error is only returned if the result URI is set
 // but the host differs from the Accept ID host.
-//
-// TODO: This function could be updated at some
-// point to check for inlined result type.
 func approvedByURI(
 	acceptID *url.URL,
 	accept vocab.ActivityStreamsAccept,

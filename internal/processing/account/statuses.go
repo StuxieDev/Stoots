@@ -207,10 +207,14 @@ func (p *Processor) WebStatusesGet(
 	// Consider account's preference for including boosts,
 	// as well as provided includeBoosts param, to determine
 	// if we should include boosts when fetching statuses.
+	//
+	// Only user accounts (not instance or relay actors)
+	// can choose to include boosts on the web frontend.
 	var (
-		allowsIncludingBoosts = *account.Settings.WebIncludeBoosts
-		includingBoosts       bool
-		excludingBoosts       bool
+		allowsIncludingBoosts = account.IsLocalUserAccount() &&
+			*account.Settings.WebIncludeBoosts
+		includingBoosts bool
+		excludingBoosts bool
 	)
 	switch {
 	case !allowsIncludingBoosts:
@@ -266,8 +270,16 @@ func (p *Processor) WebStatusesGet(
 		hi = statuses[0].ID
 	)
 
+	// Convert fetched statuses
+	// to web view statuses.
 	for _, s := range statuses {
-		// Convert fetched statuses to web view statuses.
+		if s.Flags.PendingApproval() {
+			// Don't show eg., boosts or
+			// replies that are pending
+			// approval by interactee.
+			continue
+		}
+
 		item, err := p.converter.StatusToWebStatus(ctx, s)
 		if err != nil {
 			log.Errorf(ctx, "error convering to web status: %v", err)

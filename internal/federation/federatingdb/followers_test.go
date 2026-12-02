@@ -18,7 +18,7 @@
 package federatingdb_test
 
 import (
-	"encoding/json"
+	"context"
 	"testing"
 
 	"code.superseriousbusiness.org/gotosocial/internal/ap"
@@ -31,23 +31,36 @@ type FollowersTestSuite struct {
 }
 
 func (suite *FollowersTestSuite) TestGetFollowers() {
+	// Set up our test structs + tear down on finish.
+	testStructs := testrig.SetupTestStructs(rMediaPath, rTemplatePath)
+	defer testrig.TearDownTestStructs(testStructs)
+
+	// Clean up test context when done.
+	ctx, cncl := context.WithCancel(suite.T().Context())
+	defer cncl()
+
 	testAccount := suite.testAccounts["local_account_2"]
 
-	f, err := suite.federatingDB.Followers(suite.T().Context(), testrig.URLMustParse(testAccount.URI))
-	suite.NoError(err)
+	f, err := testStructs.Federator.FederatingDB().Followers(
+		ctx, testrig.URLMustParse(testAccount.URI),
+	)
+	if err != nil {
+		suite.FailNow(err.Error())
+	}
 
 	fi, err := ap.Serialize(f)
-	suite.NoError(err)
+	if err != nil {
+		suite.FailNow(err.Error())
+	}
 
-	fJson, err := json.MarshalIndent(fi, "", "  ")
-	suite.NoError(err)
-
-	// zork follows local_account_2 so this should be reflected in the response
+	// zork follows local_account_2 so this
+	// should be reflected in the response.
+	out := testrig.MustJSONString(fi)
 	suite.Equal(`{
   "@context": "https://www.w3.org/ns/activitystreams",
   "items": "http://localhost:8080/users/the_mighty_zork",
   "type": "Collection"
-}`, string(fJson))
+}`, out)
 }
 
 func TestFollowersTestSuite(t *testing.T) {

@@ -18,32 +18,36 @@
 package api
 
 import (
+	"code.superseriousbusiness.org/gopkg/httputil"
+	"code.superseriousbusiness.org/gotosocial/internal/api/activitypub/actor"
 	"code.superseriousbusiness.org/gotosocial/internal/api/activitypub/emoji"
 	"code.superseriousbusiness.org/gotosocial/internal/api/activitypub/publickey"
-	"code.superseriousbusiness.org/gotosocial/internal/api/activitypub/users"
 	"code.superseriousbusiness.org/gotosocial/internal/config"
 	"code.superseriousbusiness.org/gotosocial/internal/db"
 	"code.superseriousbusiness.org/gotosocial/internal/middleware"
 	"code.superseriousbusiness.org/gotosocial/internal/processing"
 	"code.superseriousbusiness.org/gotosocial/internal/router"
-	"github.com/gin-gonic/gin"
+	"code.superseriousbusiness.org/gotosocial/internal/templates"
 )
 
 type ActivityPub struct {
-	emoji                    *emoji.Module
-	users                    *users.Module
-	publicKey                *publickey.Module
-	signatureCheckMiddleware gin.HandlerFunc
+	emoji     *emoji.Module
+	actor     *actor.Module
+	publicKey *publickey.Module
+	sigcheck  httputil.Middleware
 }
 
-func (a *ActivityPub) Route(r *router.Router, m ...gin.HandlerFunc) {
-	// create groupings for the 'emoji' and 'users' prefixes
-	emojiGroup := r.AttachGroup("emoji")
-	usersGroup := r.AttachGroup("users")
+func (a *ActivityPub) Route(r *router.Router, m ...httputil.Middleware) {
+	// create groupings for the
+	// 'emoji' and 'users|relays' prefixes
+	emojiGroup := r.Group("emoji")
+	usersGroup := r.Group("users")
+	relaysGroup := r.Group("relays")
 
 	// Use provided middlewares.
 	emojiGroup.Use(m...)
 	usersGroup.Use(m...)
+	relaysGroup.Use(m...)
 
 	// Attach cache control middleware.
 	ccMiddleware := middleware.CacheControl(middleware.CacheControlConfig{
@@ -51,40 +55,49 @@ func (a *ActivityPub) Route(r *router.Router, m ...gin.HandlerFunc) {
 	})
 	emojiGroup.Use(ccMiddleware)
 	usersGroup.Use(ccMiddleware)
+	relaysGroup.Use(ccMiddleware)
 
 	// Route the instance actor endpoint first
 	// so it doesn't require signature auth.
-	usersGroup.GET(config.GetHost(), a.users.InstanceActorGETHandler)
+	usersGroup.GET(config.GetHost(), a.actor.InstanceActorGETHandler)
 
-	// *Now* add signature checking.
-	emojiGroup.Use(a.signatureCheckMiddleware)
-	usersGroup.Use(a.signatureCheckMiddleware)
+	// *Now* add sig checking.
+	emojiGroup.Use(a.sigcheck)
+	usersGroup.Use(a.sigcheck)
+	relaysGroup.Use(a.sigcheck)
 
-	a.emoji.Route(emojiGroup.Handle)
-	a.users.Route(usersGroup.Handle)
+	a.emoji.Route(emojiGroup)
+	a.actor.Route(usersGroup)
+	a.actor.Route(relaysGroup)
 }
 
 // Public key endpoint requires different middleware + cache policies from other AP endpoints.
-func (a *ActivityPub) RoutePublicKey(r *router.Router, m ...gin.HandlerFunc) {
-	// Create grouping for the 'users/[username]/main-key' prefix.
-	publicKeyGroup := r.AttachGroup(publickey.PublicKeyPath)
+func (a *ActivityPub) RoutePublicKey(r *router.Router, m ...httputil.Middleware) {
+
+	// Create grouping for the
+	// '{users|relays}/[username]/main-key' prefixes
+	usersPublicKeyGroup := r.Group(publickey.UsersPublicKeyPath)
+	relaysPublicKeyGroup := r.Group(publickey.RelaysPublicKeyPath)
 
 	// Attach middleware allowing public cacheing of main-key.
 	ccMiddleware := middleware.CacheControl(middleware.CacheControlConfig{
 		Directives: []string{"public", "max-age=604800"},
 		Vary:       []string{"Accept", "Accept-Encoding"},
 	})
-	publicKeyGroup.Use(m...)
-	publicKeyGroup.Use(a.signatureCheckMiddleware, ccMiddleware)
+	usersPublicKeyGroup.Use(m...)
+	relaysPublicKeyGroup.Use(m...)
+	usersPublicKeyGroup.Use(a.sigcheck, ccMiddleware)
+	relaysPublicKeyGroup.Use(a.sigcheck, ccMiddleware)
 
-	a.publicKey.Route(publicKeyGroup.Handle)
+	a.publicKey.Route(usersPublicKeyGroup)
+	a.publicKey.Route(relaysPublicKeyGroup)
 }
 
-func NewActivityPub(db db.DB, p *processing.Processor) *ActivityPub {
+func NewActivityPub(db db.DB, processor *processing.Processor, templates *templates.Templates) *ActivityPub {
 	return &ActivityPub{
-		emoji:                    emoji.New(p),
-		users:                    users.New(p),
-		publicKey:                publickey.New(p),
-		signatureCheckMiddleware: middleware.SignatureCheck(db.IsURIBlocked),
+		emoji:     emoji.New(processor, templates),
+		actor:     actor.New(processor, templates),
+		publicKey: publickey.New(processor, templates),
+		sigcheck:  middleware.ExtractSignature(db.IsURIBlocked),
 	}
 }

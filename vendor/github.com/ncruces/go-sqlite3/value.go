@@ -29,6 +29,10 @@ func (v Value) Dup() *Value {
 //
 // https://sqlite.org/c3ref/value_dup.html
 func (v *Value) Close() error {
+	if v == nil || v.handle == 0 {
+		return nil
+	}
+
 	v.c.wrp.Xsqlite3_value_free(int32(v.handle))
 	v.handle = 0
 	return nil
@@ -192,8 +196,8 @@ func (v Value) InNext() (Value, error) {
 }
 
 func (c *Conn) returnValue(fn func(_, _ int32) int32, handle ptr_t) (Value, error) {
-	defer c.arena.Mark()()
-	valPtr := c.arena.New(ptrlen)
+	defer c.wrp.StackMark()()
+	valPtr := c.wrp.StackAlloc(ptrlen)
 	rc := res_t(fn(int32(handle), int32(valPtr)))
 	if err := c.error(rc); err != nil {
 		return Value{}, err
@@ -202,8 +206,8 @@ func (c *Conn) returnValue(fn func(_, _ int32) int32, handle ptr_t) (Value, erro
 }
 
 func (c *Conn) columnValue(fn func(_, _, _ int32) int32, handle ptr_t, column int) (Value, error) {
-	defer c.arena.Mark()()
-	valPtr := c.arena.New(ptrlen)
+	defer c.wrp.StackMark()()
+	valPtr := c.wrp.StackAlloc(ptrlen)
 	rc := res_t(fn(int32(handle), int32(column), int32(valPtr)))
 	if err := c.error(rc); err != nil {
 		return Value{}, err

@@ -63,30 +63,16 @@ type Configuration struct {
 	LogClientIP        bool   `name:"log-client-ip" usage:"Include the client IP in logs"`
 	RequestIDHeader    string `name:"request-id-header" usage:"Header to extract the Request ID from. Eg.,'X-Request-Id'."`
 
-	ConfigPath                 string        `name:"config-path" usage:"Path to a file containing Stoots configuration. Values set in this file will be overwritten by values set as env vars or arguments"`
-	ApplicationName            string        `name:"application-name" usage:"Name of the application, used in various places internally"`
-	LandingPageUser            string        `name:"landing-page-user" usage:"the user that should be shown on the instance's landing page"`
-	Host                       string        `name:"host" usage:"Hostname to use for the server (eg., example.org, social.example.org). DO NOT change this on a server that's already run!"`
-	AccountDomain              string        `name:"account-domain" usage:"Domain to use in account names (eg., example.org, whatever.com). If not set, will default to the setting for host. DO NOT change this on a server that's already run!"`
-	Protocol                   string        `name:"protocol" usage:"Protocol to use for the REST api of the server (only use http if you are debugging; https should be used even if running behind a reverse proxy!)"`
-	BindAddress                string        `name:"bind-address" usage:"Bind address to use for the Stoots server (eg., 0.0.0.0, 172.138.0.9, [::], localhost). For ipv6, enclose the address in square brackets, eg [2001:db8::fed1]. Default binds to all interfaces."`
-	Port                       int           `name:"port" usage:"Port to use for Stoots. Change this to 443 if you're running the binary directly on the host machine."`
-	TrustedProxies             []string      `name:"trusted-proxies" usage:"Proxies to trust when parsing x-forwarded headers into real IPs."`
-	SoftwareVersion            string        `name:"software-version" usage:""`
-	DbType                     string        `name:"db-type" usage:"Database type: eg., postgres"`
-	DbAddress                  string        `name:"db-address" usage:"Database ipv4 address, hostname, or filename"`
-	DbPort                     int           `name:"db-port" usage:"Database port"`
-	DbUser                     string        `name:"db-user" usage:"Database username"`
-	DbPassword                 string        `name:"db-password" usage:"Database password"`
-	DbDatabase                 string        `name:"db-database" usage:"Database name"`
-	DbTLSMode                  string        `name:"db-tls-mode" usage:"Database tls mode"`
-	DbTLSCACert                string        `name:"db-tls-ca-cert" usage:"Path to CA cert for db tls connection"`
-	DbMaxOpenConnsMultiplier   int           `name:"db-max-open-conns-multiplier" usage:"Multiplier to use per cpu for max open database connections. 0 or less is normalized to 1."`
-	DbSqliteJournalMode        string        `name:"db-sqlite-journal-mode" usage:"Sqlite only: see https://www.sqlite.org/pragma.html#pragma_journal_mode"`
-	DbSqliteSynchronous        string        `name:"db-sqlite-synchronous" usage:"Sqlite only: see https://www.sqlite.org/pragma.html#pragma_synchronous"`
-	DbSqliteCacheSize          bytesize.Size `name:"db-sqlite-cache-size" usage:"Sqlite only: see https://www.sqlite.org/pragma.html#pragma_cache_size"`
-	DbSqliteBusyTimeout        time.Duration `name:"db-sqlite-busy-timeout" usage:"Sqlite only: see https://www.sqlite.org/pragma.html#pragma_busy_timeout"`
-	DbPostgresConnectionString string        `name:"db-postgres-connection-string" usage:"Full Database URL for connection to postgres"`
+	ConfigPath      string     `name:"config-path" usage:"Path to a file containing Stoots configuration. Values set in this file will be overwritten by values set as env vars or arguments"`
+	ApplicationName string     `name:"application-name" usage:"Name of the application, used in various places internally"`
+	LandingPageUser string     `name:"landing-page-user" usage:"the user that should be shown on the instance's landing page"`
+	Host            string     `name:"host" usage:"Hostname to use for the server (eg., example.org, social.example.org). DO NOT change this on a server that's already run!"`
+	AccountDomain   string     `name:"account-domain" usage:"Domain to use in account names (eg., example.org, whatever.com). If not set, will default to the setting for host. DO NOT change this on a server that's already run!"`
+	Protocol        string     `name:"protocol" usage:"Protocol to use for the REST api of the server (only use http if you are debugging; https should be used even if running behind a reverse proxy!)"`
+	BindAddress     string     `name:"bind-address" usage:"Bind address to use for the Stoots server (eg., 0.0.0.0, 172.138.0.9, [::], localhost). For ipv6, enclose the address in square brackets, eg [2001:db8::fed1]. Default binds to all interfaces."`
+	Port            int        `name:"port" usage:"Port to use for Stoots. Change this to 443 if you're running the binary directly on the host machine."`
+	TrustedProxies  IPPrefixes `name:"trusted-proxies" usage:"Proxies to trust when parsing x-forwarded headers into real IPs."`
+	SoftwareVersion string     `name:"software-version" usage:""`
 
 	WebTemplateBaseDir string `name:"web-template-base-dir" usage:"Basedir for html templating files for rendering pages and composing emails."`
 	WebAssetBaseDir    string `name:"web-asset-base-dir" usage:"Directory to serve static assets from, accessible at example.org/assets/"`
@@ -171,9 +157,14 @@ type Configuration struct {
 	SMTPFromDisplayName    string `name:"smtp-from-display-name" usage:"Optional display name to use in addition to 'from' address. Eg., 'Admin'"`
 	SMTPDiscloseRecipients bool   `name:"smtp-disclose-recipients" usage:"If true, email notifications sent to multiple recipients will be To'd to every recipient at once. If false, recipients will not be disclosed"`
 
-	SyslogEnabled  bool   `name:"syslog-enabled" usage:"Enable the syslog logging hook. Logs will be mirrored to the configured destination."`
-	SyslogProtocol string `name:"syslog-protocol" usage:"Protocol to use when directing logs to syslog. Leave empty to connect to local syslog."`
-	SyslogAddress  string `name:"syslog-address" usage:"Address:port to send syslog logs to. Leave empty to connect to local syslog."`
+	SyslogEnabled   bool   `name:"syslog-enabled" usage:"Enable the syslog logging hook. Logs will be mirrored to the configured destination."`
+	SyslogProtocol  string `name:"syslog-protocol" usage:"Protocol to use when directing logs to syslog. Leave empty to connect to local syslog."`
+	SyslogAddress   string `name:"syslog-address" usage:"Address:port to send syslog logs to. Leave empty to connect to local syslog."`
+	SyslogMirror    bool   `name:"syslog-mirror" usage:"When syslog is enabled, whether to mirror output syslog. Else, only outputs to syslog."`
+	SyslogMsgLength uint32 `name:"syslog-msg-length" usage:"Truncates syslog messages beyond this length, defaults to 2048 according to rfc5424."`
+
+	// Database flags.
+	Database DatabaseConfiguration `name:"db"`
 
 	// Advanced flags.
 	Advanced AdvancedConfig `name:"advanced"`
@@ -202,6 +193,31 @@ type Configuration struct {
 	TestrigSkipDBTeardown    bool   `name:"skip-db-teardown" usage:"skip testrig database teardown (i.e. data deletion and tables dropped)" nocli:"yes"`
 }
 
+type DatabaseConfiguration struct {
+	Type                   string                `name:"type" usage:"Database type: eg., postgres"`
+	Address                string                `name:"address" usage:"Database ipv4 address, hostname, or filename"`
+	Postgres               PostgresConfiguration `name:""`
+	SQLite                 SQLiteConfiguration   `name:"sqlite"`
+	MaxOpenConnsMultiplier int                   `name:"max-open-conns-multiplier" usage:"Multiplier to use per cpu for max open database connections. 0 or less is normalized to 1."`
+}
+
+type PostgresConfiguration struct {
+	Port             uint16 `name:"port" usage:"Database port"`
+	User             string `name:"user" usage:"Database username"`
+	Password         string `name:"password" usage:"Database password"`
+	Database         string `name:"database" usage:"Database name"`
+	TLSMode          string `name:"tls-mode" usage:"Database tls mode"`
+	TLSCACert        string `name:"tls-ca-cert" usage:"Path to CA cert for db tls connection"`
+	ConnectionString string `name:"postgres-connection-string" usage:"Full Database URL for connection to postgres"`
+}
+
+type SQLiteConfiguration struct {
+	JournalMode string        `name:"journal-mode" usage:"Sqlite only: see https://www.sqlite.org/pragma.html#pragma_journal_mode"`
+	Synchronous string        `name:"synchronous" usage:"Sqlite only: see https://www.sqlite.org/pragma.html#pragma_synchronous"`
+	CacheSize   bytesize.Size `name:"cache-size" usage:"Sqlite only: see https://www.sqlite.org/pragma.html#pragma_cache_size"`
+	BusyTimeout time.Duration `name:"busy-timeout" usage:"Sqlite only: see https://www.sqlite.org/pragma.html#pragma_busy_timeout"`
+}
+
 type HTTPServerConfiguration struct {
 	// gin.Engine{} internal configuration.
 	MaxMultipartMemory bytesize.Size `name:"max-multipart-memory"`
@@ -227,8 +243,8 @@ type HTTPServerConfiguration struct {
 }
 
 type HTTPClientConfiguration struct {
-	AllowIPs              []string      `name:"allow-ips"`
-	BlockIPs              []string      `name:"block-ips"`
+	AllowIPs              IPPrefixes    `name:"allow-ips"`
+	BlockIPs              IPPrefixes    `name:"block-ips"`
 	Timeout               time.Duration `name:"timeout"`
 	TLSInsecureSkipVerify bool          `name:"tls-insecure-skip-verify"`
 	InsecureOutgoing      bool          `name:"insecure-outgoing"`
@@ -269,9 +285,11 @@ type CacheConfiguration struct {
 	HomeTimelineSize                     uint32        `name:"home-timeline-size" usage:"Per-user home timeline cache length, in number of posts. (minimum = 100)"`
 	ListTimelineSize                     uint32        `name:"list-timeline-size" usage:"Per-list timeline cache length, in number of posts. (minimum = 100)"`
 	TagTimelineSize                      uint32        `name:"tag-timeline-size" usage:"Per-tag timeline cache length, in number of posts. (minimum = 50)"`
+	NotificationTimelineSize             uint32        `name:"notification-timeline-size" usage:"Per-user notification timeline cache length, in number of notifications. (minimum = 50)"`
 	HomeTimelineTimeout                  time.Duration `name:"home-timeline-timeout" usage:"Duration before any one home timeline cache is unloaded from memory. Values <= 0 disable unloading."`
 	ListTimelineTimeout                  time.Duration `name:"list-timeline-timeout" usage:"Duration before any one list timeline cache is unloaded from memory. Values <= 0 disable unloading."`
 	TagTimelineTimeout                   time.Duration `name:"tag-timeline-timeout" usage:"Duration before any one tag timeline cache is unloaded from memory. Values <= 0 disable unloading."`
+	NotificationTimelineTimeout          time.Duration `name:"notification-timeline-timeout" usage:"Duration before any one notification timeline cache is unloaded from memory. Values <= disable unloading."`
 	MemoryTarget                         bytesize.Size `name:"memory-target"`
 	AccountMemRatio                      float64       `name:"account-mem-ratio"`
 	AccountNoteMemRatio                  float64       `name:"account-note-mem-ratio"`
@@ -303,6 +321,7 @@ type CacheConfiguration struct {
 	InReplyToIDsMemRatio                 float64       `name:"in-reply-to-ids-mem-ratio"`
 	InstanceMemRatio                     float64       `name:"instance-mem-ratio"`
 	InteractionRequestMemRatio           float64       `name:"interaction-request-mem-ratio"`
+	LinkMemRatio                         float64       `name:"link-mem-ratio"`
 	ListMemRatio                         float64       `name:"list-mem-ratio"`
 	ListIDsMemRatio                      float64       `name:"list-ids-mem-ratio"`
 	ListedIDsMemRatio                    float64       `name:"listed-ids-mem-ratio"`
@@ -315,6 +334,7 @@ type CacheConfiguration struct {
 	PollVoteMemRatio                     float64       `name:"poll-vote-mem-ratio"`
 	PollVoteIDsMemRatio                  float64       `name:"poll-vote-ids-mem-ratio"`
 	ReportMemRatio                       float64       `name:"report-mem-ratio"`
+	RelayActorMemRatio                   float64       `name:"relay-actor-mem-ratio"`
 	RelayMatcherMemRatio                 float64       `name:"relay-matcher-mem-ratio"`
 	RelayPushMemRatio                    float64       `name:"relay-push-mem-ratio"`
 	RelayPushIDsMemRatio                 float64       `name:"relay-push-ids-mem-ratio"`

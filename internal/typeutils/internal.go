@@ -38,12 +38,10 @@ func FollowRequestToFollow(fr *gtsmodel.FollowRequest) *gtsmodel.Follow {
 	return &gtsmodel.Follow{
 		ID:              fr.ID,
 		CreatedAt:       fr.CreatedAt,
-		UpdatedAt:       fr.UpdatedAt,
 		AccountID:       fr.AccountID,
 		TargetAccountID: fr.TargetAccountID,
-		ShowReblogs:     util.Ptr(*fr.ShowReblogs),
 		URI:             fr.URI,
-		Notify:          util.Ptr(*fr.Notify),
+		Flags:           fr.Flags,
 	}
 }
 
@@ -58,7 +56,7 @@ func (c *Converter) StatusToBoost(
 	// The boost won't use the same IDs as the
 	// target so we need to generate new ones.
 	boostID := id.NewULID()
-	accountURIs := uris.GenerateURIsForAccount(booster.Username)
+	accountURIs := uris.GenerateActorURIs(booster.PathPrefix(), booster.Username)
 
 	boost := &gtsmodel.Status{
 		ID:  boostID,

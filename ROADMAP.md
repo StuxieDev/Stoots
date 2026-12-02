@@ -4,7 +4,6 @@ What's planned for Stoots. Finished items come off this list as the [changelog](
 
 ## 0.2: Settling in
 
-- [ ] Accept `STOOTS_` environment variables alongside `GTS_`
 - [ ] A `stoots migrate check` command that reports what a moving GoToSocial server will keep and change before the switch
 - [ ] Publish the docs site at docs.stoots.stuxie.dev
 - [ ] A Stoots project website on stoots.stuxie.dev

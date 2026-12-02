@@ -94,10 +94,10 @@ func (suite *FromFediAPITestSuite) TestProcessFederationAnnounce() {
 	}
 
 	// 2. a notification should exist for the announce
-	where := []db.Where{
+	where := []db.BunExpr{
 		{
-			Key:   "status_id",
-			Value: announceStatus.ID,
+			Fmt: "status_id = ?",
+			Arg: []any{announceStatus.ID},
 		},
 	}
 	notif := &gtsmodel.Notification{}
@@ -147,8 +147,7 @@ func (suite *FromFediAPITestSuite) TestProcessReplyMention() {
 	ap.SetPublished(replyingStatusable, time.Now())
 
 	// Open a websocket stream to later test the streamed status reply.
-	wssStream, errWithCode := testStructs.Processor.Stream().Open(suite.T().Context(), repliedAccount, stream.TimelineHome)
-	suite.NoError(errWithCode)
+	wssStream := testStructs.Processor.Stream().Open(suite.T().Context(), repliedAccount, stream.TimelineHome)
 
 	// Send the replied status off to the fedi worker to be further processed.
 	err = testStructs.Processor.Workers().ProcessFromFediAPI(suite.T().Context(), &messages.FromFediAPI{
@@ -174,8 +173,11 @@ func (suite *FromFediAPITestSuite) TestProcessReplyMention() {
 
 	// 2. a notification should exist for the mention
 	var notif gtsmodel.Notification
-	err = testStructs.State.DB.GetWhere(suite.T().Context(), []db.Where{
-		{Key: "status_id", Value: replyingStatus.ID},
+	err = testStructs.State.DB.GetWhere(suite.T().Context(), []db.BunExpr{
+		{
+			Fmt: "status_id = ?",
+			Arg: []any{replyingStatus.ID},
+		},
 	}, &notif)
 	suite.NoError(err)
 	suite.Equal(gtsmodel.NotificationMention, notif.NotificationType)
@@ -206,8 +208,7 @@ func (suite *FromFediAPITestSuite) TestProcessFave() {
 	favedStatus := suite.testStatuses["local_account_1_status_1"]
 	favingAccount := suite.testAccounts["remote_account_1"]
 
-	wssStream, errWithCode := testStructs.Processor.Stream().Open(suite.T().Context(), favedAccount, stream.TimelineNotifications)
-	suite.NoError(errWithCode)
+	wssStream := testStructs.Processor.Stream().Open(suite.T().Context(), favedAccount, stream.TimelineNotifications)
 
 	fave := &gtsmodel.StatusFave{
 		ID:              "01FGKJPXFTVQPG9YSSZ95ADS7Q",
@@ -236,14 +237,14 @@ func (suite *FromFediAPITestSuite) TestProcessFave() {
 
 	// side effects should be triggered
 	// 1. a notification should exist for the fave
-	where := []db.Where{
+	where := []db.BunExpr{
 		{
-			Key:   "status_id",
-			Value: favedStatus.ID,
+			Fmt: "status_id = ?",
+			Arg: []any{favedStatus.ID},
 		},
 		{
-			Key:   "origin_account_id",
-			Value: favingAccount.ID,
+			Fmt: "origin_account_id = ?",
+			Arg: []any{favingAccount.ID},
 		},
 	}
 
@@ -279,8 +280,7 @@ func (suite *FromFediAPITestSuite) TestProcessFaveWithDifferentReceivingAccount(
 	favedStatus := suite.testStatuses["local_account_1_status_1"]
 	favingAccount := suite.testAccounts["remote_account_1"]
 
-	wssStream, errWithCode := testStructs.Processor.Stream().Open(suite.T().Context(), receivingAccount, stream.TimelineHome)
-	suite.NoError(errWithCode)
+	wssStream := testStructs.Processor.Stream().Open(suite.T().Context(), receivingAccount, stream.TimelineHome)
 
 	fave := &gtsmodel.StatusFave{
 		ID:              "01FGKJPXFTVQPG9YSSZ95ADS7Q",
@@ -309,14 +309,14 @@ func (suite *FromFediAPITestSuite) TestProcessFaveWithDifferentReceivingAccount(
 
 	// side effects should be triggered
 	// 1. a notification should exist for the fave
-	where := []db.Where{
+	where := []db.BunExpr{
 		{
-			Key:   "status_id",
-			Value: favedStatus.ID,
+			Fmt: "status_id = ?",
+			Arg: []any{favedStatus.ID},
 		},
 		{
-			Key:   "origin_account_id",
-			Value: favingAccount.ID,
+			Fmt: "origin_account_id = ?",
+			Arg: []any{favingAccount.ID},
 		},
 	}
 
@@ -352,12 +352,9 @@ func (suite *FromFediAPITestSuite) TestProcessAccountDelete() {
 	zorkFollowSatan := &gtsmodel.Follow{
 		ID:              "01FGRY72ASHBSET64353DPHK9T",
 		CreatedAt:       time.Now().Add(-1 * time.Hour),
-		UpdatedAt:       time.Now().Add(-1 * time.Hour),
 		AccountID:       deletedAccount.ID,
 		TargetAccountID: receivingAccount.ID,
-		ShowReblogs:     util.Ptr(true),
 		URI:             fmt.Sprintf("%s/follows/01FGRY72ASHBSET64353DPHK9T", deletedAccount.URI),
-		Notify:          util.Ptr(false),
 	}
 	err := testStructs.State.DB.Put(ctx, zorkFollowSatan)
 	suite.NoError(err)
@@ -365,12 +362,9 @@ func (suite *FromFediAPITestSuite) TestProcessAccountDelete() {
 	satanFollowZork := &gtsmodel.Follow{
 		ID:              "01FGRYAVAWWPP926J175QGM0WV",
 		CreatedAt:       time.Now().Add(-1 * time.Hour),
-		UpdatedAt:       time.Now().Add(-1 * time.Hour),
 		AccountID:       receivingAccount.ID,
 		TargetAccountID: deletedAccount.ID,
-		ShowReblogs:     util.Ptr(true),
 		URI:             fmt.Sprintf("%s/follows/01FGRYAVAWWPP926J175QGM0WV", receivingAccount.URI),
-		Notify:          util.Ptr(false),
 	}
 	err = testStructs.State.DB.Put(ctx, satanFollowZork)
 	suite.NoError(err)
@@ -448,14 +442,10 @@ func (suite *FromFediAPITestSuite) TestProcessFollowRequestLocked() {
 	}
 
 	// Open notifs stream.
-	wssStream, errWithCode := testStructs.Processor.Stream().Open(
-		ctx,
+	wssStream := testStructs.Processor.Stream().Open(ctx,
 		targetAccount,
 		stream.TimelineHome,
 	)
-	if errWithCode != nil {
-		suite.FailNow(errWithCode.Error())
-	}
 
 	// Put follow req in the db as though it
 	// had passed through the federating db already.
@@ -465,9 +455,7 @@ func (suite *FromFediAPITestSuite) TestProcessFollowRequestLocked() {
 		Account:         originAccount,
 		TargetAccountID: targetAccount.ID,
 		TargetAccount:   targetAccount,
-		ShowReblogs:     util.Ptr(true),
 		URI:             originAccount.URI + "/follows/01FGRYAVAWWPP926J175QGM0WV",
-		Notify:          util.Ptr(false),
 	}
 	if err := testStructs.State.DB.Put(ctx, followReq); err != nil {
 		suite.FailNow(err.Error())
@@ -534,9 +522,7 @@ func (suite *FromFediAPITestSuite) TestProcessFollowRequestReject() {
 		Account:         originAccount,
 		TargetAccountID: targetAccount.ID,
 		TargetAccount:   targetAccount,
-		ShowReblogs:     util.Ptr(true),
 		URI:             originAccount.URI + "/follows/01FGRYAVAWWPP926J175QGM0WV",
-		Notify:          util.Ptr(false),
 	}
 	if err := testStructs.State.DB.Put(ctx, followReq); err != nil {
 		suite.FailNow(err.Error())
@@ -605,14 +591,10 @@ func (suite *FromFediAPITestSuite) TestProcessFollowRequestManuallyApprove() {
 	}
 
 	// Open notifs stream.
-	wssStream, errWithCode := testStructs.Processor.Stream().Open(
-		ctx,
+	wssStream := testStructs.Processor.Stream().Open(ctx,
 		targetAccount,
 		stream.TimelineHome,
 	)
-	if errWithCode != nil {
-		suite.FailNow(errWithCode.Error())
-	}
 
 	// Put follow req in the db as though it
 	// had passed through the federating db already.
@@ -622,9 +604,7 @@ func (suite *FromFediAPITestSuite) TestProcessFollowRequestManuallyApprove() {
 		Account:         originAccount,
 		TargetAccountID: targetAccount.ID,
 		TargetAccount:   targetAccount,
-		ShowReblogs:     util.Ptr(true),
 		URI:             originAccount.URI + "/follows/01FGRYAVAWWPP926J175QGM0WV",
-		Notify:          util.Ptr(false),
 	}
 	if err := testStructs.State.DB.Put(ctx, followReq); err != nil {
 		suite.FailNow(err.Error())
@@ -684,14 +664,10 @@ func (suite *FromFediAPITestSuite) TestProcessFollowRequestUnlocked() {
 	}
 
 	// Open notifs stream.
-	wssStream, errWithCode := testStructs.Processor.Stream().Open(
-		ctx,
+	wssStream := testStructs.Processor.Stream().Open(ctx,
 		targetAccount,
 		stream.TimelineHome,
 	)
-	if errWithCode != nil {
-		suite.FailNow(errWithCode.Error())
-	}
 
 	// Put follow req in the db as though it
 	// had passed through the federating db already.
@@ -701,9 +677,7 @@ func (suite *FromFediAPITestSuite) TestProcessFollowRequestUnlocked() {
 		Account:         originAccount,
 		TargetAccountID: targetAccount.ID,
 		TargetAccount:   targetAccount,
-		ShowReblogs:     util.Ptr(true),
 		URI:             originAccount.URI + "/follows/01FGRYAVAWWPP926J175QGM0WV",
-		Notify:          util.Ptr(false),
 	}
 	if err := testStructs.State.DB.Put(ctx, followReq); err != nil {
 		suite.FailNow(err.Error())
@@ -958,14 +932,11 @@ func (suite *FromFediAPITestSuite) TestUndoFollow() {
 	follow := &gtsmodel.Follow{
 		ID:              "01F8PY8RHWRQZV038T4E8T9YK8",
 		CreatedAt:       testrig.TimeMustParse("2022-05-14T16:21:09+02:00"),
-		UpdatedAt:       testrig.TimeMustParse("2022-05-14T16:21:09+02:00"),
 		AccountID:       "01F8MH5ZK5VRH73AKHQM6Y9VNX",
 		Account:         requestingAcct,
 		TargetAccountID: "01F8MH1H7YV1Z7D2C8K2730QBF",
 		TargetAccount:   receivingAcct,
-		ShowReblogs:     util.Ptr(true),
 		URI:             "https://fossbros-anonymous.io/users/foss_satan/follows/01F8PY8RHWRQZV038T4E8T9YK8",
-		Notify:          util.Ptr(false),
 	}
 
 	// Process the undo message, passing the follow.
@@ -1152,6 +1123,45 @@ func (suite *FromFediAPITestSuite) TestCreateReplyRequest() {
 	//   "to": "http://fossbros-anonymous.io/users/foss_satan",
 	//   "type": "Accept"
 	// }
+}
+
+func (suite *FromFediAPITestSuite) TestCreateToRelayActor() {
+	// Set up our test structs + tear down on finish.
+	testStructs := testrig.SetupTestStructs(rMediaPath, rTemplatePath)
+	defer testrig.TearDownTestStructs(testStructs)
+
+	// Clean up test context when done.
+	ctx, cncl := context.WithCancel(suite.T().Context())
+	defer cncl()
+
+	// Use our relay actor account to deref.
+	relayActorAcct := suite.testAccounts["relay_actor_1"]
+	// Pretend remote_account_1 is relaying a post to us.
+	relayingAcct := suite.testAccounts["remote_account_1"]
+	// Pretend status has been relayed to us.
+	uriStr := "http://fossbros-anonymous.io/users/foss_satan/statuses/106221634728637552"
+	uri := testrig.URLMustParse(uriStr)
+
+	// Process the message.
+	if err := testStructs.Processor.Workers().ProcessFromFediAPI(
+		ctx,
+		&messages.FromFediAPI{
+			APObjectType:   ap.ObjectNote,
+			APActivityType: ap.ActivityCreate,
+			APIRI:          uri,
+			Receiving:      relayActorAcct,
+			Requesting:     relayingAcct,
+		},
+	); err != nil {
+		suite.FailNow(err.Error())
+	}
+
+	// There should be a relayedURIs entry for the relayed status now.
+	relayedURI, err := testStructs.State.DB.GetRelayedURI(ctx, relayActorAcct.URI, uriStr)
+	if err != nil {
+		suite.FailNow(err.Error())
+	}
+	suite.NotEmpty(relayedURI.BoostURI)
 }
 
 func TestFromFederatorTestSuite(t *testing.T) {

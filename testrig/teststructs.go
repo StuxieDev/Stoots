@@ -21,6 +21,7 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/admin"
 	"code.superseriousbusiness.org/gotosocial/internal/cleaner"
 	"code.superseriousbusiness.org/gotosocial/internal/email"
+	"code.superseriousbusiness.org/gotosocial/internal/federation"
 	"code.superseriousbusiness.org/gotosocial/internal/filter/interaction"
 	"code.superseriousbusiness.org/gotosocial/internal/filter/mutes"
 	"code.superseriousbusiness.org/gotosocial/internal/filter/status"
@@ -30,6 +31,7 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/state"
 	"code.superseriousbusiness.org/gotosocial/internal/subscriptions"
 	"code.superseriousbusiness.org/gotosocial/internal/surfacing"
+	"code.superseriousbusiness.org/gotosocial/internal/templates"
 	"code.superseriousbusiness.org/gotosocial/internal/transport"
 	"code.superseriousbusiness.org/gotosocial/internal/typeutils"
 )
@@ -47,11 +49,13 @@ type TestStructs struct {
 	State               *state.State
 	Common              *common.Processor
 	Processor           *processing.Processor
+	Templates           *templates.Templates
 	HTTPClient          *MockHTTPClient
 	TypeConverter       *typeutils.Converter
+	Federator           *federation.Federator
 	EmailSender         email.Sender
 	WebPushSender       *WebPushMockSender
-	TransportController transport.Controller
+	TransportController *transport.Controller
 	InteractionFilter   *interaction.Filter
 	StatusFilter        *status.Filter
 	Surfacer            *surfacing.Surfacer
@@ -62,8 +66,6 @@ func SetupTestStructs(
 	rTemplatePath string,
 ) *TestStructs {
 	state := state.State{}
-
-	state.Caches.Init()
 
 	db := NewTestDB(&state)
 	state.DB = db
@@ -88,6 +90,7 @@ func SetupTestStructs(
 	emailSender := NewEmailSender(rTemplatePath, nil)
 	webPushSender := NewWebPushMockSender()
 	surfacer := NewTestSurfacer(&state, federator, emailSender, webPushSender)
+	templates := LoadTemplates(&state, rTemplatePath)
 
 	common := common.New(
 		&state,
@@ -97,6 +100,7 @@ func SetupTestStructs(
 		visFilter,
 		muteFilter,
 		statusFilter,
+		processing.GetParseMentionFunc(&state, federator),
 		surfacer,
 	)
 
@@ -127,12 +131,14 @@ func SetupTestStructs(
 		Processor:           processor,
 		HTTPClient:          httpClient,
 		TypeConverter:       typeconverter,
+		Federator:           federator,
 		EmailSender:         emailSender,
 		WebPushSender:       webPushSender,
 		TransportController: transport,
 		InteractionFilter:   intFilter,
 		StatusFilter:        statusFilter,
 		Surfacer:            surfacer,
+		Templates:           templates,
 	}
 }
 

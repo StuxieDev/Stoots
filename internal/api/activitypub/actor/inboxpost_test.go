@@ -1,0 +1,596 @@
+// GoToSocial
+// Copyright (C) GoToSocial Authors admin@gotosocial.org
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+package actor_test
+
+import (
+	"bytes"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+
+	"code.superseriousbusiness.org/activity/pub"
+	"code.superseriousbusiness.org/activity/streams"
+	"code.superseriousbusiness.org/activity/streams/vocab"
+	"code.superseriousbusiness.org/gopkg/httputil"
+	"code.superseriousbusiness.org/gotosocial/internal/ap"
+	apiutil "code.superseriousbusiness.org/gotosocial/internal/api/util"
+	"code.superseriousbusiness.org/gotosocial/internal/db"
+	"code.superseriousbusiness.org/gotosocial/internal/gtserror"
+	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
+	"code.superseriousbusiness.org/gotosocial/internal/id"
+	"code.superseriousbusiness.org/gotosocial/internal/uris"
+	"code.superseriousbusiness.org/gotosocial/testrig"
+	"github.com/stretchr/testify/suite"
+)
+
+type InboxPostTestSuite struct {
+	ActorStandardTestSuite
+}
+
+func (suite *InboxPostTestSuite) inboxPost(
+	activity pub.Activity,
+	requester *gtsmodel.Account,
+	targetAccount *gtsmodel.Account,
+	expectedHTTPStatus int,
+	expectedBody string,
+	middlewares ...httputil.Middleware,
+) {
+	// Prepare the requst body bytes.
+	bodyI, err := ap.Serialize(activity)
+	if err != nil {
+		suite.FailNow(err.Error())
+	}
+
+	b := testrig.MustJSONBytes(bodyI)
+	suite.T().Logf("prepared POST body:\n%s", string(b))
+
+	req := httptest.NewRequest(http.MethodPost, targetAccount.InboxURI, bytes.NewReader(b))
+	recorder := httptest.NewRecorder()
+	c := httputil.ToContext(recorder, req)
+
+	// Prepare signature headers for this Activity.
+	signature, digestHeader, dateHeader := testrig.GetSignatureForActivity(
+		activity,
+		requester.PublicKeyURI,
+		requester.PrivateKey,
+		testrig.URLMustParse(targetAccount.InboxURI),
+	)
+
+	// Put the request together.
+	c.SetPathValue(apiutil.UsernameKey, targetAccount.Username)
+	c.R.Header.Set("Signature", signature)
+	c.R.Header.Set("Date", dateHeader)
+	c.R.Header.Set("Digest", digestHeader)
+	c.R.Header.Set("Content-Type", "application/activity+json")
+
+	// Base http handler function to use.
+	h := suite.actorModule.InboxPOSTHandler
+
+	// Wrap handler func in given middlewares.
+	for _, middleware := range middlewares {
+		h = middleware.Compile(h)
+	}
+
+	// Trigger
+	// handler
+	h(c)
+
+	// Read the result.
+	result := recorder.Result()
+	defer result.Body.Close()
+
+	b, err = io.ReadAll(result.Body)
+	if err != nil {
+		suite.FailNow(err.Error())
+	}
+
+	errs := gtserror.NewMultiError(2)
+
+	// Check expected code + body.
+	if resultCode := recorder.Code; expectedHTTPStatus != resultCode {
+		errs.Appendf("expected %d got %d", expectedHTTPStatus, resultCode)
+	}
+
+	// If we got an expected body, return early.
+	if expectedBody != "" && string(b) != expectedBody {
+		errs.Appendf("expected %s got %s", expectedBody, string(b))
+	}
+
+	if err := errs.Combine(); err != nil {
+		suite.FailNow("", "%v (body %s)", err, string(b))
+	}
+}
+
+func (suite *InboxPostTestSuite) newBlock(blockID string, blockingAccount *gtsmodel.Account, blockedAccount *gtsmodel.Account) vocab.ActivityStreamsBlock {
+	block := streams.NewActivityStreamsBlock()
+
+	// set the actor property to the block-ing account's URI
+	actorProp := streams.NewActivityStreamsActorProperty()
+	actorIRI := testrig.URLMustParse(blockingAccount.URI)
+	actorProp.AppendIRI(actorIRI)
+	block.SetActivityStreamsActor(actorProp)
+
+	// set the ID property to the blocks's URI
+	idProp := streams.NewJSONLDIdProperty()
+	idProp.Set(testrig.URLMustParse(blockID))
+	block.SetJSONLDId(idProp)
+
+	// set the object property to the target account's URI
+	objectProp := streams.NewActivityStreamsObjectProperty()
+	targetIRI := testrig.URLMustParse(blockedAccount.URI)
+	objectProp.AppendIRI(targetIRI)
+	block.SetActivityStreamsObject(objectProp)
+
+	// set the TO property to the target account's IRI
+	toProp := streams.NewActivityStreamsToProperty()
+	toIRI := testrig.URLMustParse(blockedAccount.URI)
+	toProp.AppendIRI(toIRI)
+	block.SetActivityStreamsTo(toProp)
+
+	return block
+}
+
+func (suite *InboxPostTestSuite) newUndo(
+	originalActivity pub.Activity,
+	objectF func() vocab.ActivityStreamsObjectProperty,
+	to string,
+	undoIRI string,
+) vocab.ActivityStreamsUndo {
+	undo := streams.NewActivityStreamsUndo()
+
+	// Set the appropriate actor.
+	undo.SetActivityStreamsActor(originalActivity.GetActivityStreamsActor())
+
+	// Set the original activity uri as the 'object' property.
+	undo.SetActivityStreamsObject(objectF())
+
+	// Set the To of the undo as the target of the activity.
+	undoTo := streams.NewActivityStreamsToProperty()
+	undoTo.AppendIRI(testrig.URLMustParse(to))
+	undo.SetActivityStreamsTo(undoTo)
+
+	// Set the ID property to the undo's URI.
+	undoID := streams.NewJSONLDIdProperty()
+	undoID.SetIRI(testrig.URLMustParse(undoIRI))
+	undo.SetJSONLDId(undoID)
+
+	return undo
+}
+
+func (suite *InboxPostTestSuite) newDelete(actorIRI string, objectIRI string, deleteIRI string) vocab.ActivityStreamsDelete {
+	// create a delete
+	delete := streams.NewActivityStreamsDelete()
+
+	// set the appropriate actor on it
+	deleteActor := streams.NewActivityStreamsActorProperty()
+	deleteActor.AppendIRI(testrig.URLMustParse(actorIRI))
+	delete.SetActivityStreamsActor(deleteActor)
+
+	// Set 'object' property.
+	deleteObject := streams.NewActivityStreamsObjectProperty()
+	deleteObject.AppendIRI(testrig.URLMustParse(objectIRI))
+	delete.SetActivityStreamsObject(deleteObject)
+
+	// Set the To of the delete as public
+	deleteTo := streams.NewActivityStreamsToProperty()
+	deleteTo.AppendIRI(ap.PublicIRI())
+	delete.SetActivityStreamsTo(deleteTo)
+
+	// set some random-ass ID for the activity
+	deleteID := streams.NewJSONLDIdProperty()
+	deleteID.SetIRI(testrig.URLMustParse(deleteIRI))
+	delete.SetJSONLDId(deleteID)
+
+	return delete
+}
+
+// TestPostBlock verifies that a remote account can block one of
+// our instance users.
+func (suite *InboxPostTestSuite) TestPostBlock() {
+	var (
+		requester     = suite.testAccounts["remote_account_1"]
+		targetAccount = suite.testAccounts["local_account_1"]
+		activityID    = requester.URI + "/some-new-activity/01FG9C441MCTW3R2W117V2PQK3"
+	)
+
+	block := suite.newBlock(activityID, requester, targetAccount)
+
+	// Block.
+	suite.inboxPost(
+		block,
+		requester,
+		targetAccount,
+		http.StatusAccepted,
+		`{"status":"Accepted"}`,
+		suite.signatureCheck,
+	)
+
+	// Ensure block created in the database.
+	var (
+		dbBlock *gtsmodel.Block
+		err     error
+	)
+
+	if !testrig.WaitFor(func() bool {
+		dbBlock, err = suite.db.GetBlock(suite.T().Context(), requester.ID, targetAccount.ID)
+		return err == nil && dbBlock != nil
+	}) {
+		suite.FailNow("timed out waiting for block to be created")
+	}
+}
+
+// TestPostUnblock verifies that a remote account who blocks
+// one of our instance users should be able to undo that block.
+func (suite *InboxPostTestSuite) TestPostUnblock() {
+	var (
+		ctx           = suite.T().Context()
+		requester     = suite.testAccounts["remote_account_1"]
+		targetAccount = suite.testAccounts["local_account_1"]
+		blockID       = "http://fossbros-anonymous.io/blocks/01H1462TPRTVG2RTQCTSQ7N6Q0"
+		undoID        = "http://fossbros-anonymous.io/some-activity/01H1463RDQNG5H98F29BXYHW6B"
+	)
+
+	// Put a block in the database so we have something to undo.
+	block := &gtsmodel.Block{
+		ID:              id.NewULID(),
+		URI:             blockID,
+		AccountID:       requester.ID,
+		TargetAccountID: targetAccount.ID,
+	}
+	if err := suite.db.PutBlock(ctx, block); err != nil {
+		suite.FailNow(err.Error())
+	}
+
+	// Create the undo from the AS model block.
+	asBlock, err := suite.tc.BlockToAS(ctx, block)
+	if err != nil {
+		suite.FailNow(err.Error())
+	}
+
+	undo := suite.newUndo(asBlock, func() vocab.ActivityStreamsObjectProperty {
+		// Append the whole block as Object.
+		op := streams.NewActivityStreamsObjectProperty()
+		op.AppendActivityStreamsBlock(asBlock)
+		return op
+	}, targetAccount.URI, undoID)
+
+	// Undo.
+	suite.inboxPost(
+		undo,
+		requester,
+		targetAccount,
+		http.StatusAccepted,
+		`{"status":"Accepted"}`,
+		suite.signatureCheck,
+	)
+
+	// Ensure block removed from the database.
+	if !testrig.WaitFor(func() bool {
+		_, err := suite.db.GetBlockByID(ctx, block.ID)
+		return errors.Is(err, db.ErrNoEntries)
+	}) {
+		suite.FailNow("timed out waiting for block to be removed")
+	}
+}
+
+func (suite *InboxPostTestSuite) TestPostUpdate() {
+	var (
+		requester          = new(gtsmodel.Account)
+		targetAccount      = suite.testAccounts["local_account_1"]
+		updatedDisplayName = "updated display name!"
+	)
+
+	// Copy the requesting account, since we'll be changing it.
+	*requester = *suite.testAccounts["remote_account_1"]
+
+	// Update the account's display name.
+	requester.DisplayName = updatedDisplayName
+
+	// Add an emoji to the account; because we're serializing this
+	// remote account from our own instance, we need to cheat a bit
+	// to get the emoji to work properly, just for this test.
+	testEmoji := &gtsmodel.Emoji{}
+	*testEmoji = *testrig.NewTestEmojis()["yell"]
+	testEmoji.ImageURL = testEmoji.ImageRemoteURL // <- here's the cheat
+	requester.Emojis = []*gtsmodel.Emoji{testEmoji}
+
+	// Create an update from the account.
+	accountable, err := suite.tc.AccountToAS(suite.T().Context(), requester)
+	if err != nil {
+		suite.FailNow(err.Error())
+	}
+	update, err := suite.tc.WrapAccountableInUpdate(
+		uris.UsersPath,
+		accountable,
+	)
+	if err != nil {
+		suite.FailNow(err.Error())
+	}
+
+	// Set the ID to something from fossbros anonymous.
+	idProp := streams.NewJSONLDIdProperty()
+	idProp.SetIRI(testrig.URLMustParse("https://fossbros-anonymous.io/updates/waaaaaaaaaaaaaaaaa"))
+	update.SetJSONLDId(idProp)
+
+	// Update.
+	suite.inboxPost(
+		update,
+		requester,
+		targetAccount,
+		http.StatusAccepted,
+		`{"status":"Accepted"}`,
+		suite.signatureCheck,
+	)
+
+	// account should be changed in the database now
+	var dbUpdatedAccount *gtsmodel.Account
+
+	if !testrig.WaitFor(func() bool {
+		// displayName should be updated
+		dbUpdatedAccount, _ = suite.db.GetAccountByID(suite.T().Context(), requester.ID)
+		return dbUpdatedAccount.DisplayName == updatedDisplayName
+	}) {
+		suite.FailNow("timed out waiting for account update")
+	}
+
+	// emojis should be updated
+	var haveUpdatedEmoji bool
+	for _, emoji := range dbUpdatedAccount.Emojis {
+		if emoji.Shortcode == testEmoji.Shortcode &&
+			emoji.Domain == testEmoji.Domain &&
+			emoji.ImageRemoteURL == emoji.ImageRemoteURL &&
+			emoji.ImageStaticRemoteURL == emoji.ImageStaticRemoteURL {
+			haveUpdatedEmoji = true
+			break
+		}
+	}
+	suite.True(haveUpdatedEmoji)
+
+	// account should be freshly fetched
+	suite.WithinDuration(time.Now(), dbUpdatedAccount.FetchedAt, 10*time.Second)
+
+	// everything else should be the same as it was before
+	suite.EqualValues(requester.Username, dbUpdatedAccount.Username)
+	suite.EqualValues(requester.Domain, dbUpdatedAccount.Domain)
+	suite.EqualValues(requester.AvatarMediaAttachmentID, dbUpdatedAccount.AvatarMediaAttachmentID)
+	suite.EqualValues(requester.AvatarMediaAttachment, dbUpdatedAccount.AvatarMediaAttachment)
+	suite.EqualValues(requester.AvatarRemoteURL, dbUpdatedAccount.AvatarRemoteURL)
+	suite.EqualValues(requester.HeaderMediaAttachmentID, dbUpdatedAccount.HeaderMediaAttachmentID)
+	suite.EqualValues(requester.HeaderMediaAttachment, dbUpdatedAccount.HeaderMediaAttachment)
+	suite.EqualValues(requester.HeaderRemoteURL, dbUpdatedAccount.HeaderRemoteURL)
+	suite.EqualValues(requester.Note, dbUpdatedAccount.Note)
+	suite.EqualValues(requester.MemorializedAt, dbUpdatedAccount.MemorializedAt)
+	suite.EqualValues(requester.AlsoKnownAsURIs, dbUpdatedAccount.AlsoKnownAsURIs)
+	suite.EqualValues(requester.MovedToURI, dbUpdatedAccount.MovedToURI)
+	suite.EqualValues(requester.Locked, dbUpdatedAccount.Locked)
+	suite.EqualValues(requester.Discoverable, dbUpdatedAccount.Discoverable)
+	suite.EqualValues(requester.Indexable, dbUpdatedAccount.Indexable)
+	suite.EqualValues(requester.URI, dbUpdatedAccount.URI)
+	suite.EqualValues(requester.URL, dbUpdatedAccount.URL)
+	suite.EqualValues(requester.InboxURI, dbUpdatedAccount.InboxURI)
+	suite.EqualValues(requester.OutboxURI, dbUpdatedAccount.OutboxURI)
+	suite.EqualValues(requester.FollowingURI, dbUpdatedAccount.FollowingURI)
+	suite.EqualValues(requester.FollowersURI, dbUpdatedAccount.FollowersURI)
+	suite.EqualValues(requester.FeaturedCollectionURI, dbUpdatedAccount.FeaturedCollectionURI)
+	suite.EqualValues(requester.ActorType, dbUpdatedAccount.ActorType)
+	suite.EqualValues(requester.PublicKey, dbUpdatedAccount.PublicKey)
+	suite.EqualValues(requester.PublicKeyURI, dbUpdatedAccount.PublicKeyURI)
+	suite.EqualValues(requester.SensitizedAt, dbUpdatedAccount.SensitizedAt)
+	suite.EqualValues(requester.SilencedAt, dbUpdatedAccount.SilencedAt)
+	suite.EqualValues(requester.SuspendedAt, dbUpdatedAccount.SuspendedAt)
+	suite.EqualValues(requester.SuspensionOrigin, dbUpdatedAccount.SuspensionOrigin)
+}
+
+func (suite *InboxPostTestSuite) TestPostDelete() {
+	var (
+		ctx           = suite.T().Context()
+		requester     = suite.testAccounts["remote_account_1"]
+		targetAccount = suite.testAccounts["local_account_1"]
+		activityID    = requester.URI + "/some-new-activity/01FG9C441MCTW3R2W117V2PQK3"
+	)
+
+	delete := suite.newDelete(requester.URI, requester.URI, activityID)
+
+	// Delete.
+	suite.inboxPost(
+		delete,
+		requester,
+		targetAccount,
+		http.StatusAccepted,
+		`{"status":"Accepted"}`,
+		suite.signatureCheck,
+	)
+
+	if !testrig.WaitFor(func() bool {
+		// local account 2 blocked foss_satan, that block should be gone now
+		testBlock := suite.testBlocks["local_account_2_block_remote_account_1"]
+		_, err := suite.db.GetBlockByID(ctx, testBlock.ID)
+		return suite.ErrorIs(err, db.ErrNoEntries)
+	}) {
+		suite.FailNow("timed out waiting for block to be removed")
+	}
+
+	var loopErr error
+	var dbStatuses []*gtsmodel.Status
+
+	if !testrig.WaitFor(func() bool {
+		// no statuses from foss satan should be left in the database
+		dbStatuses, loopErr = suite.db.GetAccountStatuses(ctx, requester.ID, 0, false, false, "", "", false, false)
+		return len(dbStatuses) == 0 && errors.Is(loopErr, db.ErrNoEntries)
+	}) {
+		suite.FailNowf("timed out waiting for statuses to be removed: %s", testrig.Dump(dbStatuses))
+	}
+
+	// Account should be stubbified.
+	dbAccount, err := suite.db.GetAccountByID(ctx, requester.ID)
+	suite.NoError(err)
+	suite.Empty(dbAccount.Note)
+	suite.Empty(dbAccount.DisplayName)
+	suite.Empty(dbAccount.AvatarMediaAttachmentID)
+	suite.Empty(dbAccount.AvatarRemoteURL)
+	suite.Empty(dbAccount.HeaderMediaAttachmentID)
+	suite.Empty(dbAccount.HeaderRemoteURL)
+	suite.Empty(dbAccount.Fields)
+	suite.False(*dbAccount.Discoverable)
+	suite.False(*dbAccount.Indexable)
+	suite.WithinDuration(time.Now(), dbAccount.SuspendedAt, 30*time.Second)
+	suite.Equal(dbAccount.ID, dbAccount.SuspensionOrigin)
+}
+
+func (suite *InboxPostTestSuite) TestPostEmptyCreate() {
+	var (
+		requester     = suite.testAccounts["remote_account_1"]
+		targetAccount = suite.testAccounts["local_account_1"]
+	)
+
+	// Post a create with no object, this
+	// should get accepted and silently dropped
+	// as the lack of ID marks it as transient.
+	create := streams.NewActivityStreamsCreate()
+
+	suite.inboxPost(
+		create,
+		requester,
+		targetAccount,
+		http.StatusAccepted,
+		`{"status":"Accepted"}`,
+		suite.signatureCheck,
+	)
+}
+
+func (suite *InboxPostTestSuite) TestPostCreateMalformedBlock() {
+	var (
+		blockingAcc = suite.testAccounts["remote_account_1"]
+		blockedAcc  = suite.testAccounts["local_account_1"]
+		activityID  = blockingAcc.URI + "/some-new-activity/01FG9C441MCTW3R2W117V2PQK3"
+	)
+
+	block := streams.NewActivityStreamsBlock()
+
+	// set the actor property to the block-ing account's URI
+	actorProp := streams.NewActivityStreamsActorProperty()
+	actorIRI := testrig.URLMustParse(blockingAcc.URI)
+	actorProp.AppendIRI(actorIRI)
+	block.SetActivityStreamsActor(actorProp)
+
+	// set the ID property to the blocks's URI
+	idProp := streams.NewJSONLDIdProperty()
+	idProp.Set(testrig.URLMustParse(activityID))
+	block.SetJSONLDId(idProp)
+
+	// set the object property with MISSING block-ed URI.
+	objectProp := streams.NewActivityStreamsObjectProperty()
+	block.SetActivityStreamsObject(objectProp)
+
+	// set the TO property to the target account's IRI
+	toProp := streams.NewActivityStreamsToProperty()
+	toIRI := testrig.URLMustParse(blockedAcc.URI)
+	toProp.AppendIRI(toIRI)
+	block.SetActivityStreamsTo(toProp)
+
+	suite.inboxPost(
+		block,
+		blockingAcc,
+		blockedAcc,
+		http.StatusBadRequest,
+		`{"error":"Bad Request: malformed incoming activity"}`,
+		suite.signatureCheck,
+	)
+}
+
+func (suite *InboxPostTestSuite) TestPostFromBlockedAccount() {
+	var (
+		requester     = suite.testAccounts["remote_account_1"]
+		targetAccount = suite.testAccounts["local_account_2"]
+	)
+
+	// Create an update from the account.
+	accountable, err := suite.tc.AccountToAS(suite.T().Context(), requester)
+	if err != nil {
+		suite.FailNow(err.Error())
+	}
+	update, err := suite.tc.WrapAccountableInUpdate(
+		uris.UsersPath,
+		accountable,
+	)
+	if err != nil {
+		suite.FailNow(err.Error())
+	}
+
+	// Post an update from foss satan
+	// to turtle, who blocks him.
+	suite.inboxPost(
+		update,
+		requester,
+		targetAccount,
+		http.StatusForbidden,
+		`{"error":"Forbidden"}`,
+		suite.signatureCheck,
+	)
+}
+
+func (suite *InboxPostTestSuite) TestPostFromBlockedAccountToOtherAccount() {
+	var (
+		requester     = suite.testAccounts["remote_account_1"]
+		targetAccount = suite.testAccounts["local_account_1"]
+		activity      = suite.testActivities["reply_to_turtle_for_turtle"]
+		statusURI     = "http://fossbros-anonymous.io/users/foss_satan/statuses/2f1195a6-5cb0-4475-adf5-92ab9a0147fe"
+	)
+
+	// Post an reply to turtle to ZORK from remote account.
+	// Turtle blocks the remote account but is only tangentially
+	// related to this POST request. The response will indicate
+	// accepted but the post won't actually be processed.
+	suite.inboxPost(
+		activity.Activity,
+		requester,
+		targetAccount,
+		http.StatusAccepted,
+		`{"status":"Accepted"}`,
+		suite.signatureCheck,
+	)
+
+	_, err := suite.state.DB.GetStatusByURI(suite.T().Context(), statusURI)
+	suite.ErrorIs(err, db.ErrNoEntries)
+}
+
+func (suite *InboxPostTestSuite) TestPostUnauthorized() {
+	var (
+		requester     = suite.testAccounts["remote_account_1"]
+		targetAccount = suite.testAccounts["local_account_1"]
+	)
+
+	// Post an empty create.
+	create := streams.NewActivityStreamsCreate()
+
+	suite.inboxPost(
+		create,
+		requester,
+		targetAccount,
+		http.StatusUnauthorized,
+		`{"error":"Unauthorized: http request wasn't signed or http signature was invalid: (verifier)"}`,
+		// Omit signature check middleware.
+	)
+}
+
+func TestInboxPostTestSuite(t *testing.T) {
+	suite.Run(t, &InboxPostTestSuite{})
+}

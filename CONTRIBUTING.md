@@ -102,7 +102,7 @@ Now open two terminals.
 In the first terminal, run the testrig on port 8081, using the binary you just built:
 
 ```bash
-DEBUG=1 GTS_PORT=8081 ./stoots testrig start
+DEBUG=1 STOOTS_PORT=8081 ./stoots testrig start
 ```
 
 Then start the bundler, which will run on port 8080, and proxy requests to the testrig instance where needed.
@@ -271,25 +271,25 @@ Note the following constraints:
 
 By default the standalone testrig uses an in-memory SQLite database, which is filled with test data when starting up, and is cleared when shutting down, but you can tweak this (and a few other settings) with environment variables:
 
-- `GTS_LOG_LEVEL` - you can set this to `trace` if you want to see all DB queries.
-- `GTS_TESTRIG_SKIP_DB_SETUP` - set this to any value to skip the creation of tables and population of test data when the testrig starts.
-- `GTS_TESTRIG_SKIP_DB_TEARDOWN` - set this to any value to skip the deletion of tables and test data when the testrig stops.
-- `GTS_STORAGE_BACKEND` - this uses in-memory storage by default, but you can set this to `s3` to use a locally-running Minio etc for testing.
-- `GTS_DB_TYPE` - you can change this to `postgres` to test against a locally-running Postgres intance.
-- `GTS_DB_ADDRESS` - this is set to `:memory:` by default. You can change this to use an sqlite.db file somewhere, or set it to a Postgres address.
-- `GTS_DB_PORT`, `GTS_DB_USER`, `GTS_DB_PASSWORD`, `GTS_DB_DATABASE`, `GTS_DB_TLS_MODE`, `GTS_DB_TLS_CA_CERT` - you can set these if you change `GTS_DB_ADDRESS` to `postgres` and don't use `GTS_DB_POSTGRES_CONNECTION_STRING`.
-- `GTS_DB_POSTGRES_CONNECTION_STRING` - use this to provide a Postgres connection string if you don't want to set all the db env variables mentioned in the previous point.
+- `STOOTS_LOG_LEVEL` - you can set this to `trace` if you want to see all DB queries.
+- `STOOTS_TESTRIG_SKIP_DB_SETUP` - set this to any value to skip the creation of tables and population of test data when the testrig starts.
+- `STOOTS_TESTRIG_SKIP_DB_TEARDOWN` - set this to any value to skip the deletion of tables and test data when the testrig stops.
+- `STOOTS_STORAGE_BACKEND` - this uses in-memory storage by default, but you can set this to `s3` to use a locally-running Minio etc for testing.
+- `STOOTS_DB_TYPE` - you can change this to `postgres` to test against a locally-running Postgres intance.
+- `STOOTS_DB_ADDRESS` - this is set to `:memory:` by default. You can change this to use an sqlite.db file somewhere, or set it to a Postgres address.
+- `STOOTS_DB_PORT`, `STOOTS_DB_USER`, `STOOTS_DB_PASSWORD`, `STOOTS_DB_DATABASE`, `STOOTS_DB_TLS_MODE`, `STOOTS_DB_TLS_CA_CERT` - you can set these if you change `STOOTS_DB_ADDRESS` to `postgres` and don't use `STOOTS_DB_POSTGRES_CONNECTION_STRING`.
+- `STOOTS_DB_POSTGRES_CONNECTION_STRING` - use this to provide a Postgres connection string if you don't want to set all the db env variables mentioned in the previous point.
 
 Using these variables you can also (albeit awkwardly) test migrations from one schema to another.
 
 For example, to test SQLite migrations:
 
 1. Switch to main branch.
-2. Build the debug binary, and then start the testrig with `DEBUG=1 GTS_LOG_LEVEL=trace GTS_DB_ADDRESS=./sqlite.test.db GTS_TESTRIG_SKIP_DB_TEARDOWN=1 ./stoots testrig start`. This instructs the testrig to use trace logging, use an actual file for the SQLite db, and to skip tearing it down when finished.
+2. Build the debug binary, and then start the testrig with `DEBUG=1 STOOTS_LOG_LEVEL=trace STOOTS_DB_ADDRESS=./sqlite.test.db STOOTS_TESTRIG_SKIP_DB_TEARDOWN=1 ./stoots testrig start`. This instructs the testrig to use trace logging, use an actual file for the SQLite db, and to skip tearing it down when finished.
 3. Stop the testrig.
 4. The file `sqlite.test.db` now contains the schema and test models from the main branch.
 5. Switch to the branch with the migration you want to test.
-6. Build the debug binary, and then start the testrig with `DEBUG=1 GTS_LOG_LEVEL=trace GTS_DB_ADDRESS=./sqlite.test.db GTS_TESTRIG_SKIP_DB_SETUP=1 ./stoots testrig start`. This instructs the testrig to use trace logging, and to use the already-populated sqlite.test.db file.
+6. Build the debug binary, and then start the testrig with `DEBUG=1 STOOTS_LOG_LEVEL=trace STOOTS_DB_ADDRESS=./sqlite.test.db STOOTS_TESTRIG_SKIP_DB_SETUP=1 ./stoots testrig start`. This instructs the testrig to use trace logging, and to use the already-populated sqlite.test.db file.
 7. You should see logging for migrations.
 
 #### Running automated tests
@@ -309,7 +309,7 @@ go test ./...
 If you want to run tests against a Postgres database on localhost, run:
 
 ```bash
-GTS_DB_TYPE="postgres" GTS_DB_ADDRESS="localhost" go test -p 1 ./...
+STOOTS_DB_TYPE="postgres" STOOTS_DB_ADDRESS="localhost" go test -p 1 ./...
 ```
 
 In the above command, it is assumed you are using the default Postgres password of `postgres`.
@@ -328,8 +328,8 @@ By using the support for loading TLS files from disk it is possible to have two 
 
 You'll need to set the following configuration options:
 
-- `GTS_TLS_CERTIFICATE_CHAIN`: poiting to a PEM-encoded certificate chain including the public certificate.
-- `GTS_TLS_CERTIFICATE_KEY`: pointing to a PEM-encoded private key.
+- `STOOTS_TLS_CERTIFICATE_CHAIN`: poiting to a PEM-encoded certificate chain including the public certificate.
+- `STOOTS_TLS_CERTIFICATE_KEY`: pointing to a PEM-encoded private key.
 
 Additionally, for the Go HTTP client to recognise certificates issued by a custom CA as valid, you'll need to set one of:
 
@@ -358,6 +358,10 @@ You shouldn't need to install go-swagger to run this command, as it's already in
 
 The workflows are in `.github/workflows`: `ci.yml` runs the tests and the web bundle on every push to `test` and every pull request, `release.yml` publishes from `staging` and `main`, and `docs.yml` publishes the docs site.
 
+`ci.yml` splits the Go tests across 8 shards that run side by side, and a newer push cancels the run it replaces. `.github/ci/test-shard.sh` picks each shard's packages, balancing them by how long their tests took (`.github/ci/test-timings.txt`). A new package is tested straight away and counts as 30 seconds until the timings are refreshed. If one shard gets much slower than the rest, refresh the timings from a recent run with `.github/ci/timings.sh <run id>`.
+
+`release.yml` doesn't rerun the tests when CI has already passed for exactly the same files. Merging `test` → `staging` → `main` makes new commits but keeps the same files, so the tests the pull request ran still count.
+
 ## Other Useful Stuff
 
 Various bits and bobs.
@@ -382,12 +386,12 @@ In a separate terminal window, execute a command inside the running container to
 docker exec -it --user postgres postgres psql -X -f /db_dump postgres
 ```
 
-With the Postgres container still running, run Stoots and point it towards the container. Use the appropriate `GTS_HOST` (and `GTS_ACCOUNT_DOMAIN`) values for the instance you dumped:
+With the Postgres container still running, run Stoots and point it towards the container. Use the appropriate `STOOTS_HOST` (and `STOOTS_ACCOUNT_DOMAIN`) values for the instance you dumped:
   
   ```bash
-  GTS_HOST=example.org \
-  GTS_DB_TYPE=postgres \
-  GTS_DB_POSTGRES_CONNECTION_STRING=postgres://postgres:postgres@localhost:5432/postgres \
+  STOOTS_HOST=example.org \
+  STOOTS_DB_TYPE=postgres \
+  STOOTS_DB_POSTGRES_CONNECTION_STRING=postgres://postgres:postgres@localhost:5432/postgres \
   ./stoots migrations run
   ```
 

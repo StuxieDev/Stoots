@@ -11,9 +11,7 @@ const (
 	ptrlen = sqlite3_wrap.PtrLen
 )
 
-type (
-	ptr_t = sqlite3_wrap.Ptr_t
-)
+type ptr_t = sqlite3_wrap.Ptr_t
 
 // https://sqlite.org/rescode.html
 type _ErrorCode uint32
@@ -42,6 +40,7 @@ const (
 	_IOERR_UNLOCK            _ErrorCode = sqlite3_wrap.IOERR_UNLOCK
 	_IOERR_RDLOCK            _ErrorCode = sqlite3_wrap.IOERR_RDLOCK
 	_IOERR_DELETE            _ErrorCode = sqlite3_wrap.IOERR_DELETE
+	_IOERR_NOMEM             _ErrorCode = sqlite3_wrap.IOERR_NOMEM
 	_IOERR_ACCESS            _ErrorCode = sqlite3_wrap.IOERR_ACCESS
 	_IOERR_CHECKRESERVEDLOCK _ErrorCode = sqlite3_wrap.IOERR_CHECKRESERVEDLOCK
 	_IOERR_LOCK              _ErrorCode = sqlite3_wrap.IOERR_LOCK
@@ -52,6 +51,7 @@ const (
 	_IOERR_SHMMAP            _ErrorCode = sqlite3_wrap.IOERR_SHMMAP
 	_IOERR_SEEK              _ErrorCode = sqlite3_wrap.IOERR_SEEK
 	_IOERR_DELETE_NOENT      _ErrorCode = sqlite3_wrap.IOERR_DELETE_NOENT
+	_IOERR_MMAP              _ErrorCode = sqlite3_wrap.IOERR_MMAP
 	_IOERR_GETTEMPPATH       _ErrorCode = sqlite3_wrap.IOERR_GETTEMPPATH
 	_IOERR_BEGIN_ATOMIC      _ErrorCode = sqlite3_wrap.IOERR_BEGIN_ATOMIC
 	_IOERR_COMMIT_ATOMIC     _ErrorCode = sqlite3_wrap.IOERR_COMMIT_ATOMIC
@@ -236,7 +236,6 @@ const (
 	_FCNTL_EXTERNAL_READER       _FcntlOpcode = 40
 	_FCNTL_CKSM_FILE             _FcntlOpcode = 41
 	_FCNTL_RESET_CACHE           _FcntlOpcode = 42
-	_FCNTL_NULL_IO               _FcntlOpcode = 43
 	_FCNTL_BLOCK_ON_CONNECT      _FcntlOpcode = 44
 	_FCNTL_FILESTAT              _FcntlOpcode = 45
 )
@@ -253,4 +252,6 @@ const (
 	_SHM_NLOCK = 8
 	_SHM_BASE  = (22 + _SHM_NLOCK) * 4
 	_SHM_DMS   = _SHM_BASE + _SHM_NLOCK
+	_SHM_IOLK  = _SHM_DMS + 1
+	_SHM_NIOLK = 7
 )

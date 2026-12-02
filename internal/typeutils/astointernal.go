@@ -22,14 +22,17 @@ import (
 	"context"
 	"errors"
 	"net/url"
+	"slices"
 	"time"
 
 	"code.superseriousbusiness.org/gopkg/log"
+	"code.superseriousbusiness.org/gopkg/xslices"
 	"code.superseriousbusiness.org/gotosocial/internal/ap"
 	"code.superseriousbusiness.org/gotosocial/internal/config"
 	"code.superseriousbusiness.org/gotosocial/internal/db"
 	"code.superseriousbusiness.org/gotosocial/internal/gtserror"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
+	"code.superseriousbusiness.org/gotosocial/internal/text"
 	"code.superseriousbusiness.org/gotosocial/internal/uris"
 	"code.superseriousbusiness.org/gotosocial/internal/util"
 	"github.com/miekg/dns"
@@ -202,7 +205,8 @@ func (c *Converter) ASRepresentationToAccount(
 		acct.FollowersURI = followersURI.String()
 	}
 
-	// Extract a FeaturedURI, but only trust if equal to / subdomain of account's domain.
+	// Extract a FeaturedURI, but only trust
+	// if equal to / subdomain of account's domain.
 	if featuredURI := ap.GetFeatured(accountable); // nocollapse
 	featuredURI != nil && dns.CompareDomainName(acct.Domain, featuredURI.Host) >= 2 {
 		acct.FeaturedCollectionURI = featuredURI.String()
@@ -217,18 +221,15 @@ func (c *Converter) ASRepresentationToAccount(
 		acct.MovedToURI = movedToURI.String()
 	}
 
+	// Convert also-known-as URIs to slice of strings.
 	alsoKnownAsURIs := ap.GetAlsoKnownAs(accountable)
-	for i, uri := range alsoKnownAsURIs {
-		// Don't store more than
-		// 20 AKA URIs for remotes,
-		// to prevent people playing
-		// silly buggers.
-		if i >= 20 {
-			break
-		}
+	if len(alsoKnownAsURIs) > 20 {
 
-		acct.AlsoKnownAsURIs = append(acct.AlsoKnownAsURIs, uri.String())
+		// Limit URI len to 20 to prevent abuse.
+		alsoKnownAsURIs = alsoKnownAsURIs[:20]
 	}
+	acct.AlsoKnownAsURIs = xslices.Gather(nil,
+		alsoKnownAsURIs, (*url.URL).String)
 
 	// Extract account public key and verify ownership to account.
 	pkey, pkeyURL, pkeyOwnerID, err := ap.ExtractPubKeyFromActor(accountable)
@@ -268,11 +269,15 @@ func (c *Converter) ASStatusToStatus(ctx context.Context, statusable ap.Statusab
 	var status gtsmodel.Status
 	status.URI = uri
 
+	// ActivityStreamsType
+	status.ActivityStreamsType = statusable.GetTypeName()
+
 	// status.URL
 	//
 	// Web URL of this status (optional).
-	if url := ap.ExtractURLForURI(statusable, uriObj); url != nil {
-		status.URL = url.String()
+	statusURL := ap.ExtractURLForURI(statusable, uriObj)
+	if statusURL != nil {
+		status.URL = statusURL.String()
 	}
 
 	// status.Content
@@ -281,7 +286,7 @@ func (c *Converter) ASStatusToStatus(ctx context.Context, statusable ap.Statusab
 	// Many implementations set both content
 	// and contentMap; we can use these to
 	// infer the language of the status.
-	status.Content, status.Language = ContentToContentLanguage(
+	status.Content, status.Language = text.ContentToContentLanguage(
 		ctx,
 		ap.ExtractContent(statusable),
 	)
@@ -289,9 +294,66 @@ func (c *Converter) ASStatusToStatus(ctx context.Context, statusable ap.Statusab
 	// status.Attachments
 	//
 	// Media attachments for later dereferencing.
-	status.Attachments, err = ap.ExtractAttachments(statusable)
+	status.Attachments, err = ap.ExtractMediaAttachments(statusable)
 	if err != nil {
-		log.Warnf(ctx, "error(s) extracting attachments for %s: %v", uri, err)
+		log.Warnf(ctx, "error(s) extracting media attachments for %s: %v", uri, err)
+	}
+
+	// status.Links
+	//
+	// Extract in-body links from status `content` property.
+	inBodyLinks, err := text.ParseLinksFromContent(status.Content)
+	if err != nil {
+		log.Warnf(ctx, "error(s) extracting links from content for %s: %v", uri, err)
+	}
+
+	// Extract attached links from `attachment` property.
+	attachedLinks, err := ap.ExtractLinksFromAttachment(statusable)
+	if err != nil {
+		log.Warnf(ctx, "error(s) extracting link attachments for %s: %v", uri, err)
+	}
+
+	// Deduplicate and set link attachments.
+	seenLinks := make(map[string]struct{})
+	for _, link := range append(inBodyLinks, attachedLinks...) { // nolint:gocritic
+		key := link.Key()
+		_, seenLink := seenLinks[key]
+		if !seenLink {
+			// Mark link as seen
+			// and append to status.
+			seenLinks[key] = struct{}{}
+			status.Links = append(status.Links, link)
+		}
+	}
+
+	// If this is a Video with a URL and no media attachments,
+	// prepend a link to the video URL to the slice of links.
+	//
+	// The reason we prepend is so that this (in future) will be
+	// the first link that the OpenGraph preview card points to.
+	//
+	// This is useful for things like Peertube, which doesn't
+	// include a link to the video in the body or attachments.
+	if status.ActivityStreamsType == ap.ObjectVideo &&
+		statusURL != nil && len(status.Attachments) == 0 {
+
+		link := &gtsmodel.Link{
+			URL:       status.URL,
+			URLParsed: statusURL,
+			// This link was not in the
+			// body and we want it to be
+			// serialized via the API
+			// so set attached to true.
+			Attached: true,
+		}
+
+		// Only include link if it's not
+		// already in the body or attachments.
+		key := link.Key()
+		_, seenLink := seenLinks[key]
+		if !seenLink {
+			status.Links = slices.Insert(status.Links, 0, link)
+		}
 	}
 
 	// status.Poll
@@ -467,9 +529,6 @@ func (c *Converter) ASStatusToStatus(ctx context.Context, statusable ap.Statusab
 	// status.Sensitive
 	sensitive := ap.ExtractSensitive(statusable)
 	status.Flags.SetSensitive(sensitive)
-
-	// ActivityStreamsType
-	status.ActivityStreamsType = statusable.GetTypeName()
 
 	return &status, nil
 }
@@ -761,7 +820,7 @@ func (c *Converter) ASFlagToReport(ctx context.Context, flaggable ap.Flaggable) 
 			// to us, just ignore it
 			continue
 
-		case uris.IsUserPath(object):
+		case uris.IsActorPath(object):
 			if targetAccURI != nil {
 				err := gtserror.Newf("multiple target account uris for %s", uri)
 				return nil, gtserror.SetMalformed(err)
@@ -856,16 +915,16 @@ func (c *Converter) getASActorAccount(ctx context.Context, with ap.WithActor) (*
 	return account, nil
 }
 
-func (c *Converter) getASAttributedToAccount(ctx context.Context, with ap.WithAttributedTo) (*gtsmodel.Account, error) {
-	attribTo, err := ap.GetOneAttributedTo(with)
+func (c *Converter) getASAttributedToAccount(ctx context.Context, statusable ap.Statusable) (*gtsmodel.Account, error) {
+	actor, err := ap.ExtractStatusableAttributedToActor(statusable)
 	if err != nil {
 		return nil, gtserror.SetMalformed(err)
 	}
 
-	// Check for account in database with extracted attributedTo URI.
-	account, err := c.state.DB.GetAccountByURI(ctx, attribTo.String())
+	// Check for account in database with extracted URI.
+	account, err := c.state.DB.GetAccountByURI(ctx, actor.String())
 	if err != nil {
-		return nil, gtserror.Newf("error getting actor account from database: %w", err)
+		return nil, gtserror.Newf("error getting attributedTo account from database: %w", err)
 	}
 
 	return account, nil

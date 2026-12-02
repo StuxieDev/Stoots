@@ -18,6 +18,7 @@
 package config
 
 import (
+	"net/netip"
 	"time"
 
 	"code.superseriousbusiness.org/gotosocial/internal/language"
@@ -40,21 +41,32 @@ var Defaults = Configuration{
 	Protocol:           "https",
 	BindAddress:        "0.0.0.0",
 	Port:               8080,
-	TrustedProxies:     []string{"127.0.0.1/32", "::1"}, // localhost
+	TrustedProxies: []netip.Prefix{
+		MustParsePrefix("127.0.0.1/32"),
+		MustParsePrefix("::1"),
+	}, // localhost
 
-	DbType:                   "",
-	DbAddress:                "",
-	DbPort:                   5432,
-	DbUser:                   "",
-	DbPassword:               "",
-	DbDatabase:               "gotosocial",
-	DbTLSMode:                "disable",
-	DbTLSCACert:              "",
-	DbMaxOpenConnsMultiplier: 8,
-	DbSqliteJournalMode:      "WAL",
-	DbSqliteSynchronous:      "NORMAL",
-	DbSqliteCacheSize:        8 * bytesize.MiB,
-	DbSqliteBusyTimeout:      time.Minute * 30,
+	Database: DatabaseConfiguration{
+		Type:                   "",
+		Address:                "",
+		MaxOpenConnsMultiplier: 8,
+
+		Postgres: PostgresConfiguration{
+			Port:      5432,
+			User:      "",
+			Password:  "",
+			Database:  "gotosocial",
+			TLSMode:   "disable",
+			TLSCACert: "",
+		},
+
+		SQLite: SQLiteConfiguration{
+			JournalMode: "WAL",
+			Synchronous: "NORMAL",
+			CacheSize:   8 * bytesize.MiB,
+			BusyTimeout: time.Minute * 30,
+		},
+	},
 
 	WebTemplateBaseDir: "./web/template/",
 	WebAssetBaseDir:    "./web/assets/",
@@ -137,9 +149,11 @@ var Defaults = Configuration{
 	TracingEnabled: false,
 	MetricsEnabled: false,
 
-	SyslogEnabled:  false,
-	SyslogProtocol: "udp",
-	SyslogAddress:  "localhost:514",
+	SyslogEnabled:   false,
+	SyslogProtocol:  "udp",
+	SyslogAddress:   "localhost:514",
+	SyslogMirror:    true,
+	SyslogMsgLength: 2048,
 
 	Advanced: AdvancedConfig{
 		SenderMultiplier: 2, // 2 senders per CPU
@@ -172,14 +186,16 @@ var Defaults = Configuration{
 		S3ObjectInfo: 0,
 
 		// Timeline lengths.
-		HomeTimelineSize: 800,
-		ListTimelineSize: 800,
-		TagTimelineSize:  400,
+		HomeTimelineSize:         800,
+		ListTimelineSize:         800,
+		TagTimelineSize:          400,
+		NotificationTimelineSize: 200,
 
 		// Timeline trim eviction timeouts.
-		HomeTimelineTimeout: 6 * time.Hour,
-		ListTimelineTimeout: 2 * time.Hour,
-		TagTimelineTimeout:  10 * time.Minute,
+		HomeTimelineTimeout:         6 * time.Hour,
+		ListTimelineTimeout:         2 * time.Hour,
+		TagTimelineTimeout:          10 * time.Minute,
+		NotificationTimelineTimeout: 6 * time.Hour,
 
 		// Rough memory target that the total
 		// size of all State.Caches will attempt
@@ -231,6 +247,7 @@ var Defaults = Configuration{
 		InstanceMemRatio:                     1,
 		InteractionRequestMemRatio:           1,
 		ListMemRatio:                         1,
+		LinkMemRatio:                         0.2,
 		ListIDsMemRatio:                      2,
 		ListedIDsMemRatio:                    2,
 		MarkerMemRatio:                       0.5,
@@ -242,6 +259,7 @@ var Defaults = Configuration{
 		PollVoteMemRatio:                     2,
 		PollVoteIDsMemRatio:                  2,
 		ReportMemRatio:                       1,
+		RelayActorMemRatio:                   0.1,
 		RelayMatcherMemRatio:                 0.1,
 		RelayPushMemRatio:                    0.1,
 		RelayPushIDsMemRatio:                 0.1,
@@ -292,8 +310,8 @@ var Defaults = Configuration{
 	},
 
 	HTTPClient: HTTPClientConfiguration{
-		AllowIPs:              make([]string, 0),
-		BlockIPs:              make([]string, 0),
+		AllowIPs:              make([]netip.Prefix, 0),
+		BlockIPs:              make([]netip.Prefix, 0),
 		Timeout:               time.Minute,
 		TLSInsecureSkipVerify: false,
 		InsecureOutgoing:      false,
