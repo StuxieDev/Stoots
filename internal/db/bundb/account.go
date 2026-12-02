@@ -560,7 +560,7 @@ func (a *accountDB) GetAccounts(
 	if limit > 0 {
 		// Limit amount of
 		// accounts returned.
-		q = q.Limit(limit)
+		q = q.Limit(int64(limit))
 	}
 
 	if order == paging.OrderAscending {
@@ -725,7 +725,8 @@ func (a *accountDB) PopulateAccount(ctx context.Context, account *gtsmodel.Accou
 		}
 	}
 
-	if account.IsLocal() && account.Settings == nil && !account.IsInstance() {
+	// Only local non-relay, non-instance accounts can have settings.
+	if account.Settings == nil && account.IsLocalUserAccount() {
 		// Account settings not set, fetch from db.
 		account.Settings, err = a.state.DB.GetAccountSettings(
 			ctx, // these are already barebones
@@ -855,6 +856,12 @@ func (a *accountDB) GetAccountCustomCSSByUsername(ctx context.Context, username 
 	account, err := a.GetAccountByUsernameDomain(ctx, username, "")
 	if err != nil {
 		return "", err
+	}
+
+	// Accounts that aren't local user
+	// accounts can't have custom CSS.
+	if !account.IsLocalUserAccount() {
+		return "", nil
 	}
 
 	// Ensure settings populated, in case
@@ -1061,7 +1068,7 @@ func (a *accountDB) GetAccountStatuses(
 
 	if limit > 0 {
 		// limit amount of statuses returned
-		q = q.Limit(limit)
+		q = q.Limit(int64(limit))
 	}
 
 	if frontToBack {
@@ -1199,7 +1206,7 @@ func (a *accountDB) GetAccountWebStatuses(
 	mediaOnly bool,
 	includeBoosts bool,
 ) ([]*gtsmodel.Status, error) {
-	if account.Username == config.GetHost() {
+	if account.IsInstance() {
 		// Instance account
 		// doesn't post statuses.
 		return nil, nil
@@ -1555,10 +1562,10 @@ func (a *accountDB) RegenerateAccountStats(ctx context.Context, account *gtsmode
 		return err
 	}
 
-	stats.FollowRequestsCount = util.Ptr(followRequestCount)
-	stats.FollowingCount = util.Ptr(followCount)
-	stats.FollowersCount = util.Ptr(followerCount)
-	stats.StatusesPinnedCount = util.Ptr(pinnedCount)
+	stats.FollowRequestsCount = util.Ptr(int(followRequestCount))
+	stats.FollowingCount = util.Ptr(int(followCount))
+	stats.FollowersCount = util.Ptr(int(followerCount))
+	stats.StatusesPinnedCount = util.Ptr(int(pinnedCount))
 
 	// Populate remaining stats struct fields.
 	// This can be done inside a transaction.
@@ -1594,7 +1601,7 @@ func (a *accountDB) RegenerateAccountStats(ctx context.Context, account *gtsmode
 		}
 
 		stats.LastStatusAt = lastStatusAt
-		stats.StatusesCount = &statusesCount
+		stats.StatusesCount = util.Ptr(int(statusesCount))
 
 		return nil
 	}); err != nil {

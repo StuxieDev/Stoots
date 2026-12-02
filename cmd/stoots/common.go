@@ -20,6 +20,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"code.superseriousbusiness.org/gopkg/log"
 	"code.superseriousbusiness.org/gotosocial/cmd/stoots/action"
@@ -60,7 +61,7 @@ func preRun(a preRunArgs) error {
 		return fmt.Errorf("error loading config file: %w", err)
 	}
 
-	// Servers moving from Stoots keep their old data paths.
+	// Servers moving from GoToSocial keep their old data paths.
 	config.UseLegacyPaths()
 
 	if !a.skipValidation {
@@ -93,6 +94,8 @@ func run(ctx context.Context, action action.GTSAction) error {
 		if err := gtslog.EnableSyslog(
 			config.GetSyslogProtocol(),
 			config.GetSyslogAddress(),
+			config.GetSyslogMsgLength(),
+			config.GetSyslogMirror(),
 		); err != nil {
 			return fmt.Errorf("error enabling syslogging: %w", err)
 		}
@@ -100,6 +103,10 @@ func run(ctx context.Context, action action.GTSAction) error {
 
 	for _, p := range config.LegacyPathsUsed() {
 		log.Infof(ctx, "using GoToSocial's old default location: %s", p)
+	}
+
+	if used := config.LegacyEnvUsed(); len(used) > 0 {
+		log.Infof(ctx, "GoToSocial's GTS_ environment variables still work, but STOOTS_ is the new prefix; rename these when convenient: %s", strings.Join(used, ", "))
 	}
 
 	return action(ctx)

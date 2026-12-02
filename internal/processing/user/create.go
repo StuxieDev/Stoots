@@ -59,7 +59,7 @@ func (p *Processor) Create(
 			return nil, gtserror.NewErrorInternalError(err)
 		}
 
-		if newUsersCount >= usersPerDay {
+		if newUsersCount >= int64(usersPerDay) {
 			err := fmt.Errorf("this instance has hit its limit of new sign-ups for today (%d); you can try again tomorrow", usersPerDay)
 			return nil, gtserror.NewErrorUnprocessableEntity(err, err.Error())
 		}
@@ -74,7 +74,7 @@ func (p *Processor) Create(
 			return nil, gtserror.NewErrorInternalError(err)
 		}
 
-		if backlogLen >= regBacklog {
+		if backlogLen >= int64(regBacklog) {
 			err := fmt.Errorf(
 				"this instance's sign-up backlog is currently full (%d sign-ups pending approval); "+
 					"you must wait until some pending sign-ups are handled by the admin(s)", regBacklog,
@@ -103,13 +103,15 @@ func (p *Processor) Create(
 		return nil, gtserror.NewErrorConflict(err, err.Error())
 	}
 
-	// Only store reason if one is required.
+	// Only store reason if
+	// one is required.
 	var reason string
 	if config.GetAccountsReasonRequired() {
 		reason = form.Reason
 	}
 
-	// Use instance app if no app provided.
+	// Use instance app
+	// if no app provided.
 	if app == nil {
 		app, err = p.state.DB.GetInstanceApplication(ctx)
 		if err != nil {

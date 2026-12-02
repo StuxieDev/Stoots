@@ -39,15 +39,15 @@ Now, download the latest Stoots release archive corresponding to the operating s
 For example, to download a version for running on 64-bit Linux:
 
 ```bash
-GTS_VERSION=X.Y.Z # replace this
-GTS_TARGET=linux_amd64
-wget https://github.com/StuxieDev/Stoots/releases/download/v${GTS_VERSION}/stoots_${GTS_VERSION}_${GTS_TARGET}.tar.gz
+STOOTS_VERSION=X.Y.Z # replace this
+STOOTS_TARGET=linux_amd64
+wget https://github.com/StuxieDev/Stoots/releases/download/v${STOOTS_VERSION}/stoots_${STOOTS_VERSION}_${STOOTS_TARGET}.tar.gz
 ```
 
 Then extract it:
 
 ```bash
-tar -xzf stoots_${GTS_VERSION}_${GTS_TARGET}.tar.gz
+tar -xzf stoots_${STOOTS_VERSION}_${STOOTS_TARGET}.tar.gz
 ```
 
 This will put the `stoots` binary in your current directory, in addition to the `web` folder, which contains assets for the web frontend, and an `example` folder, which contains a sample configuration file.

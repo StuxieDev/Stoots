@@ -33,7 +33,7 @@ import (
 type StatusFilterTestSuite struct {
 	suite.Suite
 
-	state     state.State
+	state     *state.State
 	filter    *status.Filter
 	converter *typeutils.Converter
 
@@ -43,17 +43,17 @@ type StatusFilterTestSuite struct {
 }
 
 func (suite *StatusFilterTestSuite) SetupTest() {
-	suite.state.Caches.Init()
+	suite.state = new(state.State)
 
 	testrig.InitTestConfig()
 	testrig.InitTestLog()
 
-	db := testrig.NewTestDB(&suite.state)
+	db := testrig.NewTestDB(suite.state)
 	suite.state.DB = db
 
-	suite.filter = status.NewFilter(&suite.state)
+	suite.filter = status.NewFilter(suite.state)
 
-	suite.converter = typeutils.NewConverter(&suite.state)
+	suite.converter = typeutils.NewConverter(suite.state)
 
 	suite.testAccounts = testrig.NewTestAccounts()
 	suite.testFilters = testrig.NewTestFilters()
@@ -64,7 +64,7 @@ func (suite *StatusFilterTestSuite) SetupTest() {
 
 func (suite *StatusFilterTestSuite) TearDownTest() {
 	testrig.StandardDBTeardown(suite.state.DB)
-	testrig.StopWorkers(&suite.state)
+	testrig.StopWorkers(suite.state)
 }
 
 func (suite *StatusFilterTestSuite) TestHideFilteredStatus() {
@@ -216,7 +216,6 @@ func (suite *StatusFilterTestSuite) TestDomainLimitFilteredStatus() {
 	follow := &gtsmodel.Follow{
 		ID:              "01K4STEH5NWAXBZ4TFNGQQQ984",
 		CreatedAt:       testrig.TimeMustParse("2022-05-14T13:21:09+02:00"),
-		UpdatedAt:       testrig.TimeMustParse("2022-05-14T13:21:09+02:00"),
 		AccountID:       "01F8MH1H7YV1Z7D2C8K2730QBF",
 		TargetAccountID: "01F8MH5ZK5VRH73AKHQM6Y9VNX",
 		URI:             "http://localhost:8080/users/the_mighty_zork/follow/01G1TK3PQKFW1BQZ9WVYRTFECK",

@@ -19,8 +19,6 @@ package bundb
 
 import (
 	"context"
-	"crypto/rand"
-	"crypto/rsa"
 	"errors"
 	"fmt"
 	"net/mail"
@@ -41,9 +39,6 @@ import (
 	"github.com/uptrace/bun"
 	"golang.org/x/crypto/bcrypt"
 )
-
-// generate RSA keys of this length
-const rsaKeyBits = 2048
 
 type adminDB struct {
 	db    *bun.DB
@@ -106,12 +101,14 @@ func (a *adminDB) NewSignup(ctx context.Context, newSignup gtsmodel.NewSignup) (
 	// If we didn't yet have an account
 	// with this username, create one now.
 	if account == nil {
-		uris := uris.GenerateURIsForAccount(newSignup.Username)
+		uris := uris.GenerateActorURIs(
+			uris.UsersPath,
+			newSignup.Username,
+		)
 		accountID := id.NewRandomULID()
 
-		privKey, err := rsa.GenerateKey(rand.Reader, rsaKeyBits)
+		privKey, pubKey, err := util.NewActorRSA()
 		if err != nil {
-			err := gtserror.Newf("error creating new rsa private key: %w", err)
 			return nil, err
 		}
 
@@ -119,8 +116,8 @@ func (a *adminDB) NewSignup(ctx context.Context, newSignup gtsmodel.NewSignup) (
 			ID:                           accountID,
 			Username:                     newSignup.Username,
 			DisplayName:                  newSignup.Username,
-			URI:                          uris.UserURI,
-			URL:                          uris.UserURL,
+			URI:                          uris.ActorURI,
+			URL:                          uris.ActorURL,
 			InboxURI:                     uris.InboxURI,
 			OutboxURI:                    uris.OutboxURI,
 			FollowingURI:                 uris.FollowingURI,
@@ -128,7 +125,7 @@ func (a *adminDB) NewSignup(ctx context.Context, newSignup gtsmodel.NewSignup) (
 			FeaturedCollectionURI:        uris.FeaturedCollectionURI,
 			ActorType:                    gtsmodel.AccountActorTypePerson,
 			PrivateKey:                   privKey,
-			PublicKey:                    &privKey.PublicKey,
+			PublicKey:                    pubKey,
 			PublicKeyURI:                 uris.PublicKeyURI,
 			HidesCcPublicFromUnauthedWeb: util.Ptr(true), // GtS default to hide unlisted.
 		}
@@ -277,23 +274,26 @@ func (a *adminDB) CreateInstanceAccount(ctx context.Context) error {
 		return nil
 	}
 
-	key, err := rsa.GenerateKey(rand.Reader, rsaKeyBits)
+	privKey, pubKey, err := util.NewActorRSA()
 	if err != nil {
-		log.Errorf(ctx, "error creating new rsa key: %s", err)
+		err := gtserror.Newf("error creating new rsa private key: %w", err)
 		return err
 	}
 
-	newAccountURIs := uris.GenerateURIsForAccount(username)
+	newAccountURIs := uris.GenerateActorURIs(
+		uris.UsersPath,
+		username,
+	)
 	acct := &gtsmodel.Account{
 		ID:                    id.NewRandomULID(),
 		Username:              username,
 		DisplayName:           username,
-		URL:                   newAccountURIs.UserURL,
-		PrivateKey:            key,
-		PublicKey:             &key.PublicKey,
+		URL:                   newAccountURIs.ActorURL,
+		PrivateKey:            privKey,
+		PublicKey:             pubKey,
 		PublicKeyURI:          newAccountURIs.PublicKeyURI,
 		ActorType:             gtsmodel.AccountActorTypeApplication,
-		URI:                   newAccountURIs.UserURI,
+		URI:                   newAccountURIs.ActorURI,
 		InboxURI:              newAccountURIs.InboxURI,
 		OutboxURI:             newAccountURIs.OutboxURI,
 		FollowersURI:          newAccountURIs.FollowersURI,
@@ -387,7 +387,7 @@ func (a *adminDB) GetInstanceApplication(ctx context.Context) (*gtsmodel.Applica
 	return app, nil
 }
 
-func (a *adminDB) CountApprovedSignupsSince(ctx context.Context, since time.Time) (int, error) {
+func (a *adminDB) CountApprovedSignupsSince(ctx context.Context, since time.Time) (int64, error) {
 	return a.db.
 		NewSelect().
 		TableExpr("? AS ?", bun.Ident("users"), bun.Ident("user")).
@@ -396,7 +396,7 @@ func (a *adminDB) CountApprovedSignupsSince(ctx context.Context, since time.Time
 		Count(ctx)
 }
 
-func (a *adminDB) CountUnhandledSignups(ctx context.Context) (int, error) {
+func (a *adminDB) CountUnhandledSignups(ctx context.Context) (int64, error) {
 	return a.db.
 		NewSelect().
 		TableExpr("? AS ?", bun.Ident("users"), bun.Ident("user")).

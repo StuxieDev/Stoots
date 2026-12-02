@@ -31,7 +31,6 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/gtserror"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 	"code.superseriousbusiness.org/gotosocial/internal/stream"
-	"code.superseriousbusiness.org/gotosocial/internal/util"
 )
 
 // TimelineAndNotifyStatus handles streaming a create event for the given status model to HOME, LIST, LOCAL
@@ -395,10 +394,17 @@ func (s *Surfacer) timelineAndNotifyStatusForFollowers(
 	// so they can see their own status in their timeline.
 	if status.Account.IsLocal() {
 		follows = append(follows, &gtsmodel.Follow{
-			AccountID:   status.AccountID,
-			Account:     status.Account,
-			Notify:      util.Ptr(false), // Account shouldn't notify itself.
-			ShowReblogs: util.Ptr(true),  // Account should show own reblogs.
+			AccountID: status.AccountID,
+			Account:   status.Account,
+			Flags: func() (flags gtsmodel.FollowFlags) {
+				// Account should
+				// show own reblogs.
+				flags.SetShowReblogs(true)
+				// Account shouldn't
+				// notify itself.
+				flags.SetNotify(false)
+				return
+			}(),
 		})
 	}
 
@@ -479,7 +485,7 @@ func (s *Surfacer) timelineAndNotifyStatusForFollowers(
 			processed[follow.AccountID] = struct{}{}
 		}
 
-		if !*follow.Notify {
+		if !follow.Flags.Notify() {
 			// This follower doesn't have notifs
 			// set for this account's new posts.
 			continue
@@ -661,9 +667,17 @@ func (s *Surfacer) prepareStatusForTimeline(
 		return nil, false, nil
 	}
 
-	// Ensure status media has finished loading, as caller
-	// to surfacer will have fetched from the dereferencer.
-	s.federator.Dereferencer.WaitOnStatusMedia(ctx, status)
+	if len(status.Attachments) > 0 {
+		// Block until attachments have finished loading, as caller
+		// to the Surfacer{} will be coming straight from dereferencer.
+		s.federator.Dereferencer.WaitOnMedia(ctx, status.Attachments)
+	}
+
+	if len(status.Emojis) > 0 {
+		// Block until emojis have finished loading, as caller
+		// to the Surfacer{} will be coming straight from dereferencer.
+		s.federator.Dereferencer.WaitOnEmoji(ctx, status.Emojis)
+	}
 
 	// Attempt to convert status to frontend API model.
 	apiStatus, err = s.converter.StatusToAPIStatus(ctx,
@@ -753,6 +767,7 @@ func (s *Surfacer) DeleteStatusFromTimelines(ctx context.Context, statusID strin
 	s.state.Caches.Timelines.Home.RemoveByStatusIDs(statusID)
 	s.state.Caches.Timelines.List.RemoveByStatusIDs(statusID)
 	s.state.Caches.Timelines.Tag.RemoveByStatusIDs(statusID)
+	s.state.Caches.Timelines.Notifications.RemoveByStatusOrEditIDs(statusID)
 	s.stream.Delete(ctx, statusID)
 }
 
@@ -763,6 +778,7 @@ func (s *Surfacer) RemoveTimelineEntriesByAccount(accountID string) {
 	s.state.Caches.Timelines.Home.RemoveByAccountIDs(accountID)
 	s.state.Caches.Timelines.List.RemoveByAccountIDs(accountID)
 	s.state.Caches.Timelines.Tag.RemoveByAccountIDs(accountID)
+	s.state.Caches.Timelines.Notifications.RemoveByOriginAccountIDs(accountID)
 }
 
 // RemoveRelationshipFromTimelines removes all cached entries on account ID's timeline by given target account ID.
@@ -773,6 +789,12 @@ func (s *Surfacer) RemoveRelationshipFromTimelines(ctx context.Context, timeline
 	s.state.Caches.Timelines.Home.
 		MustGet(timelineAccountID).
 		RemoveByAccountIDs(targetAccountID)
+
+	// Remove all notifications by target account
+	// from given account's notification timeline.
+	s.state.Caches.Timelines.Notifications.
+		MustGet(timelineAccountID).
+		RemoveByOriginAccountIDs(targetAccountID)
 
 	// Get the IDs of all the lists owned by the given account ID.
 	listIDs, err := s.state.DB.GetListIDsByAccountID(ctx, timelineAccountID)

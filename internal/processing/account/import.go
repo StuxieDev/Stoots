@@ -195,11 +195,11 @@ func importFollowingAsyncF(
 
 				// Show reblogs on
 				// the new follow.
-				showReblogs = follow.ShowReblogs
+				showReblogs = follow.Flags.ShowReblogs()
 
 				// Notify when new
 				// follow posts.
-				notify = follow.Notify
+				notify = follow.Flags.Notify()
 			)
 
 			if overwrite {
@@ -209,9 +209,8 @@ func importFollowingAsyncF(
 			}
 
 			// Get the target account, dereferencing it if necessary.
-			targetAcct, _, err := p.federator.Dereferencer.GetAccountByUsernameDomain(
-				ctx,
-				requester.Username,
+			targetAcct, _, err := p.federator.Dereferencer.GetAccountByUsernameDomain(ctx,
+				requester,
 				username,
 				domain,
 			)
@@ -229,8 +228,8 @@ func importFollowingAsyncF(
 				requester,
 				&apimodel.AccountFollowRequest{
 					ID:      targetAcct.ID,
-					Reblogs: showReblogs,
-					Notify:  notify,
+					Reblogs: &showReblogs,
+					Notify:  &notify,
 				},
 			); errWithCode != nil {
 				log.Errorf(ctx, "could not follow account: %v", errWithCode.Unwrap())
@@ -353,15 +352,16 @@ func importBlocksAsyncF(
 			}
 
 			// Get the target account, dereferencing it if necessary.
-			targetAcct, _, err := p.federator.Dereferencer.GetAccountByUsernameDomain(
-				ctx,
+			targetAcct, _, err := p.federator.Dereferencer.GetAccountByUsernameDomain(ctx,
+
 				// Provide empty request user to use the
 				// instance account to deref the account.
 				//
 				// It's pointless to make lots of calls
 				// to a remote from an account that's about
 				// to block that account.
-				"",
+				nil,
+
 				username,
 				domain,
 			)
@@ -499,15 +499,16 @@ func importMutesAsyncF(
 			}
 
 			// Get the target account, dereferencing it if necessary.
-			targetAcct, _, err := p.federator.Dereferencer.GetAccountByUsernameDomain(
-				ctx,
+			targetAcct, _, err := p.federator.Dereferencer.GetAccountByUsernameDomain(ctx,
+
 				// Provide empty request user to use the
 				// instance account to deref the account.
 				//
 				// It's pointless to make lots of calls
 				// to a remote from an account that's about
 				// to mute that account.
-				"",
+				nil,
+
 				username,
 				domain,
 			)

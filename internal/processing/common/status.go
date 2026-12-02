@@ -233,6 +233,7 @@ func (p *Processor) getTargetStatusBy(
 	// Return error on deleted status unless
 	// specifically requested and authenticated.
 	if (requester == nil || !allowDeleted) && target.Flags.Deleted() {
+
 		// Wrap generic error in Deleted so intermediate
 		// functions can know this error was returned as
 		// a result of status being deleted/stubbed, not
@@ -267,7 +268,7 @@ func (p *Processor) getTargetStatusBy(
 		// and there is *authorized* requester to prevent
 		// a possible DOS vector for unauthorized clients.
 		latest, _, err := p.federator.RefreshStatus(ctx,
-			requester.Username,
+			requester,
 			target,
 			nil,
 			window,
@@ -318,7 +319,7 @@ func (p *Processor) GetVisibleAPIStatuses(
 	requester *gtsmodel.Account,
 	statuses []*gtsmodel.Status,
 	filterCtx gtsmodel.FilterContext,
-) []apimodel.Status {
+) []*apimodel.Status {
 
 	// Start new log entry with
 	// the calling function name
@@ -327,7 +328,7 @@ func (p *Processor) GetVisibleAPIStatuses(
 		WithField("caller", log.Caller(3))
 
 	// Iterate filtered statuses for conversion to API model.
-	apiStatuses := make([]apimodel.Status, 0, len(statuses))
+	apiStatuses := make([]*apimodel.Status, 0, len(statuses))
 	for _, status := range statuses {
 
 		// Check whether status is visible to requester.
@@ -389,7 +390,7 @@ func (p *Processor) GetVisibleAPIStatuses(
 		apiStatus.Filtered = filtered
 
 		// Append converted status to return slice.
-		apiStatuses = append(apiStatuses, *apiStatus)
+		apiStatuses = append(apiStatuses, apiStatus)
 	}
 
 	return apiStatuses

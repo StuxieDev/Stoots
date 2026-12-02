@@ -43,10 +43,10 @@ trusted-proxies:
   - "::1"
 ```
 
-If you are using [environment variables](../configuration/index.md#environment-variables) to configure your instance, you can configure `trusted-proxies` by setting the environment variable `GTS_TRUSTED_PROXIES` to a comma-separated list of IP ranges, like so:
+If you are using [environment variables](../configuration/index.md#environment-variables) to configure your instance, you can configure `trusted-proxies` by setting the environment variable `STOOTS_TRUSTED_PROXIES` to a comma-separated list of IP ranges, like so:
 
 ```env
-GTS_TRUSTED_PROXIES="172.17.0.1/16,127.0.0.1/32,::1"
+STOOTS_TRUSTED_PROXIES="172.17.0.1/16,127.0.0.1/32,::1"
 ```
 
 If you are using docker compose, your docker-compose.yaml file should look something like this after the change (note that yaml uses `: ` and not `=`):
@@ -60,7 +60,7 @@ If you are using docker compose, your docker-compose.yaml file should look somet
       # BLAH BLAH OTHER ENV VARS #
       ############################
       ## For reverse proxy setups:
-      GTS_TRUSTED_PROXIES: "172.17.0.1/16,127.0.0.1/32,::1"
+      STOOTS_TRUSTED_PROXIES: "172.17.0.1/16,127.0.0.1/32,::1"
 ################################
 # BLAH BLAH OTHER CONFIG STUFF #
 ################################
@@ -104,10 +104,10 @@ advanced-rate-limit-exceptions:
   - "192.168.1.128/24"
 ```
 
-If you are using [environment variables](../configuration/index.md#environment-variables) to configure your instance, you can configure `advanced-rate-limit-exceptions` by setting the environment variable `GTS_ADVANCED_RATE_LIMIT_EXCEPTIONS` to a comma-separated list of IP ranges, like so:
+If you are using [environment variables](../configuration/index.md#environment-variables) to configure your instance, you can configure `advanced-rate-limit-exceptions` by setting the environment variable `STOOTS_ADVANCED_RATE_LIMIT_EXCEPTIONS` to a comma-separated list of IP ranges, like so:
 
 ```env
-GTS_ADVANCED_RATE_LIMIT_EXCEPTIONS="192.168.1.128/24"
+STOOTS_ADVANCED_RATE_LIMIT_EXCEPTIONS="192.168.1.128/24"
 ```
 
 If you are using docker compose, your docker-compose.yaml file should look something like this after the change (note that yaml uses `: ` and not `=`):
@@ -120,7 +120,7 @@ If you are using docker compose, your docker-compose.yaml file should look somet
       ############################
       # BLAH BLAH OTHER ENV VARS #
       ############################
-      GTS_ADVANCED_RATE_LIMIT_EXCEPTIONS: "192.168.1.128/24"
+      STOOTS_ADVANCED_RATE_LIMIT_EXCEPTIONS: "192.168.1.128/24"
 ################################
 # BLAH BLAH OTHER CONFIG STUFF #
 ################################
@@ -149,10 +149,10 @@ After (new config):
 advanced-rate-limit-requests: 0
 ```
 
-If you are using [environment variables](../configuration/index.md#environment-variables) to configure your instance, you can configure `advanced-rate-limit-requests` by setting the environment variable `GTS_ADVANCED_RATE_LIMIT_REQUESTS` to 0, like so:
+If you are using [environment variables](../configuration/index.md#environment-variables) to configure your instance, you can configure `advanced-rate-limit-requests` by setting the environment variable `STOOTS_ADVANCED_RATE_LIMIT_REQUESTS` to 0, like so:
 
 ```env
-GTS_ADVANCED_RATE_LIMIT_REQUESTS="0"
+STOOTS_ADVANCED_RATE_LIMIT_REQUESTS="0"
 ```
 
 If you are using docker compose, your docker-compose.yaml file should look something like this after the change (note that yaml uses `: ` and not `=`):
@@ -165,7 +165,7 @@ If you are using docker compose, your docker-compose.yaml file should look somet
       ############################
       # BLAH BLAH OTHER ENV VARS #
       ############################
-      GTS_ADVANCED_RATE_LIMIT_REQUESTS: "0"
+      STOOTS_ADVANCED_RATE_LIMIT_REQUESTS: "0"
 ################################
 # BLAH BLAH OTHER CONFIG STUFF #
 ################################

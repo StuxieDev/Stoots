@@ -400,12 +400,9 @@ func sizeofFollow() uintptr {
 	return uintptr(size.Of(&gtsmodel.Follow{
 		ID:              exampleID,
 		CreatedAt:       exampleTime,
-		UpdatedAt:       exampleTime,
 		AccountID:       exampleID,
 		TargetAccountID: exampleID,
-		ShowReblogs:     func() *bool { ok := true; return &ok }(),
 		URI:             exampleURI,
-		Notify:          func() *bool { ok := false; return &ok }(),
 	}))
 }
 
@@ -413,12 +410,9 @@ func sizeofFollowRequest() uintptr {
 	return uintptr(size.Of(&gtsmodel.FollowRequest{
 		ID:              exampleID,
 		CreatedAt:       exampleTime,
-		UpdatedAt:       exampleTime,
 		AccountID:       exampleID,
 		TargetAccountID: exampleID,
-		ShowReblogs:     func() *bool { ok := true; return &ok }(),
 		URI:             exampleURI,
-		Notify:          func() *bool { ok := false; return &ok }(),
 	}))
 }
 
@@ -443,6 +437,12 @@ func sizeofInteractionRequest() uintptr {
 		AcceptedAt:            exampleTime,
 		ResponseURI:           exampleURI,
 		AuthorizationURI:      exampleURI,
+	}))
+}
+
+func sizeofLink() uintptr {
+	return uintptr(size.Of(&gtsmodel.Link{
+		URL: exampleURI,
 	}))
 }
 
@@ -566,6 +566,15 @@ func sizeofReport() uintptr {
 		ActionTaken:            exampleText,
 		ActionTakenAt:          exampleTime,
 		ActionTakenByAccountID: exampleID,
+	}))
+}
+
+func sizeofRelayActor() uintptr {
+	return uintptr(size.Of(&gtsmodel.RelayActor{
+		ID:                 exampleID,
+		CreatedByAccountID: exampleID,
+		URI:                exampleURI,
+		MatcherIDs:         []string{exampleID, exampleID, exampleID},
 	}))
 }
 

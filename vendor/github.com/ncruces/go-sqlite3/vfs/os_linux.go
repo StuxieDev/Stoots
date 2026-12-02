@@ -55,8 +55,16 @@ func osAllocate(file *os.File, size int64) error {
 	if size == 0 {
 		return nil
 	}
+	end, err := file.Seek(0, io.SeekEnd)
+	if err != nil {
+		return err
+	}
+	if end >= size {
+		return nil
+	}
+
 	for {
-		err := unix.Fallocate(int(file.Fd()), 0, 0, size)
+		err := unix.Fallocate(int(file.Fd()), 0, end, size-end)
 		if err == unix.EOPNOTSUPP {
 			break
 		}
@@ -64,15 +72,7 @@ func osAllocate(file *os.File, size int64) error {
 			return err
 		}
 	}
-	off, err := file.Seek(0, io.SeekEnd)
-	if err != nil {
-		return err
-	}
-	if size <= off {
-		return nil
-	}
 	return file.Truncate(size)
-
 }
 
 func osReadLock(file *os.File, start, len int64, timeout time.Duration) error {
@@ -97,6 +97,23 @@ func osLock(file *os.File, typ int16, start, len int64, timeout time.Duration, d
 		err = unix.FcntlFlock(file.Fd(), unix.F_OFD_SETLKW, &lock)
 	}
 	return osLockErrorCode(err, def)
+}
+
+func osLockWait(file *os.File, typ int16, start, len int64, def _ErrorCode) error {
+	lock := unix.Flock_t{
+		Type:  typ,
+		Start: start,
+		Len:   len,
+	}
+	for {
+		err := unix.FcntlFlock(file.Fd(), unix.F_OFD_SETLKW, &lock)
+		if err == nil {
+			return nil
+		}
+		if err != unix.EINTR {
+			return sysError{err, def}
+		}
+	}
 }
 
 func osUnlock(file *os.File, start, len int64) error {

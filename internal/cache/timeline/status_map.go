@@ -29,12 +29,13 @@ import (
 type StatusTimelines struct {
 
 	// atomic cache map pointer, RO outside CAS
-	ptr atomic.Pointer[map[string]*_StatusTimeline]
+	ptr atomic_map[string, *_StatusTimeline]
 
-	// ...
+	// usage timeout before
+	// entries are unloaded.
 	timeout time.Duration
 
-	// new StatusTimeline{}
+	// new timeline
 	// init arguments.
 	cap int
 }
@@ -58,7 +59,7 @@ func (t *StatusTimelines) MustGet(key string) *StatusTimeline {
 	var tt *_StatusTimeline
 
 	// Perform load and (potential) store operation within main loadAndCAS() function loop.
-	t.loadAndCAS(func(m map[string]*_StatusTimeline) (map[string]*_StatusTimeline, bool) {
+	t.ptr.loadAndCAS(func(m map[string]*_StatusTimeline) (map[string]*_StatusTimeline, bool) {
 
 		// Look for an existing
 		// timeline object in cache.
@@ -107,7 +108,7 @@ func (t *StatusTimelines) InsertOne(key string, status *gtsmodel.Status) bool {
 
 // Delete will delete the stored StatusTimeline{} under key, if any.
 func (t *StatusTimelines) Delete(key string) {
-	t.loadAndCAS(func(m map[string]*_StatusTimeline) (map[string]*_StatusTimeline, bool) {
+	t.ptr.loadAndCAS(func(m map[string]*_StatusTimeline) (map[string]*_StatusTimeline, bool) {
 		if m[key] == nil {
 
 			// i.e. no change.
@@ -231,7 +232,7 @@ func (t *StatusTimelines) trim() {
 	}
 
 	// Within the main load / CAS loop, clone current map and drop all stale keys from it.
-	t.loadAndCAS(func(m map[string]*_StatusTimeline) (map[string]*_StatusTimeline, bool) {
+	t.ptr.loadAndCAS(func(m map[string]*_StatusTimeline) (map[string]*_StatusTimeline, bool) {
 		clone := make(map[string]*_StatusTimeline, len(m)-len(stale))
 		for key, tt := range m {
 
@@ -275,56 +276,4 @@ func (t *StatusTimelines) ClearAll() {
 			tt.Clear()
 		}
 	}
-}
-
-func (t *StatusTimelines) loadAndCAS(fn func(current map[string]*_StatusTimeline) (new map[string]*_StatusTimeline, changed bool)) {
-	if fn == nil {
-		panic("nil func")
-	}
-	for {
-		// Load current ptr.
-		cur := t.ptr.Load()
-
-		// Get timeline map to work on.
-		var m map[string]*_StatusTimeline
-		if cur != nil {
-			m = (*cur)
-		}
-
-		// Pass to fn.
-		m, ok := fn(m)
-		if !ok {
-
-			// Nothing
-			// changed.
-			return
-		}
-
-		// Attempt to update the map ptr.
-		if !t.ptr.CompareAndSwap(cur, &m) {
-
-			// We failed the
-			// CAS, reloop.
-			continue
-		}
-	}
-}
-
-type lazyset map[string]struct{}
-
-func (s *lazyset) Add(key string) {
-	if *s == nil {
-		(*s) = make(lazyset)
-	}
-	(*s)[key] = struct{}{}
-}
-
-// clone is functionally similar to maps.Clone(),
-// except a nil input will return initialized output.
-func clone[T any](m map[string]T) map[string]T {
-	m2 := make(map[string]T, len(m))
-	for key, val := range m {
-		m2[key] = val
-	}
-	return m2
 }

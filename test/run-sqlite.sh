@@ -7,6 +7,6 @@ ARGS=${@}; [ -z "$ARGS" ] && \
 ARGS='./...'
 
 # Run the SQLite tests.
-GTS_DB_TYPE=sqlite \
-GTS_DB_ADDRESS=':memory:' \
+STOOTS_DB_TYPE=sqlite \
+STOOTS_DB_ADDRESS=':memory:' \
 go test ${ARGS}

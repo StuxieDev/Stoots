@@ -660,8 +660,8 @@ func (c *Converter) StatusToAS(ctx context.Context, s *gtsmodel.Status) (ap.Stat
 	}
 
 	// `attachment` property.
-	if err := c.attachAttachments(ctx, s, statusable); err != nil {
-		return nil, gtserror.Newf("error attaching attachments: %w", err)
+	if err := c.attachMedia(ctx, s, statusable); err != nil {
+		return nil, gtserror.Newf("error attaching media: %w", err)
 	}
 
 	// `replies` collection property.
@@ -729,7 +729,7 @@ func (c *Converter) addPollToAS(poll *gtsmodel.Poll, dst ap.Pollable) error {
 
 	if !*poll.HideCounts {
 		// Set total no. voting accounts.
-		ap.SetVotersCount(dst, *poll.Voters)
+		ap.SetVotersCount(dst, poll.Voters)
 	}
 
 	if *poll.Multiple {
@@ -791,47 +791,43 @@ func (c *Converter) FollowToAS(ctx context.Context, f *gtsmodel.Follow) (vocab.A
 		return nil, gtserror.Newf("error populating follow: %w", err)
 	}
 
-	// Parse out the various URIs we need for this
-	// origin account (who's doing the follow).
-	originAccountURI, err := url.Parse(f.Account.URI)
+	// Follow origin account (who's doing the follow).
+	actorURI, err := url.Parse(f.Account.URI)
 	if err != nil {
-		return nil, fmt.Errorf("followtoasfollow: error parsing origin account uri: %s", err)
-	}
-	originActor := streams.NewActivityStreamsActorProperty()
-	originActor.AppendIRI(originAccountURI)
-
-	// target account (who's being followed)
-	targetAccountURI, err := url.Parse(f.TargetAccount.URI)
-	if err != nil {
-		return nil, fmt.Errorf("followtoasfollow: error parsing target account uri: %s", err)
+		return nil, gtserror.Newf("error parsing actor uri: %w", err)
 	}
 
-	// uri of the follow activity itself
-	followURI, err := url.Parse(f.URI)
-	if err != nil {
-		return nil, fmt.Errorf("followtoasfollow: error parsing follow uri: %s", err)
+	// Follow object (who or what is being followed).
+	//
+	// If this is a follow of a relay actor it's
+	// possible that the AP Public URI is the object
+	// of the Follow (Mastodon and *key do this).
+	var objectURI *url.URL
+	if f.Flags.UsePublicURI() {
+		objectURI = ap.PublicIRI()
+	} else {
+		objectURI, err = url.Parse(f.TargetAccount.URI)
+		if err != nil {
+			return nil, gtserror.Newf("error parsing account uri: %w", err)
+		}
 	}
 
-	// start preparing the follow activity
+	// Instantiate Follow.
 	follow := streams.NewActivityStreamsFollow()
 
-	// set the actor
-	follow.SetActivityStreamsActor(originActor)
+	// Set the Follow actor.
+	ap.AppendActorIRIs(follow, actorURI)
 
-	// set the id
-	followIDProp := streams.NewJSONLDIdProperty()
-	followIDProp.SetIRI(followURI)
-	follow.SetJSONLDId(followIDProp)
+	// Set the Follow ID/URI.
+	if err := ap.SetJSONLDIdStr(follow, f.URI); err != nil {
+		return nil, gtserror.Newf("%w", err)
+	}
 
-	// set the object
-	followObjectProp := streams.NewActivityStreamsObjectProperty()
-	followObjectProp.AppendIRI(targetAccountURI)
-	follow.SetActivityStreamsObject(followObjectProp)
+	// Set the Follow object.
+	ap.AppendObjectIRIs(follow, objectURI)
 
-	// set the To property
-	followToProp := streams.NewActivityStreamsToProperty()
-	followToProp.AppendIRI(targetAccountURI)
-	follow.SetActivityStreamsTo(followToProp)
+	// Set the Follow To property.
+	ap.AppendTo(follow, objectURI)
 
 	return follow, nil
 }
@@ -961,9 +957,9 @@ func (c *Converter) EmojiToAS(ctx context.Context, e *gtsmodel.Emoji) (vocab.Too
 	return emoji, nil
 }
 
-// attachAttachments converts the attachments on the given status
-// into Attachmentables, and appends them to the given Statusable.
-func (c *Converter) attachAttachments(
+// attachMedia converts the attachments on the given status
+// into MediaAttachmentables, and appends them to the given Statusable.
+func (c *Converter) attachMedia(
 	ctx context.Context,
 	s *gtsmodel.Status,
 	statusable ap.Statusable,
@@ -994,7 +990,7 @@ func (c *Converter) attachAttachments(
 		// Use appropriate vocab.Type and
 		// append function for this attachment.
 		var (
-			attachmentable ap.Attachmentable
+			attachmentable ap.MediaAttachmentable
 			append         func()
 		)
 		switch a.Type {
@@ -1108,7 +1104,7 @@ func (c *Converter) FaveToAS(ctx context.Context, f *gtsmodel.StatusFave) (vocab
 	}
 	ap.AppendTo(like, toIRI)
 
-	// Parse + set authorization.
+	// `approvedBy` and/or `likeAuthorization` property.
 	if f.ApprovedByURI != "" {
 		err := c.appendASInteractionAuthorization(
 			ctx,
@@ -1189,13 +1185,16 @@ func (c *Converter) BoostToAS(ctx context.Context, bw *gtsmodel.Status) (vocab.A
 		ap.AppendCc(announce, ap.PublicIRI())
 	}
 
-	// Parse + set authorization.
+	// `approvedBy` and/or `announceAuthorization` property.
 	if bw.ApprovedByURI != "" {
-		approvedBy, err := url.Parse(bw.ApprovedByURI)
+		err := c.appendASInteractionAuthorization(
+			ctx,
+			bw.ApprovedByURI,
+			announce,
+		)
 		if err != nil {
-			return nil, fmt.Errorf("error parsing approvedBy: %w", err)
+			return nil, gtserror.Newf("error setting announce authorization field(s): %w", err)
 		}
-		ap.SetApprovedBy(announce, approvedBy)
 	}
 
 	return announce, nil

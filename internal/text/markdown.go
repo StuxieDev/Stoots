@@ -18,9 +18,8 @@
 package text
 
 import (
-	"bytes"
 	"context"
-	"regexp"
+
 	"strings"
 
 	"code.superseriousbusiness.org/gopkg/log"
@@ -32,6 +31,7 @@ import (
 	"github.com/yuin/goldmark/extension"
 	"github.com/yuin/goldmark/renderer"
 	"github.com/yuin/goldmark/renderer/html"
+	"github.com/yuin/goldmark/text"
 )
 
 // FromMarkdown fulfils FormatFunc by parsing
@@ -161,28 +161,39 @@ func (f *Formatter) fromMarkdown(
 		),
 	)
 
-	// Convert input string to bytes
-	// without performing any allocs.
-	bInput := byteutil.S2B(input)
+	// Convert input string to bytes once.
+	source := byteutil.S2B(input)
 
-	// Parse input into HTML.
-	var htmlBytes bytes.Buffer
-	if err := md.Convert(
-		bInput,
-		&htmlBytes,
-	); err != nil {
-		log.Errorf(ctx, "error formatting markdown input to HTML: %s", err)
+	// Parse input into AST document.
+	doc := md.Parser().Parse(text.NewReader(source))
+
+	// Extract any links by
+	// walking the document.
+	var err error
+	result.Links, err = parseLinksFromDoc(doc, source)
+	if err != nil {
+		log.Errorf(ctx, "error(s) parsing links from doc: %v", err)
 	}
 
+	// Get byte buffer.
+	buf := bufpool.Get()
+
+	// Render document to HTML.
+	if err := md.Renderer().Render(buf, source, doc); err != nil {
+		log.Errorf(ctx, "error formatting markdown input to HTML: %s", err)
+		buf.B = buf.B[:0] // reset buffer
+	}
+
+	// Copy data and release.
+	result.HTML = string(buf.B)
+	bufpool.Put(buf)
+
 	// Clean and shrink HTML.
-	result.HTML = byteutil.B2S(htmlBytes.Bytes())
 	result.HTML = SanitizeHTML(result.HTML)
 	result.HTML = MinifyHTML(result.HTML)
 
 	return result
 }
-
-var parasRegexp = regexp.MustCompile(`</?p>`)
 
 // unwrapParagraph removes opening and closing paragraph tags
 // of input HTML, if input html is a single paragraph only.
@@ -201,7 +212,7 @@ func unwrapParagraph(html string) string {
 
 	// If there are still other paragraph tags left
 	// inside the substring, return html unchanged.
-	containsOtherParas := parasRegexp.MatchString(sub)
+	containsOtherParas := strings.Contains(sub, "<p>")
 	if containsOtherParas {
 		return html
 	}

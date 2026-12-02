@@ -9,9 +9,10 @@ import (
 )
 
 type Memory struct {
-	Buf []byte
-	Max int64
-	com int
+	Buf       []byte
+	Max       int64
+	regions   []*MappedRegion
+	committed int
 }
 
 func (m *Memory) Slice() *[]byte {
@@ -33,7 +34,7 @@ func (m *Memory) Grow(delta, max int64) int64 {
 	if new > max || new < old {
 		return -1
 	}
-	m.reallocate(uint64(new) << 16)
+	m.commit(uint64(new) << 16)
 	return old
 }
 
@@ -49,16 +50,15 @@ func (m *Memory) allocate(max uint64) {
 	}
 
 	// Reserve res bytes of address space, to ensure we won't need to move it.
-	// A protected, private, anonymous mapping should not commit memory.
-	b, err := unix.Mmap(-1, 0, int(res), unix.PROT_NONE, unix.MAP_PRIVATE|unix.MAP_ANON)
+	b, err := unix.Mmap(-1, 0, int(res), unix.PROT_NONE, _MAP_PLACEHOLDER)
 	if err != nil {
 		panic(err)
 	}
 	m.Buf = b[:0]
 }
 
-func (m *Memory) reallocate(size uint64) {
-	com := uint64(m.com)
+func (m *Memory) commit(size uint64) {
+	com := uint64(m.committed)
 	res := uint64(cap(m.Buf))
 	if com < size && size <= res {
 		// Grow geometrically, round up to the page size.
@@ -68,18 +68,22 @@ func (m *Memory) reallocate(size uint64) {
 		new = (new + rnd) &^ rnd
 
 		// Commit additional memory up to new bytes.
-		err := unix.Mprotect(m.Buf[m.com:new], unix.PROT_READ|unix.PROT_WRITE)
+		err := unix.Mprotect(m.Buf[m.committed:new], unix.PROT_READ|unix.PROT_WRITE)
 		if err != nil {
 			panic(err)
 		}
-		m.com = int(new)
+		m.committed = int(new)
 	}
 	m.Buf = m.Buf[:size]
 }
 
-func (m *Memory) Close() error {
-	err := unix.Munmap(m.Buf[:cap(m.Buf)])
-	m.Buf = nil
-	m.com = 0
+func (m *Memory) Close() (err error) {
+	if m == nil {
+		return nil
+	}
+	if buf := m.Buf; buf != nil {
+		err = unix.Munmap(buf[:cap(buf)])
+	}
+	*m = Memory{}
 	return err
 }

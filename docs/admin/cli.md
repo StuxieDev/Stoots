@@ -329,7 +329,7 @@ Can be used to list the storage paths of local, remote, or all media attachments
 
 If neither `local-only` or `remote-only` are set, all media attachments on your instance will be listed.
 
-You may want to run this with `GTS_LOG_LEVEL` set to `warn` or `error`, otherwise it will log a lot of info messages you probably don't need.
+You may want to run this with `STOOTS_LOG_LEVEL` set to `warn` or `error`, otherwise it will log a lot of info messages you probably don't need.
 
 `stoots admin media list-attachments --help`:
 
@@ -366,7 +366,7 @@ Can be used to list the storage paths of local, remote, or all emojis on your in
 
 If neither `local-only` or `remote-only` are set, all emojis on your instance will be listed.
 
-You may want to run this with `GTS_LOG_LEVEL` set to `warn` or `error`, otherwise it will log a lot of info messages you probably don't need.
+You may want to run this with `STOOTS_LOG_LEVEL` set to `warn` or `error`, otherwise it will log a lot of info messages you probably don't need.
 
 `stoots admin media list-emojis --help`:
 

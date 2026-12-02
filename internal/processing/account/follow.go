@@ -33,9 +33,14 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/util"
 )
 
-// FollowCreate handles a follow request to an account, either remote or local.
-func (p *Processor) FollowCreate(ctx context.Context, requestingAccount *gtsmodel.Account, form *apimodel.AccountFollowRequest) (*apimodel.Relationship, gtserror.WithCode) {
-	targetAccount, errWithCode := p.getFollowTarget(ctx, requestingAccount, form.ID)
+// FollowCreate handles a follow request
+// to an account, either remote or local.
+func (p *Processor) FollowCreate(
+	ctx context.Context,
+	requester *gtsmodel.Account,
+	form *apimodel.AccountFollowRequest,
+) (*apimodel.Relationship, gtserror.WithCode) {
+	targetAccount, errWithCode := p.getFollowTarget(ctx, requester, form.ID)
 	if errWithCode != nil {
 		return nil, errWithCode
 	}
@@ -43,7 +48,7 @@ func (p *Processor) FollowCreate(ctx context.Context, requestingAccount *gtsmode
 	// Check if a follow exists already.
 	if follow, err := p.state.DB.GetFollow(
 		gtscontext.SetBarebones(ctx),
-		requestingAccount.ID,
+		requester.ID,
 		targetAccount.ID,
 	); err != nil && !errors.Is(err, db.ErrNoEntries) {
 		err = gtserror.Newf("db error checking existing follow: %w", err)
@@ -52,18 +57,17 @@ func (p *Processor) FollowCreate(ctx context.Context, requestingAccount *gtsmode
 		// Already follows, update if necessary + return relationship.
 		return p.updateFollow(
 			ctx,
-			requestingAccount,
+			requester,
 			form,
-			follow.ShowReblogs,
-			follow.Notify,
-			func(columns ...string) error { return p.state.DB.UpdateFollow(ctx, follow, columns...) },
+			&follow.Flags,
+			func() error { return p.state.DB.UpdateFollow(ctx, follow, "flags") },
 		)
 	}
 
 	// Check if a follow request exists already.
 	if followRequest, err := p.state.DB.GetFollowRequest(
 		gtscontext.SetBarebones(ctx),
-		requestingAccount.ID,
+		requester.ID,
 		targetAccount.ID,
 	); err != nil && !errors.Is(err, db.ErrNoEntries) {
 		err = gtserror.Newf("db error checking existing follow request: %w", err)
@@ -72,28 +76,34 @@ func (p *Processor) FollowCreate(ctx context.Context, requestingAccount *gtsmode
 		// Already requested, update if necessary + return relationship.
 		return p.updateFollow(
 			ctx,
-			requestingAccount,
+			requester,
 			form,
-			followRequest.ShowReblogs,
-			followRequest.Notify,
-			func(columns ...string) error { return p.state.DB.UpdateFollowRequest(ctx, followRequest, columns...) },
+			&followRequest.Flags,
+			func() error { return p.state.DB.UpdateFollowRequest(ctx, followRequest, "flags") },
 		)
 	}
 
 	// Neither follows nor follow requests, so
 	// create and store a new follow request.
 	followID := id.NewRandomULID()
-	followURI := uris.GenerateURIForFollow(requestingAccount.Username, followID)
+	followURI := uris.GenerateURIForFollow(
+		requester.PathPrefix(),
+		requester.Username,
+		followID,
+	)
 
 	fr := &gtsmodel.FollowRequest{
 		ID:              followID,
 		URI:             followURI,
-		AccountID:       requestingAccount.ID,
-		Account:         requestingAccount,
+		AccountID:       requester.ID,
+		Account:         requester,
 		TargetAccountID: form.ID,
 		TargetAccount:   targetAccount,
-		ShowReblogs:     form.Reblogs,
-		Notify:          form.Notify,
+		Flags: func() (flags gtsmodel.FollowFlags) {
+			flags.SetShowReblogs(util.PtrOrValue(form.Reblogs, true))
+			flags.SetNotify(util.PtrOrValue(form.Notify, false))
+			return
+		}(),
 	}
 
 	// Insert the new follow request.
@@ -103,7 +113,7 @@ func (p *Processor) FollowCreate(ctx context.Context, requestingAccount *gtsmode
 	}
 
 	// And get the new relationship state.
-	rel, errWithCode := p.RelationshipGet(ctx, requestingAccount, form.ID)
+	rel, errWithCode := p.c.APIRelationship(ctx, requester, form.ID)
 	if errWithCode != nil {
 		return nil, errWithCode
 	}
@@ -114,8 +124,8 @@ func (p *Processor) FollowCreate(ctx context.Context, requestingAccount *gtsmode
 	if targetAccount.IsLocal() && !*targetAccount.Locked {
 		rel.Requested = false
 		rel.Following = true
-		rel.ShowingReblogs = util.PtrOrValue(fr.ShowReblogs, true)
-		rel.Notifying = util.PtrOrValue(fr.Notify, false)
+		rel.ShowingReblogs = fr.Flags.ShowReblogs()
+		rel.Notifying = fr.Flags.Notify()
 	}
 
 	// Handle side effects async.
@@ -123,16 +133,21 @@ func (p *Processor) FollowCreate(ctx context.Context, requestingAccount *gtsmode
 		APObjectType:   ap.ActivityFollow,
 		APActivityType: ap.ActivityCreate,
 		GTSModel:       fr,
-		Origin:         requestingAccount,
+		Origin:         requester,
 		Target:         targetAccount,
 	})
 
 	return rel, nil
 }
 
-// FollowRemove handles the removal of a follow/follow request to an account, either remote or local.
-func (p *Processor) FollowRemove(ctx context.Context, requestingAccount *gtsmodel.Account, targetAccountID string) (*apimodel.Relationship, gtserror.WithCode) {
-	targetAccount, errWithCode := p.getFollowTarget(ctx, requestingAccount, targetAccountID)
+// FollowRemove handles the removal of a follow/follow
+// request to an account, either remote or local.
+func (p *Processor) FollowRemove(
+	ctx context.Context,
+	requester *gtsmodel.Account,
+	targetAccountID string,
+) (*apimodel.Relationship, gtserror.WithCode) {
+	targetAccount, errWithCode := p.getFollowTarget(ctx, requester, targetAccountID)
 	if errWithCode != nil {
 		return nil, errWithCode
 	}
@@ -140,7 +155,7 @@ func (p *Processor) FollowRemove(ctx context.Context, requestingAccount *gtsmode
 	// Unfollow and deal
 	// with side effects.
 	if err := p.c.Unfollow(ctx,
-		requestingAccount,
+		requester,
 		targetAccount,
 		true, // sideEffects
 	); err != nil {
@@ -148,7 +163,7 @@ func (p *Processor) FollowRemove(ctx context.Context, requestingAccount *gtsmode
 		return nil, gtserror.NewErrorNotFound(err)
 	}
 
-	return p.RelationshipGet(ctx, requestingAccount, targetAccountID)
+	return p.c.APIRelationship(ctx, requester, targetAccountID)
 }
 
 /*
@@ -162,49 +177,52 @@ func (p *Processor) FollowRemove(ctx context.Context, requestingAccount *gtsmode
 // origin and follow target account.
 func (p *Processor) updateFollow(
 	ctx context.Context,
-	requestingAccount *gtsmodel.Account,
+	requester *gtsmodel.Account,
 	form *apimodel.AccountFollowRequest,
-	currentShowReblogs *bool,
-	currentNotify *bool,
-	update func(...string) error,
+	flags *gtsmodel.FollowFlags,
+	update func() error,
 ) (*apimodel.Relationship, gtserror.WithCode) {
 	if form.Reblogs == nil && form.Notify == nil {
 		// There's nothing to update.
-		return p.RelationshipGet(ctx, requestingAccount, form.ID)
+		return p.c.APIRelationship(ctx, requester, form.ID)
 	}
 
-	// Including "updated_at", max 3 columns may change.
-	columns := make([]string, 0, 3)
+	// Check what we need to
+	// update (if anything).
+	var updatingFlags bool
 
-	// Check what we need to update (if anything).
-	if newReblogs := form.Reblogs; newReblogs != nil && *newReblogs != *currentShowReblogs {
-		*currentShowReblogs = *newReblogs
-		columns = append(columns, "show_reblogs")
+	if newReblogs := form.Reblogs; newReblogs != nil && *newReblogs != flags.ShowReblogs() {
+		flags.SetShowReblogs(*newReblogs)
+		updatingFlags = true
 	}
 
-	if newNotify := form.Notify; newNotify != nil && *newNotify != *currentNotify {
-		*currentNotify = *newNotify
-		columns = append(columns, "notify")
+	if newNotify := form.Notify; newNotify != nil && *newNotify != flags.Notify() {
+		flags.SetNotify(*newNotify)
+		updatingFlags = true
 	}
 
-	if len(columns) == 0 {
+	if !updatingFlags {
 		// Nothing actually changed.
-		return p.RelationshipGet(ctx, requestingAccount, form.ID)
+		return p.c.APIRelationship(ctx, requester, form.ID)
 	}
 
-	if err := update(columns...); err != nil {
+	if err := update(); err != nil {
 		err = gtserror.Newf("error updating existing follow (request): %w", err)
 		return nil, gtserror.NewErrorInternalError(err)
 	}
 
-	return p.RelationshipGet(ctx, requestingAccount, form.ID)
+	return p.c.APIRelationship(ctx, requester, form.ID)
 }
 
 // getFollowTarget is a convenience function which:
 //   - Checks if account is trying to follow/unfollow itself.
 //   - Returns not found if target should not be visible to requester.
 //   - Returns target account according to its id.
-func (p *Processor) getFollowTarget(ctx context.Context, requester *gtsmodel.Account, targetID string) (*gtsmodel.Account, gtserror.WithCode) {
+func (p *Processor) getFollowTarget(
+	ctx context.Context,
+	requester *gtsmodel.Account,
+	targetID string,
+) (*gtsmodel.Account, gtserror.WithCode) {
 	// Check for requester.
 	if requester == nil {
 		err := errors.New("no authorized user")
