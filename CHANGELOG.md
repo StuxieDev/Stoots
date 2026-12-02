@@ -32,6 +32,7 @@ Brings in GoToSocial's work since the 0.22 branch point. **Before upgrading:** b
 - `account-domain` no longer has GoToSocial's subdomain limitation
 - Logging: levelled CLI output goes to stderr, and logging behaviour follows the configuration
 - Updated dependencies
+- CI is much faster: the Go tests run in 8 balanced shards side by side, with compiled packages cached, a newer push cancels the run it replaces, and releases don't rerun tests that already passed for the same files
 
 ### Fixed
 

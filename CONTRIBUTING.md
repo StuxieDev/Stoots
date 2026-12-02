@@ -358,6 +358,10 @@ You shouldn't need to install go-swagger to run this command, as it's already in
 
 The workflows are in `.github/workflows`: `ci.yml` runs the tests and the web bundle on every push to `test` and every pull request, `release.yml` publishes from `staging` and `main`, and `docs.yml` publishes the docs site.
 
+`ci.yml` splits the Go tests across 8 shards that run side by side, and a newer push cancels the run it replaces. `.github/ci/test-shard.sh` picks each shard's packages, balancing them by how long their tests took (`.github/ci/test-timings.txt`). A new package is tested straight away and counts as 30 seconds until the timings are refreshed. If one shard gets much slower than the rest, refresh the timings from a recent run with `.github/ci/timings.sh <run id>`.
+
+`release.yml` doesn't rerun the tests when CI has already passed for exactly the same files. Merging `test` → `staging` → `main` makes new commits but keeps the same files, so the tests the pull request ran still count.
+
 ## Other Useful Stuff
 
 Various bits and bobs.
