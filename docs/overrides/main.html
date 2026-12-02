@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{#
+  Stoots docs: the beta notice and the "Beta" tag beside the site title.
+  Both are switched with `extra.beta` in mkdocs.yml (true while Stoots is in beta).
+#}
+
+{% block announce %}
+  {% if config.extra.beta %}
+    <strong>Stoots is in beta.</strong> Things may change between releases; see the
+    <a href="https://stoots.stuxie.dev/roadmap">roadmap</a> and the
+    <a href="https://github.com/StuxieDev/Stoots/blob/main/CHANGELOG.md">changelog</a>.
+  {% endif %}
+{% endblock %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% if config.extra.beta %}
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        var title = document.querySelector(".md-header__topic:first-child .md-ellipsis");
+        if (title && !title.querySelector(".stoots-beta-tag")) {
+          var tag = document.createElement("span");
+          tag.className = "stoots-beta-tag";
+          tag.textContent = "Beta";
+          tag.title = "Stoots is in beta";
+          title.appendChild(tag);
+        }
+      });
+    </script>
+  {% endif %}
+{% endblock %}

@@ -44,6 +44,12 @@ What's planned for Stoots. Finished items come off this list as the [changelog](
 - [ ] The avatar in the webfinger response (upstream #4286)
 - [ ] A `sitemap.xml` for public profiles and posts (upstream #4789)
 
+## A Stoots web app
+
+- [ ] Stoots' own web app for reading timelines, posting and notifications, served by the server itself (today you use any Mastodon-compatible app)
+- [ ] Sign in to it the same way as the settings panel, including single sign-on (OIDC)
+- [ ] Works well on phones, installs as an app, and follows the server's theme
+
 ## Hosting
 
 - [ ] Track the media cache's size so the disk doesn't fill up (upstream #1997)
@@ -58,7 +64,6 @@ What's planned for Stoots. Finished items come off this list as the [changelog](
 
 ## Not planned
 
-- A built-in posting web app (use any Mastodon-compatible client)
 - Support for 32-bit systems or OpenBSD
 
 ## Leo's own tasks

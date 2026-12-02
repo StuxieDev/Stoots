@@ -10,6 +10,18 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 
 ## Unreleased
 
+### Added
+
+- A single sign-on guide in the docs, with step-by-step setup for Authentik and Keycloak, admin and allowed groups, linking existing accounts and troubleshooting
+- A "Beta" tag and notice on the docs, switched with `extra.beta` in `mkdocs.yml`
+
+### Changed
+
+- The docs use the website's colours: the pink-to-blue gradient header, and light or dark following your system setting
+- CONTRIBUTING, SECURITY and the README say how we work: every bug report and feature request is welcome, security first, then bugs by severity, then features; talk to us before a pull request; AI is fine if you understand and review the result yourself; security problems go privately to hello@stuxie.dev
+- The roadmap plans Stoots' own web app (it was "not planned" before)
+- The OIDC settings' descriptions say Stoots, not GtS
+
 ### Fixed
 
 - Releases reuse the passing CI run for the same files more reliably: GitHub's list of successful runs can lag behind, so the check now reads the full list and looks again for up to a minute
