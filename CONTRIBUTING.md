@@ -4,13 +4,29 @@
 
 Thanks for helping make Stoots better! Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Bug reports and ideas
+## Security problems come first
 
-Open a [GitHub issue](https://github.com/StuxieDev/Stoots/issues). For bugs, say which version you're running (shown in your server's footer and at `/api/v1/instance`), what you did, what you expected and what happened instead. Please report security problems privately, as [SECURITY.md](SECURITY.md) explains.
+**Found a security problem? Don't open a pull request or an issue, and don't discuss it in public.** Report it privately first: email [hello@stuxie.dev](mailto:hello@stuxie.dev), or use [GitHub's private vulnerability reporting](https://github.com/StuxieDev/Stoots/security/advisories/new). Security problems are our highest priority. [SECURITY.md](SECURITY.md) has the details.
+
+## Bug reports and feature requests
+
+**Every bug report and feature request is welcome.** Open a [GitHub issue](https://github.com/StuxieDev/Stoots/issues). For bugs, say which version you're running (shown in your server's footer and at `/api/v1/instance`), what you did, what you expected and what happened instead.
+
+We work through them in this order:
+
+1. **Security problems**, always first.
+2. **Bug reports**, by how serious each one is: something that loses data or breaks federation comes before a small glitch.
+3. **Feature requests.**
+
+## Using AI
+
+You're welcome to use AI to help you, including to find bugs and security problems. But **you must be able to read, understand and review your own code and pull request, as a person**, and answer questions about it.
+
+We know some people use AI as an accessibility tool, and you're very welcome here. What we won't accept is pull requests from people using AI without understanding what it produced.
 
 ## Pull requests
 
-- Open an issue first for anything big, so we can agree on the approach before you put the time in.
+- **Talk to us before you open a pull request.** Open an issue (or comment on an existing one) first, so we can agree on the change together before you put time into it. Pull requests without one may be closed.
 - Branch off `test` and open your pull request into `test`.
 - Keep each pull request to one change, with tests for new behaviour and `gofmt`-formatted code.
 - New source files carry the Stoots header (`Stoots` / `Copyright (C) StuxieDev hello@stuxie.dev` / the AGPL text). Files that already have a copyright header keep it.

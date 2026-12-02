@@ -1,25 +1,146 @@
+/*
+ * Stoots docs: the website's colours (stoots.stuxie.dev). Pink #e22c5b to blue #123791, the logo's gradient,
+ * on the same light and dark backgrounds as the website. Light or dark follows the reader's system setting.
+ */
+
+:root {
+	--stoots-pink: #e22c5b;
+	--stoots-blue: #123791;
+	--stoots-gradient: linear-gradient(135deg, #e22c5b 0%, #123791 100%);
+}
+
+/* Light, as the website's light theme. */
+[data-md-color-scheme="default"] {
+	--md-primary-fg-color: #e22c5b;
+	--md-primary-fg-color--light: #ff6b8f;
+	--md-primary-fg-color--dark: #c41f4c;
+	--md-primary-bg-color: #ffffff;
+	--md-accent-fg-color: #c41f4c;
+
+	--md-default-fg-color: #17162b;
+	--md-default-fg-color--light: #5a5870;
+	--md-default-fg-color--lighter: #8a889e;
+	--md-default-fg-color--lightest: #e2e0ec;
+	--md-default-bg-color: #f6f5fa;
+
+	--md-typeset-color: #17162b;
+	--md-typeset-a-color: #123791;
+	--md-code-bg-color: #f0eef6;
+
+	--md-footer-bg-color: #17162b;
+	--md-footer-bg-color--dark: #0f0f1a;
+}
+
+/* Dark, as the website's dark theme. */
 [data-md-color-scheme="slate"] {
-	--md-primary-fg-color: #fd6a00;
-	--md-default-fg-color: #fafaff;
-	--md-default-fg-color--light: var(--md-default-fg-color);
-	--md-default-fg-color--lighter: var(--md-default-fg-color);
-	--md-default-fg-color--lightest: var(--md-default-fg-color);
-	--md-default-bg-color: #2a2b2f;
-	--md-default-bg-color--light: #35363b;
-	--md-default-bg-color--lighter: #3a3b41;
-	--md-default-bg-color--lightest: #4d4e56;
+	--md-hue: 245;
+	--md-primary-fg-color: #e22c5b;
+	--md-primary-fg-color--light: #ff6b8f;
+	--md-primary-fg-color--dark: #c41f4c;
+	--md-primary-bg-color: #ffffff;
+	--md-accent-fg-color: #ff6b8f;
 
-	--md-typeset-color: var(--md-default-fg-color);
-	--md-typeset-a-color: #66befe;
-	--md-accent-fg-color: #89caff;
+	--md-default-fg-color: #ecebf5;
+	--md-default-fg-color--light: #a7a5bd;
+	--md-default-fg-color--lighter: #7d7b94;
+	--md-default-fg-color--lightest: #2c2a42;
+	--md-default-bg-color: #0f0f1a;
+	--md-default-bg-color--light: #191829;
+	--md-default-bg-color--lighter: #232138;
+	--md-default-bg-color--lightest: #2c2a42;
 
-	--md-footer-bg-color: var(--md-default-bg-color);
+	--md-typeset-color: #ecebf5;
+	--md-typeset-a-color: #8fb0ff;
+	--md-code-bg-color: #232138;
+
+	--md-footer-bg-color: #191829;
+	--md-footer-bg-color--dark: #0f0f1a;
+}
+
+/* The header and tabs carry the logo's gradient, like the website's hero. */
+.md-header,
+.md-tabs {
+	background: var(--stoots-gradient);
+	color: #ffffff;
+}
+
+/* The page sits on a card, like the website's sections. */
+.md-main__inner .md-content__inner {
+	background: var(--md-default-bg-color);
+}
+[data-md-color-scheme="slate"] .md-main__inner .md-content__inner,
+[data-md-color-scheme="default"] .md-main__inner .md-content__inner {
+	border-radius: 14px;
+}
+[data-md-color-scheme="slate"] .md-content__inner {
+	background: #191829;
+	padding: 0.8rem 1.4rem 1.6rem;
+	margin-top: 1rem;
+}
+[data-md-color-scheme="default"] .md-content__inner {
+	background: #ffffff;
+	padding: 0.8rem 1.4rem 1.6rem;
+	margin-top: 1rem;
+	box-shadow: 0 1px 2px rgba(18, 55, 145, 0.06), 0 8px 24px rgba(18, 55, 145, 0.08);
 }
 
 [data-md-color-scheme="slate"] .md-nav--primary .md-nav__title {
 	background: var(--md-default-bg-color) !important;
 }
 
-.md-content {
-	background: var(--md-default-bg-color--lightest);
+/* Headings in the brand pink, links in the website's blue. */
+.md-typeset h1 {
+	color: var(--md-default-fg-color);
+	font-weight: 800;
+}
+.md-typeset a:hover {
+	color: var(--md-accent-fg-color);
+}
+
+/* "Beta" tag beside the title and the beta notice (both switched with extra.beta in mkdocs.yml). */
+/* The logo is the same pink-to-blue as the header, so it sits on a white tile to stand out. */
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+	background: #ffffff;
+	border-radius: 0.4rem;
+	padding: 0.12rem;
+	height: 1.6rem;
+	width: auto;
+}
+.md-nav__title .md-nav__button.md-logo img,
+.md-nav__title .md-nav__button.md-logo svg {
+	background: #ffffff;
+	border-radius: 0.5rem;
+	padding: 0.15rem;
+}
+
+/* A solid white pill with pink text, the same size and shape as the website's. */
+.md-header__topic:first-child {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+.stoots-beta-tag {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	height: 1.15rem;
+	padding: 0 0.45rem;
+	border-radius: 999px;
+	background: #ffffff;
+	color: #e22c5b;
+	font-size: 0.6rem;
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.md-banner {
+	background: var(--stoots-gradient);
+	color: #ffffff;
+}
+.md-banner a {
+	color: #ffffff;
+	text-decoration: underline;
 }

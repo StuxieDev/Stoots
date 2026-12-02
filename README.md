@@ -117,7 +117,13 @@ Building from source is covered in [CONTRIBUTING.md](https://github.com/StuxieDe
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Please report security issues privately, as [SECURITY.md](SECURITY.md) explains.
+Every bug report and feature request is welcome: open an [issue](https://github.com/StuxieDev/Stoots/issues). We work through security problems first, then bug reports by how serious they are, then feature requests.
+
+- **Talk to us before opening a pull request**, in an issue, so we can agree on the change first.
+- **Using AI is fine** (including to find bugs and security problems), as long as you can read, understand and review your code and pull request yourself. People who use AI as an accessibility tool are very welcome; pull requests made with AI but without that understanding won't be accepted.
+- **Security problems go privately to [hello@stuxie.dev](mailto:hello@stuxie.dev)** or [GitHub's private vulnerability reporting](https://github.com/StuxieDev/Stoots/security/advisories/new). Please don't open a pull request or discuss them publicly first. See [SECURITY.md](SECURITY.md).
+
+The full guide is in [CONTRIBUTING.md](CONTRIBUTING.md), and everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 <!--body-1-end-->
 
 <!--body-2-start-->

@@ -11,15 +11,18 @@ theme:
     - header.autohide
     - content.code.copy
     - content.action.edit
+  # Light or dark follows the reader's system setting, like stoots.stuxie.dev; the toggle switches it.
   palette:
-    - scheme: slate
-      toggle:
-        icon: material/brightness-7
-        name: Switch to light mode
-    - scheme: default
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
       toggle:
         icon: material/brightness-4
         name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-7
+        name: Switch to light mode
 repo_url: https://github.com/StuxieDev/Stoots
 edit_uri: edit/main/docs/
 copyright: Stoots is licensed under the GNU AGPL v3. Copyright (C) StuxieDev; portions Copyright (C) GoToSocial Authors.
@@ -40,6 +43,10 @@ plugins:
 
 extra_css:
   - public/css/colours.css
+
+# true while Stoots is in beta: shows the beta notice and the "Beta" tag beside the title (docs/overrides/main.html).
+extra:
+  beta: true
 
 markdown_extensions:
   - admonition
@@ -132,6 +139,7 @@ nav:
 
   - "Admin":
       - "admin/settings.md"
+      - "admin/single_sign_on.md"
       - "admin/signups.md"
       - "admin/federation_modes.md"
       - "admin/domain_blocks.md"
