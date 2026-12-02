@@ -65,8 +65,8 @@ type Caches struct {
 	_ nocopy
 }
 
-// Init will (re)initialize both the GTS and AP cache collections.
-// NOTE: the cache MUST NOT be in use anywhere, this is not thread-safe.
+// Init will initialize all available database caches.
+// NOTE: THIS CAN ONLY BE CALLED ONCE, ELSE PANICS.
 func (c *Caches) Init() {
 	log.Infof(nil, "init: %p", c)
 
@@ -104,6 +104,7 @@ func (c *Caches) Init() {
 	c.initInReplyToIDs()
 	c.initInstance()
 	c.initInteractionRequest()
+	c.initLink()
 	c.initList()
 	c.initListIDs()
 	c.initListedIDs()
@@ -114,11 +115,13 @@ func (c *Caches) Init() {
 	c.initMention()
 	c.initMove()
 	c.initNotification()
+	c.initNotificationTimelines()
 	c.initPoll()
 	c.initPollVote()
 	c.initPollVoteIDs()
 	c.initPublicTimeline()
 	c.initReport()
+	c.initRelayActor()
 	c.initRelayMatcher()
 	c.initRelayPush()
 	c.initRelayPushIDs()
@@ -213,6 +216,7 @@ func (c *Caches) Sweep(threshold float64) {
 	c.DB.PollVote.Trim(threshold)
 	c.DB.PollVoteIDs.Trim(threshold)
 	c.DB.Report.Trim(threshold)
+	c.DB.RelayActor.Trim(threshold)
 	c.DB.RelayMatcher.Trim(threshold)
 	c.DB.RelayPush.Trim(threshold)
 	c.DB.RelayPushIDs.Trim(threshold)
@@ -233,8 +237,12 @@ func (c *Caches) Sweep(threshold float64) {
 	c.DB.UserMuteIDs.Trim(threshold)
 	c.Mutes.Trim(threshold)
 	c.StatusFilter.Trim(threshold)
+	c.Timelines.Public.Trim()
+	c.Timelines.Local.Trim()
 	c.Timelines.Home.Trim()
 	c.Timelines.List.Trim()
+	c.Timelines.Tag.Trim()
+	c.Timelines.Notifications.Trim()
 	c.Visibility.Trim(threshold)
 }
 

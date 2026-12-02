@@ -199,11 +199,42 @@ type SharedMemory interface {
 	shmUnmap(bool)
 	shmBarrier()
 	io.Closer
+
+	// IOLock provides blocking locks shared by all connections to a database.
+	// SQLite guarantees that concurrent reads and writes to a database
+	// are disjoint, so they can't tear each other.
+	// A VFS that modifies whole sectors may break this guarantee:
+	// a partial sector write rewrites bytes that a concurrent
+	// partial sector read may be reading.
+	// Such a VFS must hold a SHARED lock around partial sector reads,
+	// and EXCLUSIVE around partial sector writes; NONE releases it.
+	// Calls for the same sector must use the same id (e.g., the sector offset).
+	// This does nothing unless the WAL-index is in use,
+	// since the WAL-index is required for reader-writer concurrency.
+	IOLock(lock LockLevel, id int64) error
 }
 
 type blockingSharedMemory interface {
 	SharedMemory
 	shmEnableBlocking(block bool)
+}
+
+// FileMemoryMapper extends File to possibly implement
+// memory mapped files.
+// The same memory mapper instance must be returned
+// for the entire life of the file.
+// It's OK for MemoryMapper to return nil.
+type FileMemoryMapper interface {
+	File
+	MemoryMapper() MemoryMapper
+}
+
+// MemoryMapper is a file mapper implementation.
+// Use [NewMemoryMapper] to create a mapper.
+type MemoryMapper interface {
+	mmapSize(*sqlite3_wrap.Wrapper, ptr_t)
+	fetch(*sqlite3_wrap.Wrapper, int64, int32, ptr_t) error
+	io.Closer
 }
 
 // FileControl makes it easy to forward all fileControl methods,
@@ -212,7 +243,7 @@ type blockingSharedMemory interface {
 // should explicitly wrap the methods they want to wrap.
 type fileControl interface {
 	File
-	fileControl(wrp *sqlite3_wrap.Wrapper, op _FcntlOpcode, pArg ptr_t) _ErrorCode
+	fileControl(*sqlite3_wrap.Wrapper, _FcntlOpcode, ptr_t) _ErrorCode
 }
 
 type filePDB interface {

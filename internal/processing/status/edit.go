@@ -37,7 +37,9 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/util"
 )
 
-// Edit ...
+// Edit processes the given form to edit given existing status with ID,
+// returning the updated API model representation. Note this also handles
+// validiation of incoming form field data.
 func (p *Processor) Edit(
 	ctx context.Context,
 	requester *gtsmodel.Account,
@@ -141,7 +143,7 @@ func (p *Processor) Edit(
 	pollChanged := (poll != status.Poll)
 
 	// Determine whether there were any changes possibly
-	// causing a change to embedded mentions, tags, emojis.
+	// causing a change to embedded mentions, tags, emojis, links.
 	contentChanged := (status.Content != content.Content)
 	warningChanged := (status.ContentWarning != content.ContentWarning)
 	languageChanged := (status.Language != content.Language)
@@ -233,6 +235,19 @@ func (p *Processor) Edit(
 			cols = append(cols, "tags")
 			status.TagIDs = content.TagIDs
 			status.Tags = content.Tags
+		}
+
+		if !slices.EqualFunc(
+			status.LinkIDs,
+			content.LinkIDs,
+			func(l1, l2 gtsmodel.LinkID) bool {
+				return l1.InBody() == l2.InBody() && l1.ID == l2.ID
+			},
+		) {
+			// Update attached links.
+			cols = append(cols, "links")
+			status.LinkIDs = content.LinkIDs
+			status.Links = content.Links
 		}
 
 		if !slices.Equal(status.EmojiIDs, content.EmojiIDs) {
@@ -365,11 +380,19 @@ func (p *Processor) Edit(
 	return p.c.GetAPIStatus(ctx, requester, status)
 }
 
-// HistoryGet gets edit history for the target status, taking account of privacy settings and blocks etc.
-func (p *Processor) HistoryGet(ctx context.Context, requester *gtsmodel.Account, targetStatusID string) ([]*apimodel.StatusEdit, gtserror.WithCode) {
+// HistoryGet gets edit history for the target status,
+// taking account of privacy settings and blocks etc.
+func (p *Processor) HistoryGet(
+	ctx context.Context,
+	requester *gtsmodel.Account,
+	statusID string,
+) (
+	[]*apimodel.StatusEdit,
+	gtserror.WithCode,
+) {
 	target, errWithCode := p.c.GetVisibleTargetStatus(ctx,
 		requester,
-		targetStatusID,
+		statusID,
 		nil, // default freshness
 	)
 	if errWithCode != nil {

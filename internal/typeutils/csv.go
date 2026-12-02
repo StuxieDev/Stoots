@@ -67,9 +67,9 @@ func (c *Converter) AccountToExportStats(
 	}
 
 	return &apimodel.AccountExportStats{
-		FollowersCount: *a.Stats.FollowersCount,
-		FollowingCount: *a.Stats.FollowingCount,
-		StatusesCount:  *a.Stats.StatusesCount,
+		FollowersCount: int64(*a.Stats.FollowersCount),
+		FollowingCount: int64(*a.Stats.FollowingCount),
+		StatusesCount:  int64(*a.Stats.StatusesCount),
 		ListsCount:     listsCount,
 		BlocksCount:    blockingCount,
 		MutesCount:     mutingCount,
@@ -129,9 +129,9 @@ func (c *Converter) FollowingToCSV(
 			// -- NOTE: without the leading '@'!
 			follow.TargetAccount.Username + "@" + domain,
 			// Show boosts: eg., true
-			strconv.FormatBool(*follow.ShowReblogs),
+			strconv.FormatBool(follow.Flags.ShowReblogs()),
 			// Notify on new posts, eg., true
-			strconv.FormatBool(*follow.Notify),
+			strconv.FormatBool(follow.Flags.Notify()),
 			// Languages: compat only, leave blank.
 			"",
 		})
@@ -483,8 +483,11 @@ func (c *Converter) CSVToFollowing(
 				Username: username,
 				Domain:   domain,
 			},
-			ShowReblogs: showReblogs,
-			Notify:      notify,
+			Flags: func() (flags gtsmodel.FollowFlags) {
+				flags.SetShowReblogs(util.PtrOrValue(showReblogs, true))
+				flags.SetNotify(util.PtrOrValue(notify, false))
+				return
+			}(),
 		})
 	}
 

@@ -91,9 +91,9 @@ func (p *Processor) ScheduledStatusesGetPage(
 func (p *Processor) ScheduledStatusesGetOne(
 	ctx context.Context,
 	requester *gtsmodel.Account,
-	id string,
+	statusID string,
 ) (*apimodel.ScheduledStatus, gtserror.WithCode) {
-	scheduledStatus, err := p.state.DB.GetScheduledStatusByID(ctx, id)
+	scheduledStatus, err := p.state.DB.GetScheduledStatusByID(ctx, statusID)
 	if err != nil && !errors.Is(err, db.ErrNoEntries) {
 		err := gtserror.Newf("db error getting scheduled status: %w", err)
 		return nil, gtserror.NewErrorInternalError(err)
@@ -190,7 +190,7 @@ func (p *Processor) onPublish(statusID string) func(context.Context, time.Time) 
 			Language:    status.Language,
 		}
 
-		if status.Poll.Options != nil && len(status.Poll.Options) > 1 {
+		if len(status.Poll.Options) > 1 {
 			request.Poll = &apimodel.PollRequest{
 				Options:    status.Poll.Options,
 				ExpiresIn:  status.Poll.ExpiresIn,
@@ -200,16 +200,17 @@ func (p *Processor) onPublish(statusID string) func(context.Context, time.Time) 
 		}
 
 		_, errWithCode := p.Create(ctx, status.Account, status.Application, request, &statusID)
-
 		if errWithCode != nil {
+
 			log.Errorf(ctx, "could not publish scheduled status: %v", errWithCode.Unwrap())
 			return
 		}
 
 		err = p.state.DB.DeleteScheduledStatusByID(ctx, statusID)
-
 		if err != nil {
-			log.Error(ctx, err)
+
+			log.Error(ctx, "error deleting scheduled status: %v", err)
+			return
 		}
 	}
 }
@@ -326,31 +327,32 @@ func (p *Processor) validateScheduledStatusLimits(ctx context.Context, acctID st
 		}
 	}
 
-	scheduledDaily, err := p.state.DB.GetScheduledStatusesCountForAcct(ctx, acctID, scheduledAt)
+	scheduledDaily, err := p.state.DB.CountScheduledStatusesForAccount(ctx, acctID, scheduledAt)
 
 	if err != nil {
 		err := gtserror.Newf("error getting scheduled statuses count for day: %w", err)
 		return gtserror.NewErrorInternalError(err)
 	}
 
-	if max := config.GetScheduledStatusesMaxDaily(); scheduledDaily >= max {
+	if max := config.GetScheduledStatusesMaxDaily(); scheduledDaily >= int64(max) {
 		err := gtserror.Newf("scheduled statuses count for day is at the limit (%d)", max)
 		return gtserror.NewErrorUnprocessableEntity(err)
 	}
 
-	// Skip total check when editing an existing scheduled status
+	// Skip total check when editing
+	// an existing scheduled status
 	if prevScheduledAt != nil {
 		return nil
 	}
 
-	scheduledTotal, err := p.state.DB.GetScheduledStatusesCountForAcct(ctx, acctID, nil)
+	scheduledTotal, err := p.state.DB.CountScheduledStatusesForAccount(ctx, acctID, nil)
 
 	if err != nil {
 		err := gtserror.Newf("error getting total scheduled statuses count: %w", err)
 		return gtserror.NewErrorInternalError(err)
 	}
 
-	if max := config.GetScheduledStatusesMaxTotal(); scheduledTotal >= max {
+	if max := config.GetScheduledStatusesMaxTotal(); scheduledTotal >= int64(max) {
 		err := gtserror.Newf("total scheduled statuses count is at the limit (%d)", max)
 		return gtserror.NewErrorUnprocessableEntity(err)
 	}

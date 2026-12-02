@@ -33,12 +33,12 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/id"
 	"code.superseriousbusiness.org/gotosocial/internal/messages"
 	"code.superseriousbusiness.org/gotosocial/internal/uris"
-	"code.superseriousbusiness.org/gotosocial/internal/util"
 )
 
 // FollowRelayActor checks if a follow or follow request exists from our instance account towards
 // the given relayActor account. If not, it creates a follow request and instigates side effects.
 func (p *Processor) FollowRelayActor(ctx context.Context, relayActor *gtsmodel.Account) error {
+
 	// Get our instance account from the db.
 	iAcct, err := p.state.DB.GetInstanceAccount(ctx, "")
 	if err != nil {
@@ -69,14 +69,21 @@ func (p *Processor) FollowRelayActor(ctx context.Context, relayActor *gtsmodel.A
 	// request, create one.
 	followID := id.NewULID()
 	fr := &gtsmodel.FollowRequest{
-		ID:              followID,
-		URI:             uris.GenerateURIForFollow(iAcct.Username, followID),
+		ID: followID,
+		URI: uris.GenerateURIForFollow(
+			uris.UsersPath,
+			iAcct.Username,
+			followID,
+		),
 		AccountID:       iAcct.ID,
 		Account:         iAcct,
 		TargetAccountID: relayActor.ID,
 		TargetAccount:   relayActor,
-		ShowReblogs:     util.Ptr(false),
-		Notify:          util.Ptr(false),
+		Flags: func() (flags gtsmodel.FollowFlags) {
+			flags.SetShowReblogs(false)
+			flags.SetNotify(false)
+			return
+		}(),
 	}
 
 	// Insert the follow request.
@@ -203,15 +210,12 @@ func (p *Processor) DereferenceRelayActorURI(
 	}
 
 	relayActor, _, err := p.federator.Dereferencer.GetAccountByURI(ctx,
-		instanceAcct.Username,
+		instanceAcct,
 		relayActorURI,
 		true, // tryURL
 	)
 	if err != nil {
-		err := fmt.Errorf(
-			"error dereferencing relay_actor_uri (%s) account: %w",
-			relayActorURI.String(), err,
-		)
+		err := fmt.Errorf("error dereferencing relay_actor_uri (%s) account: %w", relayActorURI.String(), err)
 		return nil, gtserror.NewErrorUnprocessableEntity(err, err.Error())
 	}
 

@@ -31,6 +31,7 @@ import (
 	apimodel "code.superseriousbusiness.org/gotosocial/internal/api/model"
 	"code.superseriousbusiness.org/gotosocial/internal/config"
 	"code.superseriousbusiness.org/gotosocial/internal/db"
+	"code.superseriousbusiness.org/gotosocial/internal/gtscontext"
 	"code.superseriousbusiness.org/gotosocial/internal/gtserror"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 	"code.superseriousbusiness.org/gotosocial/internal/id"
@@ -139,6 +140,15 @@ func (c *Converter) AccountToAPIAccountSensitive(ctx context.Context, a *gtsmode
 		)
 	}
 
+	// Get block stats separately (todo: add this to stats).
+	blocksCount, err := c.state.DB.CountAccountBlocking(ctx, a.ID)
+	if err != nil {
+		return nil, gtserror.Newf(
+			"error counting blocks for account %s: %w",
+			a.ID, err,
+		)
+	}
+
 	// Populate the account's role permissions bitmap and highlightedness from its public role.
 	if len(apiAccount.Roles) > 0 {
 		apiAccount.Role = c.APIAccountDisplayRoleToAPIAccountRoleSensitive(&apiAccount.Roles[0])
@@ -161,7 +171,8 @@ func (c *Converter) AccountToAPIAccountSensitive(ctx context.Context, a *gtsmode
 		StatusContentType:   statusContentType,
 		Note:                a.NoteRaw,
 		Fields:              c.fieldsToAPIFields(a.FieldsRaw),
-		FollowRequestsCount: *a.Stats.FollowRequestsCount,
+		FollowRequestsCount: int64(*a.Stats.FollowRequestsCount),
+		BlocksCount:         blocksCount,
 		AlsoKnownAsURIs:     a.AlsoKnownAsURIs,
 	}
 
@@ -241,6 +252,21 @@ func (c *Converter) AccountToWebAccount(
 	if account.Settings != nil {
 		webAccount.WebLayout = account.Settings.WebLayout.String()
 		webAccount.WebVisibility = accountWebVisibility(account)
+	}
+
+	// If this is the web account of a local relay
+	// actor, set some specific relay actor fields.
+	if account.IsRelayActor() {
+		relayActor, err := c.state.DB.GetRelayActorByURI(
+			gtscontext.SetBarebones(ctx),
+			account.URI,
+		)
+		if err != nil {
+			return nil, gtserror.Newf("db error getting relay actor: %w", err)
+		}
+		webAccount.RelayShowFollowers = relayActor.ActorAccountFlags.WebShowFollowers()
+		webAccount.RelayActorURI = account.URI
+		webAccount.RelayInboxURI = account.InboxURI
 	}
 
 	return webAccount, nil
@@ -349,10 +375,9 @@ func (c *Converter) accountToAPIAccountPublic(ctx context.Context, a *gtsmodel.A
 
 		acct = a.Username + "@" + d
 	} else {
-		// This is a local account, try to
-		// fetch more info. Skip for instance
-		// accounts since they have no user.
-		if !a.IsInstance() {
+		// If local user account, try
+		// to fetch more via settings.
+		if a.IsLocalUserAccount() {
 			user, err := c.state.DB.GetUserByAccountID(ctx, a.ID)
 			if err != nil {
 				return nil, gtserror.Newf("error getting user from database for account id %s: %w", a.ID, err)
@@ -806,7 +831,14 @@ func (c *Converter) MentionToAPIMention(ctx context.Context, mention *gtsmodel.M
 
 // EmojiToAPIEmoji converts a gts model emoji into its api (frontend) representation for serialization on the API.
 func (c *Converter) EmojiToAPIEmoji(ctx context.Context, emoji *gtsmodel.Emoji) (apimodel.Emoji, error) {
+	var errstr *string
 	var category string
+
+	if emoji.Error != 0 {
+		// Set error string.
+		errstr = new(string)
+		(*errstr) = emoji.Error.String()
+	}
 
 	if emoji.CategoryID != "" {
 		var err error
@@ -825,6 +857,7 @@ func (c *Converter) EmojiToAPIEmoji(ctx context.Context, emoji *gtsmodel.Emoji) 
 		StaticURL:       emoji.ImageStaticURL,
 		VisibleInPicker: *emoji.VisibleInPicker,
 		Category:        category,
+		Error:           errstr,
 	}, nil
 }
 
@@ -892,12 +925,12 @@ func TagToAPITag(tag *gtsmodel.Tag, stubHistory bool, following *bool) apimodel.
 func (c *Converter) StatusToAPIStatus(
 	ctx context.Context,
 	status *gtsmodel.Status,
-	requestingAccount *gtsmodel.Account,
+	requester *gtsmodel.Account,
 ) (*apimodel.Status, error) {
 	return c.statusToAPIStatus(
 		ctx,
 		status,
-		requestingAccount,
+		requester,
 		true, // addPendingNote
 	)
 }
@@ -909,7 +942,7 @@ func (c *Converter) StatusToAPIStatus(
 func (c *Converter) statusToAPIStatus(
 	ctx context.Context,
 	status *gtsmodel.Status,
-	requestingAccount *gtsmodel.Account,
+	requester *gtsmodel.Account,
 	addPendingNote bool,
 ) (*apimodel.Status, error) {
 
@@ -920,7 +953,7 @@ func (c *Converter) statusToAPIStatus(
 	// Pass status to core conversion function.
 	apiStatus, err := c.statusToFrontend(ctx,
 		status,
-		requestingAccount, // Can be nil.
+		requester, // Can be nil.
 	)
 	if err != nil {
 		return nil, err
@@ -958,18 +991,27 @@ func (c *Converter) statusToAPIStatus(
 		}
 	}
 
-	if addPendingNote {
-		// If this status is pending approval and
-		// replies to the requester, add a note
-		// about how to approve or reject the reply.
-		if status.Flags.PendingApproval() &&
-			requestingAccount != nil &&
-			requestingAccount.ID == status.InReplyToAccountID {
+	// If status is pending approval, then
+	// depending on requester ID we may want
+	// to add a note explaining what's going on.
+	if addPendingNote && requester != nil &&
+		status.Flags.PendingApproval() {
+		switch requester.ID {
+		case status.InReplyToAccountID:
+			// Status replies to the requester;
+			// add a note explaining how they
+			// can approve or reject the reply.
 			pendingNote, err := c.pendingReplyNote(ctx, status)
 			if err != nil {
 				return nil, gtserror.Newf("error deriving 'pending reply' note: %w", err)
 			}
 			apiStatus.Content += pendingNote
+		case status.AccountID:
+			// Status is created by the requester;
+			// add a note explaining that they won't
+			// be able to reply to their own status
+			// until it's approved by the replyee.
+			apiStatus.Content += ownPendingStatusNote()
 		}
 	}
 
@@ -1168,14 +1210,14 @@ func (c *Converter) StatusToWebStatus(
 func (c *Converter) statusToFrontend(
 	ctx context.Context,
 	status *gtsmodel.Status,
-	requestingAccount *gtsmodel.Account,
+	requester *gtsmodel.Account,
 ) (
 	*apimodel.Status,
 	error,
 ) {
 	apiStatus, err := c.baseStatusToFrontend(ctx,
 		status,
-		requestingAccount,
+		requester,
 	)
 	if err != nil {
 		return nil, err
@@ -1184,7 +1226,7 @@ func (c *Converter) statusToFrontend(
 	if status.BoostOf != nil {
 		reblog, err := c.baseStatusToFrontend(ctx,
 			status.BoostOf,
-			requestingAccount,
+			requester,
 		)
 		if err != nil {
 			return nil, gtserror.Newf("error converting boosted status: %w", err)
@@ -1313,6 +1355,29 @@ func (c *Converter) baseStatusToFrontend(
 		return nil, gtserror.Newf("error converting interaction policy: %w", err)
 	}
 
+	// status.content
+	content := status.Content
+
+	// If there are out-of-body link attachments on this status,
+	// try to append them to status content as HTML unordered list.
+	linkHTML, err := c.linksToHTML(ctx, status.LinkIDs, status.Links)
+	if err != nil {
+		log.Errorf(ctx, "error converting links to html, will continue: %v", err)
+	} else if linkHTML != "" {
+		if l := len(content); l != 0 && content[l-1] != '>' {
+			// If existing content doesn't seem
+			// to be enclosed inside HTML elements,
+			// using this very ambachtelijk check,
+			// append some breaks to avoid ugliness.
+			//
+			// If we were wrong about the HTML then
+			// worst-case scenario is the status
+			// just looks a bit too gappy.
+			content += "<br><br>"
+		}
+		content += linkHTML
+	}
+
 	apiStatus := &apimodel.Status{
 		ID:                 status.ID,
 		CreatedAt:          util.FormatISO8601(status.CreatedAt),
@@ -1327,7 +1392,7 @@ func (c *Converter) baseStatusToFrontend(
 		RepliesCount:       repliesCount,
 		ReblogsCount:       reblogsCount,
 		FavouritesCount:    favesCount,
-		Content:            status.Content,
+		Content:            content,
 		Reblog:             nil, // Set below.
 		Application:        nil, // Set below.
 		Account:            nil, // Caller must do this.
@@ -1498,13 +1563,15 @@ func (c *Converter) StatusToEditHistory(
 				continue
 			}
 
+			if attachment.Error != 0 {
+				// Only include attachment if
+				// it's loadable and usable.
+				continue
+			}
+
 			// Convert and append each media attachment to slice.
 			apiAttachment := AttachmentToAPIAttachment(attachment)
-			if apiAttachment.Error != nil {
-
-				// Only include attachment if it's loadable and usable.
-				apiAttachments = append(apiAttachments, &apiAttachment)
-			}
+			apiAttachments = append(apiAttachments, &apiAttachment)
 		}
 
 		// If media descriptions are set, update API model descriptions.
@@ -1699,24 +1766,24 @@ func (c *Converter) InstanceSettingsToAPIV1Instance(
 	instance.URLs.StreamingAPI = "wss://" + host
 
 	// Populate instance statistics.
-	stats := make(map[string]*int, 3)
+	stats := make(map[string]*int64, 3)
 	userCount, err := c.state.DB.CountInstanceAccounts(ctx)
 	if err != nil {
 		return nil, gtserror.Newf("db error getting counting instance users: %w", err)
 	}
-	stats["user_count"] = util.Ptr(userCount)
+	stats["user_count"] = &userCount
 
 	statusCount, err := c.state.DB.CountInstanceStatuses(ctx)
 	if err != nil {
 		return nil, gtserror.Newf("db error getting counting instance statuses: %w", err)
 	}
-	stats["status_count"] = util.Ptr(statusCount)
+	stats["status_count"] = &statusCount
 
 	domainCount, err := c.state.DB.CountInstancePeers(ctx)
 	if err != nil {
 		return nil, gtserror.Newf("db error getting counting instance domains: %w", err)
 	}
-	stats["domain_count"] = util.Ptr(domainCount)
+	stats["domain_count"] = &domainCount
 	instance.Stats = stats
 
 	if config.GetInstanceStatsMode() == config.InstanceStatsModeBaffle {
@@ -2146,7 +2213,7 @@ func (c *Converter) DomainPermSubToAPIDomainPermSub(
 		successfullyFetchedAt = util.FormatISO8601(d.SuccessfullyFetchedAt)
 	}
 
-	count, err := c.state.DB.CountDomainPermissionSubscriptionPerms(ctx, d.ID)
+	count, err := c.state.DB.CountDomainSubscriptionPermissions(ctx, d.ID)
 	if err != nil {
 		return nil, gtserror.Newf("error counting perm sub perms: %w", err)
 	}
@@ -2212,7 +2279,7 @@ func (c *Converter) ReportToAPIReport(ctx context.Context, r *gtsmodel.Report) (
 }
 
 // ReportToAdminAPIReport converts a gts model report into an admin view report, for serving at /api/v1/admin/reports
-func (c *Converter) ReportToAdminAPIReport(ctx context.Context, r *gtsmodel.Report, requestingAccount *gtsmodel.Account) (*apimodel.AdminReport, error) {
+func (c *Converter) ReportToAdminAPIReport(ctx context.Context, r *gtsmodel.Report, requester *gtsmodel.Account) (*apimodel.AdminReport, error) {
 	var (
 		err                  error
 		actionTakenAt        *string
@@ -2271,7 +2338,7 @@ func (c *Converter) ReportToAdminAPIReport(ctx context.Context, r *gtsmodel.Repo
 	for _, s := range r.Statuses {
 		status, err := c.statusToAPIStatus(ctx,
 			s,
-			requestingAccount,
+			requester,
 
 			// Don't add note about
 			// pending, it's not
@@ -2424,7 +2491,7 @@ func (c *Converter) PollToAPIPoll(ctx context.Context, requester *gtsmodel.Accou
 			// The total number of voters are only
 			// provided in the case of a multiple
 			// choice poll. All else leaves it nil.
-			totalVoters = poll.Voters
+			totalVoters = &poll.Voters
 		}
 
 		// Populate per-vote counts
@@ -2601,7 +2668,7 @@ func (c *Converter) ThemesToAPIThemes(themes []*gtsmodel.Theme) []apimodel.Theme
 // CanLike, CanReply, and CanAnnounce on
 // the given policy must *not* be nil.***
 //
-// RequestingAccount can also be nil for
+// requester can also be nil for
 // unauthorized requests (web, public api etc).
 func (c *Converter) InteractionPolicyToAPIInteractionPolicy(
 	ctx context.Context,
@@ -3174,6 +3241,11 @@ func (c *Converter) emojisToAPI(
 	// Preallocate a biggest-case slice of frontend emojis.
 	apiModels := make([]apimodel.Emoji, 0, len(emojis))
 	for _, emoji := range emojis {
+		if emoji.Error != 0 {
+			// Skip emojis with media
+			// not been processed.
+			continue
+		}
 
 		// Convert each database emoji to API model.
 		apiModel, err := c.EmojiToAPIEmoji(ctx, emoji)
@@ -3396,17 +3468,85 @@ func (c *Converter) RelayConnectionToAPIRelayConnection(
 
 	flags := rc.GetFlags()
 	return &apimodel.RelayConnection{
-		ID:              rcID,
-		CreatedAt:       util.FormatISO8601(createdAt),
-		AccountID:       accountID,
-		RelayActorURI:   relayActorURI,
-		Matchers:        apiMatchers,
-		Approved:        approved,
-		Public:          flags.Public(),
-		Unlisted:        flags.Unlisted(),
-		MatchByDefault:  flags.MatchByDefault(),
-		IgnoreSensitive: flags.IgnoreSensitive(),
-		IgnoreMedia:     flags.IgnoreMedia(),
-		IgnoreReplies:   flags.IgnoreReplies(),
+		ID:            rcID,
+		CreatedAt:     util.FormatISO8601(createdAt),
+		AccountID:     accountID,
+		RelayActorURI: relayActorURI,
+		Matchers:      apiMatchers,
+		Approved:      approved,
+		RelayFlags: apimodel.RelayFlags{
+			Public:          flags.Public(),
+			Unlisted:        flags.Unlisted(),
+			MatchByDefault:  flags.MatchByDefault(),
+			IgnoreSensitive: flags.IgnoreSensitive(),
+			IgnoreMedia:     flags.IgnoreMedia(),
+			IgnoreReplies:   flags.IgnoreReplies(),
+		},
+	}, nil
+}
+
+func (c *Converter) RelayActorToAPIRelayActor(
+	ctx context.Context,
+	ra *gtsmodel.RelayActor,
+) (*apimodel.RelayActor, error) {
+	// Ensure matchers populated.
+	if err := c.state.DB.PopulateRelayActor(ctx, ra); err != nil {
+		return nil, gtserror.Newf("error populating relay actor: %w", err)
+	}
+
+	// Parse created at time from id.
+	createdAt, err := id.TimeFromULID(ra.ID)
+	if err != nil {
+		return nil, gtserror.Newf("error converting id to time: %w", err)
+	}
+
+	// Convert actor account to API model.
+	account, err := c.AccountToAPIAccountPublic(ctx, ra.ActorAccount)
+	if err != nil {
+		return nil, gtserror.Newf("error converting account to api: %w", err)
+	}
+
+	blocksCount, err := c.state.DB.CountAccountBlocking(ctx, account.ID)
+	if err != nil {
+		return nil, gtserror.Newf("error counting blocks: %w", err)
+	}
+
+	// Add some extra info to account model
+	// so that admins can more effectively
+	// manage relay accounts.
+	account.Source = &apimodel.Source{
+		Note:                ra.ActorAccount.NoteRaw,
+		Fields:              c.fieldsToAPIFields(ra.ActorAccount.FieldsRaw),
+		FollowRequestsCount: int64(*ra.ActorAccount.Stats.FollowRequestsCount),
+		BlocksCount:         blocksCount,
+	}
+
+	// Convert matchers (if set).
+	matchers := ra.Matchers
+	apiMatchers := make([]apimodel.RelayMatcher, 0, len(matchers))
+	for _, matcher := range matchers {
+		apiMatchers = append(apiMatchers, apimodel.RelayMatcher{
+			ID:        matcher.ID,
+			Keyword:   matcher.Keyword,
+			WholeWord: matcher.Flags.WholeWord(),
+			Exclude:   matcher.Flags.Exclude(),
+		})
+	}
+
+	return &apimodel.RelayActor{
+		ID:                 ra.ID,
+		CreatedAt:          util.FormatISO8601(createdAt),
+		CreatedByAccountID: ra.CreatedByAccountID,
+		Matchers:           apiMatchers,
+		Account:            account,
+		WebShowFollowers:   ra.ActorAccountFlags.WebShowFollowers(),
+		RelayFlags: apimodel.RelayFlags{
+			Public:          ra.Flags.Public(),
+			Unlisted:        ra.Flags.Unlisted(),
+			MatchByDefault:  ra.Flags.MatchByDefault(),
+			IgnoreSensitive: ra.Flags.IgnoreSensitive(),
+			IgnoreMedia:     ra.Flags.IgnoreMedia(),
+			IgnoreReplies:   ra.Flags.IgnoreReplies(),
+		},
 	}, nil
 }

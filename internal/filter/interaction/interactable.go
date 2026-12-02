@@ -19,8 +19,6 @@ package interaction
 
 import (
 	"context"
-	"fmt"
-	"slices"
 
 	"code.superseriousbusiness.org/gopkg/log"
 	"code.superseriousbusiness.org/gotosocial/internal/config"
@@ -36,29 +34,6 @@ const (
 	implicit matchType = 1
 	explicit matchType = 2
 )
-
-// startedThread returns true if requester started
-// the thread that the given status is part of.
-// Ie., requester created the first post in the thread.
-func (f *Filter) startedThread(
-	ctx context.Context,
-	requester *gtsmodel.Account,
-	status *gtsmodel.Status,
-) (bool, error) {
-	parents, err := f.state.DB.GetStatusParents(ctx, status)
-	if err != nil {
-		return false, fmt.Errorf("db error getting parents of %s: %w", status.ID, err)
-	}
-
-	if len(parents) == 0 {
-		// No parents available. Just check
-		// if this status belongs to requester.
-		return status.AccountID == requester.ID, nil
-	}
-
-	// Check if OG status owned by requester.
-	return parents[0].AccountID == requester.ID, nil
-}
 
 // StatusLikeable checks if the given status
 // is likeable by the requester account.
@@ -127,34 +102,13 @@ func (f *Filter) StatusReplyable(
 	requester *gtsmodel.Account,
 	status *gtsmodel.Status,
 ) (*gtsmodel.PolicyCheckResult, error) {
-	if status.Flags.PendingApproval() {
-		// Target status is pending approval,
-		// check who started this thread.
-		startedThread, err := f.startedThread(
-			ctx,
-			requester,
-			status,
-		)
-		if err != nil {
-			err := gtserror.Newf("error checking thread ownership: %w", err)
-			return nil, err
-		}
-
-		if !startedThread {
-			// If status is itself still pending approval,
-			// and the requester didn't start this thread,
-			// then buddy, any status that tries to reply
-			// to it must be pending approval too. We do
-			// this to prevent someone replying to a status
-			// with a policy set that causes that reply to
-			// require approval, *THEN* replying to their
-			// own reply (which may not have a policy set)
-			// and having the reply-to-their-own-reply go
-			// through as Permitted. None of that!
-			return &gtsmodel.PolicyCheckResult{
-				Permission: gtsmodel.PolicyPermissionManualApproval,
-			}, nil
-		}
+	if status.Flags.PendingApproval() &&
+		requester.ID != status.InReplyToAccountID {
+		// Can't reply to a status that is itself
+		// pending approval and is not a reply to us.
+		return &gtsmodel.PolicyCheckResult{
+			Permission: gtsmodel.PolicyPermissionForbidden,
+		}, nil
 	}
 
 	if requester.ID == status.AccountID {
@@ -177,52 +131,63 @@ func (f *Filter) StatusReplyable(
 		}, nil
 	}
 
+	var mentioned bool
+
+loop:
 	// Check if requester mentioned by this status.
 	//
 	// Prefer checking by ID, fall back to URI, URL,
 	// or NameString for not-yet enriched statuses.
-	mentioned := slices.ContainsFunc(
-		status.Mentions,
-		func(m *gtsmodel.Mention) bool {
-			switch {
+	for _, mention := range status.Mentions {
+		switch {
 
-			// Check by ID - most accurate.
-			case m.TargetAccountID != "":
-				return m.TargetAccountID == requester.ID
-
-			// Check by URI - also accurate.
-			case m.TargetAccountURI != "":
-				return m.TargetAccountURI == requester.URI
-
-			// Check by URL - probably accurate.
-			case m.TargetAccountURL != "":
-				return m.TargetAccountURL == requester.URL
-
-			// Fall back to checking by namestring.
-			case m.NameString != "":
-				username, host, err := util.ExtractNamestringParts(m.NameString)
-				if err != nil {
-					log.Debugf(ctx, "error checking if mentioned: %v", err)
-					return false
-				}
-
-				if requester.IsLocal() {
-					// Local requester has empty string
-					// domain so check using config.
-					return username == requester.Username &&
-						(host == config.GetHost() || host == config.GetAccountDomain())
-				}
-
-				// Remote requester has domain set.
-				return username == requester.Username &&
-					host == requester.Domain
-
-			default:
-				// Not mentioned.
-				return false
+		// Check by ID - most accurate.
+		case mention.TargetAccountID != "":
+			if mention.TargetAccountID == requester.ID {
+				mentioned = true
+				break loop
 			}
-		},
-	)
+
+		// Check by URI - also accurate.
+		case mention.TargetAccountURI != "":
+			if mention.TargetAccountURI == requester.URI {
+				mentioned = true
+				break loop
+			}
+
+		// Check by URL - probably accurate.
+		case mention.TargetAccountURL != "":
+			if mention.TargetAccountURL == requester.URL {
+				mentioned = true
+				break loop
+			}
+
+		// Fall back to checking by namestring.
+		case mention.NameString != "":
+			username, host, err := util.ExtractNamestringParts(mention.NameString)
+			if err != nil {
+				log.Warnf(ctx, "invalid mention namestring: %v", err)
+				continue
+			}
+
+			switch {
+			case requester.IsLocal():
+				// Local requester has empty
+				// string domain so check manually.
+				if username == requester.Username &&
+					(host == config.GetHost() || host == config.GetAccountDomain()) {
+					mentioned = true
+					break loop
+				}
+
+			// Remote requester must have domain set.
+			case username == requester.Username &&
+				host == requester.Domain:
+				mentioned = true
+				break loop
+			}
+		}
+	}
 
 	if mentioned {
 		// A mentioned account can always
@@ -278,7 +243,6 @@ func (f *Filter) StatusBoostable(
 	status *gtsmodel.Status,
 ) (*gtsmodel.PolicyCheckResult, error) {
 	if status.Visibility == gtsmodel.VisibilityDirect {
-		log.Trace(ctx, "direct statuses are not boostable")
 		return &gtsmodel.PolicyCheckResult{
 			Permission: gtsmodel.PolicyPermissionForbidden,
 		}, nil

@@ -171,32 +171,18 @@ func (p *Processor) getAttachmentContent(
 		return handleUnknown(attach)
 	}
 
-	// If requester was provided, use their username
-	// to create a transport to potentially re-fetch
-	// the media. Else falls back to instance account.
-	var requestUser string
-	if requester != nil {
-		requestUser = requester.Username
-	}
-
-	// Start preparing API content model and other
-	// values depending on requested media size.
-	var content apimodel.Content
+	// Media path depends on requested size type string.
 	var mediaPath func(*gtsmodel.MediaAttachment) string
 	switch sizeStr {
 
 	// Original media size.
 	case media.SizeOriginal:
-		content.ContentType = attach.File.ContentType
-		content.ContentLength = int64(attach.File.FileSize)
 		mediaPath = func(a *gtsmodel.MediaAttachment) string {
 			return a.File.Path
 		}
 
 	// Thumbnail media size.
 	case media.SizeSmall:
-		content.ContentType = attach.Thumbnail.ContentType
-		content.ContentLength = int64(attach.Thumbnail.FileSize)
 		mediaPath = func(a *gtsmodel.MediaAttachment) string {
 			return a.Thumbnail.Path
 		}
@@ -241,7 +227,7 @@ func (p *Processor) getAttachmentContent(
 
 		// Attempt to recache this remote media.
 		attach, err = p.federator.RefreshMedia(ctx,
-			requestUser,
+			requester,
 			attach,
 			media.AdditionalMediaInfo{},
 			force, // force
@@ -258,6 +244,25 @@ func (p *Processor) getAttachmentContent(
 			err := gtserror.Newf("storage error getting recached media %s: %w", attach.RemoteURL, err)
 			return nil, gtserror.WrapWithCode(http.StatusInternalServerError, err)
 		}
+	}
+
+	// Start preparing API content model and other
+	// values depending on requested size type str.
+	//
+	// This happens AFTER any recaching in case
+	// of changes since last media processing.
+	var content apimodel.Content
+	switch sizeStr {
+
+	// Original media size.
+	case media.SizeOriginal:
+		content.ContentType = attach.File.ContentType
+		content.ContentLength = int64(attach.File.FileSize)
+
+	// Thumbnail media size.
+	case media.SizeSmall:
+		content.ContentType = attach.Thumbnail.ContentType
+		content.ContentLength = int64(attach.Thumbnail.FileSize)
 	}
 
 	// If running on S3 storage with proxying disabled,
@@ -311,24 +316,18 @@ func (p *Processor) getEmojiContent(
 		return nil, gtserror.NewErrorNotFound(errors.New(text), text)
 	}
 
-	// Start preparing API content model and other
-	// values depending on requested media size.
-	var content apimodel.Content
+	// Media path depends on size type string.
 	var emojiPath func(*gtsmodel.Emoji) string
 	switch sizeStr {
 
 	// Original emoji image.
 	case media.SizeOriginal:
-		content.ContentType = emoji.ImageContentType
-		content.ContentLength = int64(emoji.ImageFileSize)
 		emojiPath = func(e *gtsmodel.Emoji) string {
 			return e.ImagePath
 		}
 
 	// Static emoji image.
 	case media.SizeStatic:
-		content.ContentType = emoji.ImageStaticContentType
-		content.ContentLength = int64(emoji.ImageStaticFileSize)
 		emojiPath = func(e *gtsmodel.Emoji) string {
 			return e.ImageStaticPath
 		}
@@ -382,6 +381,25 @@ func (p *Processor) getEmojiContent(
 			err := gtserror.Newf("storage error getting recached emoji %s: %w", emoji.URI, err)
 			return nil, gtserror.WrapWithCode(http.StatusInternalServerError, err)
 		}
+	}
+
+	// Start preparing API content model and other
+	// values depending on requested size type str.
+	//
+	// This happens AFTER any recaching in case
+	// of changes since last media processing.
+	var content apimodel.Content
+	switch sizeStr {
+
+	// Original emoji image.
+	case media.SizeOriginal:
+		content.ContentType = emoji.ImageContentType
+		content.ContentLength = int64(emoji.ImageFileSize)
+
+	// Static emoji image.
+	case media.SizeStatic:
+		content.ContentType = emoji.ImageStaticContentType
+		content.ContentLength = int64(emoji.ImageStaticFileSize)
 	}
 
 	// If running on S3 storage with proxying disabled,

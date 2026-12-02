@@ -18,27 +18,19 @@
 package webfinger_test
 
 import (
-	"bytes"
 	"crypto/rand"
 	"crypto/rsa"
-	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
+	"code.superseriousbusiness.org/gopkg/httputil"
 	apiutil "code.superseriousbusiness.org/gotosocial/internal/api/util"
 	"code.superseriousbusiness.org/gotosocial/internal/api/wellknown/webfinger"
-	"code.superseriousbusiness.org/gotosocial/internal/cleaner"
 	"code.superseriousbusiness.org/gotosocial/internal/config"
-	"code.superseriousbusiness.org/gotosocial/internal/filter/interaction"
-	"code.superseriousbusiness.org/gotosocial/internal/filter/mutes"
-	"code.superseriousbusiness.org/gotosocial/internal/filter/status"
-	"code.superseriousbusiness.org/gotosocial/internal/filter/visibility"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
-	"code.superseriousbusiness.org/gotosocial/internal/processing"
-	"code.superseriousbusiness.org/gotosocial/internal/subscriptions"
 	"code.superseriousbusiness.org/gotosocial/testrig"
 	"github.com/stretchr/testify/suite"
 )
@@ -49,13 +41,13 @@ type WebfingerGetTestSuite struct {
 
 func (suite *WebfingerGetTestSuite) finger(requestPath string) string {
 	// Set up the request.
+	req := httptest.NewRequest(http.MethodGet, requestPath, nil)
+	req.Header.Set("accept", "application/jrd+json")
 	recorder := httptest.NewRecorder()
-	ctx, _ := testrig.CreateGinTestContext(recorder, nil)
-	ctx.Request = httptest.NewRequest(http.MethodGet, requestPath, nil)
-	ctx.Request.Header.Set("accept", "application/jrd+json")
+	c := httputil.ToContext(recorder, req)
 
 	// Trigger the handler.
-	suite.webfingerModule.WebfingerGETRequest(ctx)
+	suite.webfingerModule.WebfingerGETRequest(c)
 
 	// Read the result + return it
 	// as nicely indented JSON.
@@ -73,12 +65,7 @@ func (suite *WebfingerGetTestSuite) finger(requestPath string) string {
 		suite.FailNow(err.Error())
 	}
 
-	var dst bytes.Buffer
-	if err := json.Indent(&dst, b, "", "  "); err != nil {
-		suite.FailNow(err.Error())
-	}
-
-	return dst.String()
+	return testrig.MustJSONStringFromBytes(b)
 }
 
 func (suite *WebfingerGetTestSuite) funkifyAccountDomain(host string, accountDomain string) *gtsmodel.Account {
@@ -86,27 +73,8 @@ func (suite *WebfingerGetTestSuite) funkifyAccountDomain(host string, accountDom
 	// to new host + account domain.
 	config.SetHost(host)
 	config.SetAccountDomain(accountDomain)
-	testrig.StopWorkers(&suite.state)
-	testrig.StartNoopWorkers(&suite.state)
-
-	suite.processor = processing.NewProcessor(
-		cleaner.New(&suite.state),
-		subscriptions.New(&suite.state, suite.federator.TransportController(), suite.tc),
-		suite.tc,
-		suite.federator,
-		testrig.NewTestOauthServer(&suite.state),
-		testrig.NewTestMediaManager(&suite.state),
-		&suite.state,
-		suite.emailSender,
-		testrig.NewNoopWebPushSender(),
-		visibility.NewFilter(&suite.state),
-		mutes.NewFilter(&suite.state),
-		interaction.NewFilter(&suite.state),
-		status.NewFilter(&suite.state),
-	)
-
-	suite.webfingerModule = webfinger.New(suite.processor)
-	testrig.StartNoopWorkers(&suite.state)
+	suite.TearDownTest()
+	suite.setupTest()
 
 	// Generate a new account for the
 	// tester, which uses the new host.
@@ -149,23 +117,23 @@ func (suite *WebfingerGetTestSuite) TestFingerUser() {
 
 	resp := suite.finger(requestPath)
 	suite.Equal(`{
-  "subject": "acct:the_mighty_zork@localhost:8080",
   "aliases": [
     "http://localhost:8080/users/the_mighty_zork",
     "http://localhost:8080/@the_mighty_zork"
   ],
   "links": [
     {
+      "href": "http://localhost:8080/@the_mighty_zork",
       "rel": "http://webfinger.net/rel/profile-page",
-      "type": "text/html",
-      "href": "http://localhost:8080/@the_mighty_zork"
+      "type": "text/html"
     },
     {
+      "href": "http://localhost:8080/users/the_mighty_zork",
       "rel": "self",
-      "type": "application/activity+json",
-      "href": "http://localhost:8080/users/the_mighty_zork"
+      "type": "application/activity+json"
     }
-  ]
+  ],
+  "subject": "acct:the_mighty_zork@localhost:8080"
 }`, resp)
 }
 
@@ -186,23 +154,23 @@ func (suite *WebfingerGetTestSuite) TestFingerUserActorURI() {
 			requestPath := fmt.Sprintf("/%s?resource=%s", webfinger.WebfingerBasePath, tt.resource)
 			resp := suite.finger(requestPath)
 			suite.Equal(`{
-  "subject": "acct:the_mighty_zork@localhost:8080",
   "aliases": [
     "http://localhost:8080/users/the_mighty_zork",
     "http://localhost:8080/@the_mighty_zork"
   ],
   "links": [
     {
+      "href": "http://localhost:8080/@the_mighty_zork",
       "rel": "http://webfinger.net/rel/profile-page",
-      "type": "text/html",
-      "href": "http://localhost:8080/@the_mighty_zork"
+      "type": "text/html"
     },
     {
+      "href": "http://localhost:8080/users/the_mighty_zork",
       "rel": "self",
-      "type": "application/activity+json",
-      "href": "http://localhost:8080/users/the_mighty_zork"
+      "type": "application/activity+json"
     }
-  ]
+  ],
+  "subject": "acct:the_mighty_zork@localhost:8080"
 }`, resp)
 		})
 	}
@@ -214,23 +182,23 @@ func (suite *WebfingerGetTestSuite) TestFingerUserWithDifferentAccountDomainByHo
 
 	resp := suite.finger(requestPath)
 	suite.Equal(`{
-  "subject": "acct:new_account_domain_user@example.org",
   "aliases": [
     "http://gts.example.org/users/new_account_domain_user",
     "http://gts.example.org/@new_account_domain_user"
   ],
   "links": [
     {
+      "href": "http://gts.example.org/@new_account_domain_user",
       "rel": "http://webfinger.net/rel/profile-page",
-      "type": "text/html",
-      "href": "http://gts.example.org/@new_account_domain_user"
+      "type": "text/html"
     },
     {
+      "href": "http://gts.example.org/users/new_account_domain_user",
       "rel": "self",
-      "type": "application/activity+json",
-      "href": "http://gts.example.org/users/new_account_domain_user"
+      "type": "application/activity+json"
     }
-  ]
+  ],
+  "subject": "acct:new_account_domain_user@example.org"
 }`, resp)
 }
 
@@ -240,23 +208,23 @@ func (suite *WebfingerGetTestSuite) TestFingerUserWithDifferentAccountDomainByAc
 
 	resp := suite.finger(requestPath)
 	suite.Equal(`{
-  "subject": "acct:new_account_domain_user@example.org",
   "aliases": [
     "http://gts.example.org/users/new_account_domain_user",
     "http://gts.example.org/@new_account_domain_user"
   ],
   "links": [
     {
+      "href": "http://gts.example.org/@new_account_domain_user",
       "rel": "http://webfinger.net/rel/profile-page",
-      "type": "text/html",
-      "href": "http://gts.example.org/@new_account_domain_user"
+      "type": "text/html"
     },
     {
+      "href": "http://gts.example.org/users/new_account_domain_user",
       "rel": "self",
-      "type": "application/activity+json",
-      "href": "http://gts.example.org/users/new_account_domain_user"
+      "type": "application/activity+json"
     }
-  ]
+  ],
+  "subject": "acct:new_account_domain_user@example.org"
 }`, resp)
 }
 
@@ -268,23 +236,23 @@ func (suite *WebfingerGetTestSuite) TestFingerUserWithoutAcct() {
 
 	resp := suite.finger(requestPath)
 	suite.Equal(`{
-  "subject": "acct:the_mighty_zork@localhost:8080",
   "aliases": [
     "http://localhost:8080/users/the_mighty_zork",
     "http://localhost:8080/@the_mighty_zork"
   ],
   "links": [
     {
+      "href": "http://localhost:8080/@the_mighty_zork",
       "rel": "http://webfinger.net/rel/profile-page",
-      "type": "text/html",
-      "href": "http://localhost:8080/@the_mighty_zork"
+      "type": "text/html"
     },
     {
+      "href": "http://localhost:8080/users/the_mighty_zork",
       "rel": "self",
-      "type": "application/activity+json",
-      "href": "http://localhost:8080/users/the_mighty_zork"
+      "type": "application/activity+json"
     }
-  ]
+  ],
+  "subject": "acct:the_mighty_zork@localhost:8080"
 }`, resp)
 }
 

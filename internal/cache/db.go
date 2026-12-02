@@ -21,7 +21,7 @@ import (
 	"sync/atomic"
 
 	"code.superseriousbusiness.org/gopkg/log"
-	"code.superseriousbusiness.org/gotosocial/internal/cache/domain"
+	"code.superseriousbusiness.org/gotosocial/internal/cache/host"
 	"code.superseriousbusiness.org/gotosocial/internal/config"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 	"codeberg.org/gruf/go-structr"
@@ -59,13 +59,13 @@ type DBCaches struct {
 	ConversationLastStatusIDs SliceCache[string]
 
 	// DomainAllow provides access to the domain allow database cache.
-	DomainAllow *domain.Cache
+	DomainAllow *host.Cache
 
 	// DomainBlock provides access to the domain block database cache.
-	DomainBlock *domain.Cache
+	DomainBlock *host.Cache
 
 	// DomainLimited provides access to the domain limits matching trie cache.
-	DomainLimited *domain.Cache
+	DomainLimited *host.Cache
 
 	// DomainLimit provides access to the domain limit database cache.
 	DomainLimit StructCache[*gtsmodel.DomainLimit]
@@ -77,7 +77,7 @@ type DBCaches struct {
 	DomainPermissionSubscription StructCache[*gtsmodel.DomainPermissionSubscription]
 
 	// DomainPermissionExclude provides access to the domain permission exclude database cache.
-	DomainPermissionExclude *domain.Cache
+	DomainPermissionExclude *host.Cache
 
 	// Emoji provides access to the gtsmodel Emoji database cache.
 	Emoji StructCache[*gtsmodel.Emoji]
@@ -164,9 +164,9 @@ type DBCaches struct {
 	// LocalInstance provides caching for
 	// simple + common local instance queries.
 	LocalInstance struct {
-		Peers    atomic.Pointer[int]
-		Statuses atomic.Pointer[int]
-		Accounts atomic.Pointer[int]
+		Peers    atomic.Pointer[int64]
+		Statuses atomic.Pointer[int64]
+		Accounts atomic.Pointer[int64]
 		UserIDs  atomic.Pointer[[]string]
 		Settings atomic.Pointer[gtsmodel.InstanceSettings]
 	}
@@ -176,6 +176,9 @@ type DBCaches struct {
 
 	// InReplyToIDs provides access to the status in reply to IDs list database cache.
 	InReplyToIDs SliceCache[string]
+
+	// Link provides access to the gtsmodel Link database cache.
+	Link StructCache[*gtsmodel.Link]
 
 	// List provides access to the gtsmodel List database cache.
 	List StructCache[*gtsmodel.List]
@@ -232,6 +235,9 @@ type DBCaches struct {
 
 	// Report provides access to the gtsmodel Report database cache.
 	Report StructCache[*gtsmodel.Report]
+
+	// RelayActor provides access to the gtsmodel LocalRelayActor database cache.
+	RelayActor StructCache[*gtsmodel.RelayActor]
 
 	// RelayMatcher provides access to the gtsmodel RelayMatcher database cache.
 	RelayMatcher StructCache[*gtsmodel.RelayMatcher]
@@ -566,11 +572,11 @@ func (c *Caches) initConversationLastStatusIDs() {
 }
 
 func (c *Caches) initDomainAllow() {
-	c.DB.DomainAllow = new(domain.Cache)
+	c.DB.DomainAllow = new(host.Cache)
 }
 
 func (c *Caches) initDomainBlock() {
-	c.DB.DomainBlock = new(domain.Cache)
+	c.DB.DomainBlock = new(host.Cache)
 }
 
 func (c *Caches) initDomainLimit() {
@@ -606,7 +612,7 @@ func (c *Caches) initDomainLimit() {
 }
 
 func (c *Caches) initDomainLimited() {
-	c.DB.DomainLimited = new(domain.Cache)
+	c.DB.DomainLimited = new(host.Cache)
 }
 
 func (c *Caches) initDomainPermissionDraft() {
@@ -673,7 +679,7 @@ func (c *Caches) initDomainPermissionSubscription() {
 }
 
 func (c *Caches) initDomainPermissionExclude() {
-	c.DB.DomainPermissionExclude = new(domain.Cache)
+	c.DB.DomainPermissionExclude = new(host.Cache)
 }
 
 func (c *Caches) initEmoji() {
@@ -1069,6 +1075,38 @@ func (c *Caches) initInteractionRequest() {
 	})
 }
 
+func (c *Caches) initLink() {
+	// Calculate maximum cache size.
+	cap := calculateResultCacheMax(
+		sizeofLink(), // model in-mem size.
+		config.GetCacheLinkMemRatio(),
+	)
+
+	log.Infof(nil, "cache size = %d", cap)
+
+	copyF := func(l1 *gtsmodel.Link) *gtsmodel.Link {
+		l2 := new(gtsmodel.Link)
+		*l2 = *l1
+
+		// Don't include ptr fields that
+		// will be populated separately.
+		// See internal/db/bundb/list.go.
+		l2.URLParsed = nil
+
+		return l2
+	}
+
+	c.DB.Link.Init(structr.CacheConfig[*gtsmodel.Link]{
+		Indices: []structr.IndexConfig{
+			{Fields: "ID"},
+			{Fields: "URL"},
+		},
+		MaxSize:   cap,
+		IgnoreErr: ignoreErrors,
+		Copy:      copyF,
+	})
+}
+
 func (c *Caches) initList() {
 	// Calculate maximum cache size.
 	cap := calculateResultCacheMax(
@@ -1390,6 +1428,40 @@ func (c *Caches) initReport() {
 		MaxSize:   cap,
 		IgnoreErr: ignoreErrors,
 		Copy:      copyF,
+	})
+}
+
+func (c *Caches) initRelayActor() {
+	// Calculate maximum cache size.
+	cap := calculateResultCacheMax(
+		sizeofRelayActor(), // model in-mem size.
+		config.GetCacheRelayActorMemRatio(),
+	)
+
+	log.Infof(nil, "cache size = %d", cap)
+
+	copyF := func(r1 *gtsmodel.RelayActor) *gtsmodel.RelayActor {
+		r2 := new(gtsmodel.RelayActor)
+		*r2 = *r1
+
+		// Don't store populated
+		// fields in the cache.
+		r2.Matchers = nil
+		r2.ActorAccount = nil
+
+		return r2
+	}
+
+	c.DB.RelayActor.Init(structr.CacheConfig[*gtsmodel.RelayActor]{
+		Indices: []structr.IndexConfig{
+			{Fields: "ID"},
+			{Fields: "CreatedByAccountID", Multiple: true},
+			{Fields: "URI"},
+		},
+		MaxSize:    cap,
+		IgnoreErr:  ignoreErrors,
+		Copy:       copyF,
+		Invalidate: c.OnInvalidateRelayActor,
 	})
 }
 

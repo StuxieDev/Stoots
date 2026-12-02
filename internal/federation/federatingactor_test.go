@@ -18,8 +18,6 @@
 package federation_test
 
 import (
-	"bytes"
-	"encoding/json"
 	"io"
 	"net/url"
 	"testing"
@@ -30,7 +28,6 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/filter/relay"
 	"code.superseriousbusiness.org/gotosocial/internal/filter/visibility"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
-	"code.superseriousbusiness.org/gotosocial/internal/util"
 	"code.superseriousbusiness.org/gotosocial/testrig"
 	"github.com/stretchr/testify/suite"
 )
@@ -56,18 +53,18 @@ func (suite *FederatingActorTestSuite) TestSendNoRemoteFollowers() {
 
 	// setup transport controller with a no-op client so we don't make external calls
 	httpClient := testrig.NewMockHTTPClient(nil, "../../testrig/media")
-	tc := testrig.NewTestTransportController(&suite.state, httpClient)
+	tc := testrig.NewTestTransportController(suite.state, httpClient)
 
 	// setup module being tested
 	federator := federation.NewFederator(
-		&suite.state,
-		testrig.NewTestFederatingDB(&suite.state),
+		suite.state,
+		testrig.NewTestFederatingDB(suite.state),
 		tc,
 		suite.typeconverter,
-		visibility.NewFilter(&suite.state),
-		interaction.NewFilter(&suite.state),
-		relay.NewFilter(&suite.state),
-		testrig.NewTestMediaManager(&suite.state),
+		visibility.NewFilter(suite.state),
+		interaction.NewFilter(suite.state),
+		relay.NewFilter(suite.state),
+		testrig.NewTestMediaManager(suite.state),
 	)
 
 	activity, err := federator.FederatingActor().Send(ctx, testrig.URLMustParse(testAccount.OutboxURI), testActivity)
@@ -86,12 +83,9 @@ func (suite *FederatingActorTestSuite) TestSendRemoteFollower() {
 	err := suite.state.DB.Put(ctx, &gtsmodel.Follow{
 		ID:              "01G1TRWV4AYCDBX5HRWT2EVBCV",
 		CreatedAt:       testrig.TimeMustParse("2022-06-02T12:22:21+02:00"),
-		UpdatedAt:       testrig.TimeMustParse("2022-06-02T12:22:21+02:00"),
 		AccountID:       testRemoteAccount.ID,
 		TargetAccountID: testAccount.ID,
-		ShowReblogs:     util.Ptr(true),
 		URI:             "http://fossbros-anonymous.io/users/foss_satan/follows/01G1TRWV4AYCDBX5HRWT2EVBCV",
-		Notify:          util.Ptr(false),
 	})
 	suite.NoError(err)
 
@@ -108,18 +102,18 @@ func (suite *FederatingActorTestSuite) TestSendRemoteFollower() {
 	testActivity := testrig.WrapAPNoteInCreate(testrig.URLMustParse("http://localhost:8080/whatever_some_create"), testrig.URLMustParse(testAccount.URI), testrig.TimeMustParse("2022-06-02T12:22:21+02:00"), testNote)
 
 	httpClient := testrig.NewMockHTTPClient(nil, "../../testrig/media")
-	tc := testrig.NewTestTransportController(&suite.state, httpClient)
+	tc := testrig.NewTestTransportController(suite.state, httpClient)
 
 	// setup module being tested
 	federator := federation.NewFederator(
-		&suite.state,
-		testrig.NewTestFederatingDB(&suite.state),
+		suite.state,
+		testrig.NewTestFederatingDB(suite.state),
 		tc,
 		suite.typeconverter,
-		visibility.NewFilter(&suite.state),
-		interaction.NewFilter(&suite.state),
-		relay.NewFilter(&suite.state),
-		testrig.NewTestMediaManager(&suite.state),
+		visibility.NewFilter(suite.state),
+		interaction.NewFilter(suite.state),
+		relay.NewFilter(suite.state),
+		testrig.NewTestMediaManager(suite.state),
 	)
 
 	activity, err := federator.FederatingActor().Send(ctx, testrig.URLMustParse(testAccount.OutboxURI), testActivity)
@@ -146,9 +140,7 @@ func (suite *FederatingActorTestSuite) TestSendRemoteFollower() {
 		suite.FailNow("timed out waiting for message")
 	}
 
-	dst := new(bytes.Buffer)
-	err = json.Indent(dst, sent, "", "  ")
-	suite.NoError(err)
+	out := testrig.MustJSONStringFromBytes(sent)
 	suite.Equal(`{
   "@context": "https://www.w3.org/ns/activitystreams",
   "actor": "http://localhost:8080/users/the_mighty_zork",
@@ -166,7 +158,7 @@ func (suite *FederatingActorTestSuite) TestSendRemoteFollower() {
   "published": "2022-06-02T12:22:21+02:00",
   "to": "http://localhost:8080/users/the_mighty_zork/followers",
   "type": "Create"
-}`, dst.String())
+}`, out)
 }
 
 func TestFederatingActorTestSuite(t *testing.T) {

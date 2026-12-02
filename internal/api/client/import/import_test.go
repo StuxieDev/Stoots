@@ -26,6 +26,7 @@ import (
 
 	"github.com/stretchr/testify/suite"
 
+	"code.superseriousbusiness.org/gopkg/httputil"
 	importdata "code.superseriousbusiness.org/gotosocial/internal/api/client/import"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 	"code.superseriousbusiness.org/gotosocial/internal/oauth"
@@ -36,7 +37,7 @@ import (
 type ImportTestSuite struct {
 	// Suite interfaces
 	suite.Suite
-	state state.State
+	state *state.State
 
 	// standard suite models
 	testTokens       map[string]*gtsmodel.Token
@@ -56,38 +57,38 @@ func (suite *ImportTestSuite) SetupSuite() {
 }
 
 func (suite *ImportTestSuite) SetupTest() {
-	suite.state.Caches.Init()
+	suite.state = new(state.State)
 
 	testrig.InitTestConfig()
 	testrig.InitTestLog()
 
-	suite.state.DB = testrig.NewTestDB(&suite.state)
+	suite.state.DB = testrig.NewTestDB(suite.state)
 	suite.state.Storage = testrig.NewInMemoryStorage()
 
 	testrig.StandardDBSetup(suite.state.DB, nil)
 	testrig.StandardStorageSetup(suite.state.Storage, "../../../../testrig/media")
 
-	mediaManager := testrig.NewTestMediaManager(&suite.state)
+	mediaManager := testrig.NewTestMediaManager(suite.state)
 
 	federator := testrig.NewTestFederator(
-		&suite.state,
+		suite.state,
 		testrig.NewTestTransportController(
-			&suite.state,
+			suite.state,
 			testrig.NewMockHTTPClient(nil, "../../../../testrig/media"),
 		),
 		mediaManager,
 	)
 
 	processor := testrig.NewTestProcessor(
-		&suite.state,
+		suite.state,
 		federator,
 		testrig.NewEmailSender("../../../../web/template/", nil),
 		testrig.NewNoopWebPushSender(),
 		mediaManager,
 	)
-	testrig.StartWorkers(&suite.state, processor.Workers())
+	testrig.StartWorkers(suite.state, processor.Workers())
 
-	suite.importModule = importdata.New(processor)
+	suite.importModule = importdata.New(processor, testrig.LoadTemplates(suite.state, ""))
 }
 
 func (suite *ImportTestSuite) TriggerHandler(
@@ -95,17 +96,6 @@ func (suite *ImportTestSuite) TriggerHandler(
 	importType string,
 	importMode string,
 ) {
-	// Set up request.
-	recorder := httptest.NewRecorder()
-	ctx, _ := testrig.CreateGinTestContext(recorder, nil)
-
-	// Authorize the request ctx as though it
-	// had passed through API auth handlers.
-	ctx.Set(oauth.SessionAuthorizedAccount, suite.testAccounts["local_account_1"])
-	ctx.Set(oauth.SessionAuthorizedToken, oauth.DBTokenToToken(suite.testTokens["local_account_1"]))
-	ctx.Set(oauth.SessionAuthorizedApplication, suite.testApplications["application_1"])
-	ctx.Set(oauth.SessionAuthorizedUser, suite.testUsers["local_account_1"])
-
 	// Create test request.
 	b, w, err := testrig.CreateMultipartFormData(
 		testrig.StringToDataF("data", "data.csv", importData),
@@ -119,12 +109,23 @@ func (suite *ImportTestSuite) TriggerHandler(
 	}
 
 	target := "http://localhost:8080/api/v1/import"
-	ctx.Request = httptest.NewRequest(http.MethodPost, target, bytes.NewReader(b.Bytes()))
-	ctx.Request.Header.Set("Accept", "application/json")
-	ctx.Request.Header.Set("Content-Type", w.FormDataContentType())
+	req := httptest.NewRequest(http.MethodPost, target, bytes.NewReader(b.Bytes()))
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Content-Type", w.FormDataContentType())
+
+	// Set up request.
+	recorder := httptest.NewRecorder()
+	c := httputil.ToContext(recorder, req)
+
+	// Authorize the request ctx as though it
+	// had passed through API auth handlers.
+	c.V.Set(oauth.SessionAuthorizedAccount, suite.testAccounts["local_account_1"])
+	c.V.Set(oauth.SessionAuthorizedToken, oauth.DBTokenToToken(suite.testTokens["local_account_1"]))
+	c.V.Set(oauth.SessionAuthorizedApplication, suite.testApplications["application_1"])
+	c.V.Set(oauth.SessionAuthorizedUser, suite.testUsers["local_account_1"])
 
 	// Trigger handler.
-	suite.importModule.ImportPOSTHandler(ctx)
+	suite.importModule.ImportPOSTHandler(c)
 
 	if code := recorder.Code; code != http.StatusAccepted {
 		b, err := io.ReadAll(recorder.Body)
@@ -138,7 +139,7 @@ func (suite *ImportTestSuite) TriggerHandler(
 func (suite *ImportTestSuite) TearDownTest() {
 	testrig.StandardDBTeardown(suite.state.DB)
 	testrig.StandardStorageTeardown(suite.state.Storage)
-	testrig.StopWorkers(&suite.state)
+	testrig.StopWorkers(suite.state)
 }
 
 func (suite *ImportTestSuite) TestImportFollows() {

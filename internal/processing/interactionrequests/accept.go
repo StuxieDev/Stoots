@@ -67,8 +67,16 @@ func (p *Processor) Accept(
 	// Mark the request as accepted
 	// and generate URIs for it.
 	req.AcceptedAt = time.Now()
-	req.ResponseURI = uris.GenerateURIForAccept(acct.Username, req.ID)
-	req.AuthorizationURI = uris.GenerateURIForAuthorization(acct.Username, req.ID)
+	req.ResponseURI = uris.GenerateURIForAccept(
+		acct.PathPrefix(),
+		acct.Username,
+		req.ID,
+	)
+	req.AuthorizationURI = uris.GenerateURIForAuthorization(
+		acct.PathPrefix(),
+		acct.Username,
+		req.ID,
+	)
 	if err := p.state.DB.UpdateInteractionRequest(
 		ctx,
 		req,
@@ -206,7 +214,7 @@ func (p *Processor) acceptAnnounce(
 	// If the Announce is missing, that means it's
 	// probably already been undone by someone,
 	// so there's nothing to actually accept.
-	if req.Reply == nil {
+	if req.Announce == nil {
 		err := gtserror.Newf("no Announce found for interaction request %s", req.ID)
 		return gtserror.NewErrorNotFound(err)
 	}

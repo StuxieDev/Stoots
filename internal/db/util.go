@@ -22,6 +22,8 @@ import (
 	"database/sql"
 	"database/sql/driver"
 
+	"code.superseriousbusiness.org/gopkg/buffers"
+	"code.superseriousbusiness.org/gopkg/xslices"
 	"github.com/uptrace/bun"
 	"github.com/uptrace/bun/dialect"
 	"github.com/uptrace/bun/dialect/pgdialect"
@@ -56,10 +58,24 @@ type BunQueryBuilder[QueryType any] interface {
 	Column(columns ...string) QueryType
 	ColumnExpr(query string, args ...any) QueryType
 	Where(query string, args ...any) QueryType
-	Limit(n int) QueryType
+	Limit(n int64) QueryType
 	Order(orders ...string) QueryType
 	OrderExpr(query string, args ...any) QueryType
 	Scan(ctx context.Context, args ...any) error
+}
+
+// Placeholders returns bun argument
+// placeholders up to a maximum of 40.
+//
+// any more than this will panic but
+// god i cannot think of any queries
+// we write by hand that get this large.
+func Placeholders(n int) string {
+	const placeholders = "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, " +
+		"?, ?, ?, ?, ?, ?, ?, ?, ?, ?, " +
+		"?, ?, ?, ?, ?, ?, ?, ?, ?, ?, " +
+		"?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "
+	return placeholders[:(3*n)-2]
 }
 
 // ToNamedValues converts older driver.Value types to driver.NamedValue types.
@@ -75,6 +91,70 @@ func ToNamedValues(args []driver.Value) []driver.NamedValue {
 		}
 	}
 	return args2
+}
+
+// Where is syntactic sugar for returning a
+// BunExpr{} with format string and arguments.
+func Where(fmt string, arg ...any) BunExpr {
+	return BunExpr{Fmt: fmt, Arg: arg}
+}
+
+// WhereGroup returns a BunExpr{} WHERE clause that is
+// a combination of the given BunExpr{} joined by 'sep'.
+func WhereGroup(sep string, wheres ...BunExpr) (expr BunExpr) {
+	if len(wheres) == 0 {
+		panic("no wheres")
+	}
+
+	// Pre-allocate a slice of arguments of length of all combined arguments.
+	expr.Arg = make([]any, 0, xslices.Count(wheres, func(where BunExpr) int {
+		return len(where.Arg)
+	}))
+
+	// Acquire a byte buffer.
+	buf := buffers.Get1k()
+	buf.B = buf.B[:0]
+
+	// Append each where expression
+	// to buffer, separated by 'sep'.
+	for _, where := range wheres {
+		buf.B = append(buf.B, '(')
+		buf.B = append(buf.B, where.Fmt...)
+		buf.B = append(buf.B, ')')
+		buf.B = append(buf.B, sep...)
+		expr.Arg = append(expr.Arg, where.Arg...)
+	}
+
+	// Truncate trailing separator,
+	// obtain buffered string copy,
+	// return buffer to pool.
+	buf.Truncate(len(sep))
+	expr.Fmt = string(buf.B)
+	buffers.Put1k(buf)
+
+	return
+}
+
+// WhereGroupQuery calls WhereGroup() and appends
+// the resulting BunExpr{} to given query builder.
+func WhereGroupQuery[
+
+	// this is some very confusing generic parameter-
+	// -isation here, but you can check the type info
+	// shown by the linter for uses of this function
+	// and you'll see it collapses without interfaces
+	//
+	// e.g.
+	// WhereGroup(*bun.SelectQuery, ...) *bun.SelectQuery
+	QueryType any,
+	Builder BunQueryBuilder[QueryType],
+](
+	q Builder,
+	sep string,
+	wheres ...BunExpr,
+) QueryType {
+	expr := WhereGroup(sep, wheres...)
+	return q.Where(expr.Fmt, expr.Arg...)
 }
 
 // BitNotSet returns a set of arguments for a bun
@@ -154,8 +234,8 @@ func GroupArray(db bun.IDB, col string) (string, bun.Ident) {
 	return GroupArrayExpr(db), bun.Ident(col)
 }
 
-// WhereArrayIsNullOrEmpty returns a BunExpr checking whether value contained in
-// 'col' is NULL or is an empty JSON array, depending on current database type.
+// WhereArrayIsNullOrEmpty returns bun expr arguments checking whether value contained
+// in 'col' is NULL or is an empty JSON array, depending on current database type.
 func WhereArrayIsNullOrEmpty(db bun.IDB, col string) (string, bun.Ident, bun.Ident) {
 	var query string
 	switch db.Dialect().Name() {
@@ -169,18 +249,28 @@ func WhereArrayIsNullOrEmpty(db bun.IDB, col string) (string, bun.Ident, bun.Ide
 	return query, bun.Ident(col), bun.Ident(col)
 }
 
-// WhereArrayIsNullOrEmpty returns a BunExpr checking whether value contained in
+// WhereNotArrayIsNullOrEmpty returns bun expr arguments checking whether value contained
+// in 'col' is NOT (NULL or is an empty JSON array), depending on current database type.
+func WhereNotArrayIsNullOrEmpty(db bun.IDB, col string) (string, bun.Ident, bun.Ident) {
+	query, col1, col2 := WhereArrayIsNullOrEmpty(db, col)
+	return "NOT (" + query + ")", col1, col2
+}
+
+// WhereArrayIsNullOrEmptyExpr returns a BunExpr checking whether value contained in
 // 'col' is NULL or is an empty JSON array, depending on current database type.
 func WhereArrayIsNullOrEmptyExpr(db bun.IDB, col string) (expr BunExpr) {
-	switch db.Dialect().Name() {
-	case dialect.SQLite:
-		expr.Fmt = "(? IS NULL) OR (json_array_length(?) = 0)"
-	case dialect.PG:
-		expr.Fmt = "(? IS NULL) OR (CARDINALITY(?) = 0)"
-	default:
-		panic("unreachable")
-	}
-	expr.Arg = []any{bun.Ident(col), bun.Ident(col)}
+	query, col1, col2 := WhereArrayIsNullOrEmpty(db, col)
+	expr.Fmt = query
+	expr.Arg = []any{col1, col2}
+	return
+}
+
+// WhereNotArrayIsNullOrEmptyExpr returns a BunExpr checking whether value contained in
+// 'col' is NOT (NULL or is an empty JSON array), depending on current database type.
+func WhereNotArrayIsNullOrEmptyExpr(db bun.IDB, col string) (expr BunExpr) {
+	query, col1, col2 := WhereNotArrayIsNullOrEmpty(db, col)
+	expr.Fmt = query
+	expr.Arg = []any{col1, col2}
 	return
 }
 
