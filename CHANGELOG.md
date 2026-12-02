@@ -8,6 +8,12 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 [Semantic Versioning](https://semver.org) on `0.x.y`; its first stable release will switch to
 [Date Versioning](https://datevers.ing) (`YY.MM.DD`, the UTC release date) for good. All times UTC.
 
+## Unreleased
+
+### Changed
+
+- CI is much faster: the Go tests run in 8 balanced shards side by side, with compiled packages cached, a newer push cancels the run it replaces, and releases don't rerun tests that already passed for the same files
+
 ## v0.1.1 — 2026-12-01
 
 ### Fixed

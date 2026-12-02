@@ -1,6 +1,10 @@
 name: CI
 
-# Tests every push to test and every pull request. The Release workflow runs it too.
+# Tests every push to test and every pull request. The Release workflow runs it too, unless
+# CI already passed for exactly the same code (see release.yml).
+#
+# The Go tests are split across 8 shards that run side by side; .github/ci/test-shard.sh
+# decides which packages each shard tests, using .github/ci/test-timings.txt to balance them.
 on:
   push:
     branches: [test]
@@ -10,28 +14,79 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch or pull request cancels the run it replaces. Runs called
+# from Release aren't cancelled (and are already one at a time per branch there).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.workflow == 'CI' }}
+
 jobs:
-  test:
-    name: Go tests (SQLite)
+  format:
+    name: Formatting
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-
+          cache: false
       - name: Check formatting
         run: |
           unformatted="$(gofmt -l cmd internal testrig docs)"
           if [ -n "$unformatted" ]; then echo "Not gofmt-formatted:"; echo "$unformatted"; exit 1; fi
 
+  test:
+    name: Go tests (shard ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        id: go
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      # Compiled packages and test binaries, one cache per shard. Dependencies are vendored,
+      # so it's keyed on go.sum: a new cache is saved when dependencies or Go change.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/go-build
+          key: go-test-${{ runner.os }}-go${{ steps.go.outputs.go-version }}-${{ hashFiles('go.sum') }}-shard${{ matrix.shard }}
+          restore-keys: |
+            go-test-${{ runner.os }}-go${{ steps.go.outputs.go-version }}-${{ hashFiles('go.sum') }}-
+            go-test-${{ runner.os }}-go${{ steps.go.outputs.go-version }}-
+
+      - name: Pick packages
+        run: |
+          .github/ci/test-shard.sh ${{ matrix.shard }} 8 > packages.txt
+          echo "Testing $(wc -l < packages.txt) packages:"
+          cat packages.txt
+
       - name: Test
         env:
           GTS_DB_TYPE: sqlite
           GTS_DB_ADDRESS: ":memory:"
-        run: go test -tags "netgo osusergo static_build" -count 1 -p 2 ./...
+        run: |
+          if [ ! -s packages.txt ]; then echo "Nothing to test in this shard."; exit 0; fi
+          go test -tags "netgo osusergo static_build" -count 1 -p 2 $(cat packages.txt)
+
+  # One result for all the shards, so pull requests show a single "Go tests" check.
+  tests:
+    name: Go tests
+    needs: [format, test]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: All shards passed
+        run: |
+          echo "Formatting: ${{ needs.format.result }}, tests: ${{ needs.test.result }}"
+          [ "${{ needs.format.result }}" = success ] && [ "${{ needs.test.result }}" = success ]
 
   web:
     name: Web bundle
