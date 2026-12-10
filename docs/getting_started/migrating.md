@@ -14,6 +14,11 @@ Stoots reads GoToSocial's settings, database and media as they are, so a GoToSoc
 - **Media and certificates:** if you keep GoToSocial's default folders (`/gotosocial/storage` and `/gotosocial/storage/certs`), Stoots finds them and uses them. It logs `using GoToSocial's old default location` when it does.
 - **Accounts, posts, follows and sign-ins:** all kept. People will need to sign in to the settings panel again once, because its cookie has a new name.
 
+### Before you switch, if you use Postgres
+
+- Stoots' search needs the `pg_trgm` extension. It comes with the official Postgres image and most installs, and Stoots enables it itself on Postgres 13 and later. On older Postgres, or if you've installed Postgres without its contrib modules, see [The pg_trgm extension](../configuration/database.md#the-pg_trgm-extension).
+- The first start builds new search indexes, which can take a while on a big server. Leave it running until it's done rather than restarting it.
+
 ### With Docker
 
 1. Stop your server and back up its storage folder.
