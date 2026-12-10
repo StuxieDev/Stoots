@@ -35,7 +35,7 @@ func init() {
 			return sqlite.CreateFts5Tables(ctx, db)
 		case dialect.PG:
 			// Load the pg_trgm extension for trigram-based tokenizing for search indices.
-			if _, err := db.ExecContext(ctx, "CREATE EXTENSION pg_trgm;"); err != nil {
+			if _, err := db.ExecContext(ctx, "CREATE EXTENSION IF NOT EXISTS pg_trgm;"); err != nil {
 				return gtserror.Newf("Stoots requires pg_trgm to be available: %w", err)
 			}
 			return postgres.CreateFtsIndices(ctx, db)
