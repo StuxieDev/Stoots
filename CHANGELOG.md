@@ -8,7 +8,7 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 [Semantic Versioning](https://semver.org) on `0.x.y`; its first stable release will switch to
 [Date Versioning](https://datevers.ing) (`YY.MM.DD`, the UTC release date) for good. All times UTC.
 
-## Unreleased
+## v0.2.1 — 2026-12-10
 
 ### Added
 
@@ -21,11 +21,13 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 - CONTRIBUTING, SECURITY and the README say how we work: every bug report and feature request is welcome, security first, then bugs by severity, then features; talk to us before a pull request; AI is fine if you understand and review the result yourself; security problems go privately to hello@stuxie.dev
 - The roadmap plans Stoots' own web app (it was "not planned" before)
 - The OIDC settings' descriptions say Stoots, not GtS
+- The moving guide and the database guide explain Postgres' `pg_trgm` extension and the slow first start while search indexes build, which before were only in the 0.2.0 release notes
 
 ### Fixed
 
 - Releases reuse the passing CI run for the same files more reliably: GitHub's list of successful runs can lag behind, so the check now reads the full list and looks again for up to a minute
 - The release's binary archives build again: the licence bundling script needs bash, and the workflow ran it with sh
+- Upgrading on Postgres no longer fails when `pg_trgm` was already enabled in the database (for example by an admin ahead of the upgrade)
 
 ## v0.2.0 — 2026-12-02
 

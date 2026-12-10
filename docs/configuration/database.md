@@ -49,6 +49,18 @@ GRANT CREATE ON SCHEMA public TO stoots;
 SELECT has_schema_privilege('stoots', 'public', 'CREATE'); -- should return t
 ```
 
+### The pg_trgm extension
+
+Search on Postgres needs the `pg_trgm` extension. It's part of Postgres' standard contrib modules, so it's already there with the official Docker image and most distro packages (on some distros it's a separate `postgresql-contrib` package). Stoots enables it in its database itself the first time it starts.
+
+On Postgres 13 and later, the database owner is allowed to do that, so the setup above is enough. On Postgres 12 and earlier, enabling an extension needs a superuser, so enable it yourself before starting Stoots, in a postgres shell connected to the stoots database:
+
+```psql
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+```
+
+If it's missing, Stoots stops at startup with `Stoots requires pg_trgm to be available`.
+
 Stoots makes use of ULIDs (Universally Unique Lexicographically Sortable Identifiers) which will not work in non-English collate environments. For this reason it is important to create the database with `C.UTF-8` locale. To do that on systems which were already initialized with non-C locale, `template0` pristine database template must be used.
 
 If you want to use specific options when connecting to Postgres, you can use `db-postgres-connection-string` to define the connection string. If `db-postgres-connection-string` is defined, all other database related configuration fields will be ignored. For example, we can use `db-postgres-connection-string` to connect to `mySchema`, where the user name is `myUser` and password is `myPass` at `localhost` with the database name of `db`:
