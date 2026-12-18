@@ -222,6 +222,7 @@ const (
 	AccountsAllowCustomCSSFlag                    = "accounts-allow-custom-css"
 	AccountsCustomCSSLengthFlag                   = "accounts-custom-css-length"
 	AccountsMaxProfileFieldsFlag                  = "accounts-max-profile-fields"
+	AccountsLinkRecheckIntervalFlag               = "accounts-link-recheck-interval"
 	StorageBackendFlag                            = "storage-backend"
 	StorageLocalBasePathFlag                      = "storage-local-base-path"
 	StorageS3EndpointFlag                         = "storage-s3-endpoint"
@@ -510,6 +511,7 @@ func (cfg *Configuration) RegisterFlags(flags *pflag.FlagSet) {
 	flags.Bool("accounts-allow-custom-css", cfg.AccountsAllowCustomCSS, "Allow accounts to enable custom CSS for their profile pages and statuses.")
 	flags.Int("accounts-custom-css-length", cfg.AccountsCustomCSSLength, "Maximum permitted length (characters) of custom CSS for accounts.")
 	flags.Int("accounts-max-profile-fields", cfg.AccountsMaxProfileFields, "Maximum number of profile fields allowed for each account.")
+	flags.Duration("accounts-link-recheck-interval", cfg.AccountsLinkRecheckInterval, "How long to wait before checking a remote account's profile link again after it failed to verify with rel=me. Between 1h and 24h; values outside that are clamped.")
 	flags.String("storage-backend", cfg.StorageBackend, "Storage backend to use for media attachments")
 	flags.String("storage-local-base-path", cfg.StorageLocalBasePath, "Full path to an already-created directory where gts should store/retrieve media files. Subfolders will be created within this dir.")
 	flags.String("storage-s3-endpoint", cfg.StorageS3Endpoint, "S3 Endpoint URL (e.g 'minio.example.org:9000')")
@@ -741,7 +743,7 @@ func (cfg *CacheConfiguration) MarshalIntoMap(prefix string, cfgmap map[string]a
 }
 
 func (cfg *Configuration) MarshalMap() map[string]any {
-	cfgmap := make(map[string]any, 250)
+	cfgmap := make(map[string]any, 251)
 	cfg.MarshalIntoMap(cfgmap)
 	return cfgmap
 }
@@ -795,6 +797,7 @@ func (cfg *Configuration) MarshalIntoMap(cfgmap map[string]any) {
 	cfgmap["accounts-allow-custom-css"] = cfg.AccountsAllowCustomCSS
 	cfgmap["accounts-custom-css-length"] = cfg.AccountsCustomCSSLength
 	cfgmap["accounts-max-profile-fields"] = cfg.AccountsMaxProfileFields
+	cfgmap["accounts-link-recheck-interval"] = cfg.AccountsLinkRecheckInterval
 	cfgmap["storage-backend"] = cfg.StorageBackend
 	cfgmap["storage-local-base-path"] = cfg.StorageLocalBasePath
 	cfgmap["storage-s3-endpoint"] = cfg.StorageS3Endpoint
@@ -2530,6 +2533,14 @@ func (cfg *Configuration) UnmarshalMap(cfgmap map[string]any) error {
 		cfg.AccountsMaxProfileFields, err = cast.ToIntE(ival)
 		if err != nil {
 			return fmt.Errorf("error casting %#v -> %s for '%s': %w", ival, "int", "accounts-max-profile-fields", err)
+		}
+	}
+
+	if ival, ok := cfgmap["accounts-link-recheck-interval"]; ok {
+		var err error
+		cfg.AccountsLinkRecheckInterval, err = cast.ToDurationE(ival)
+		if err != nil {
+			return fmt.Errorf("error casting %#v -> %s for '%s': %w", ival, "time.Duration", "accounts-link-recheck-interval", err)
 		}
 	}
 
@@ -6316,6 +6327,23 @@ func GetAccountsMaxProfileFields() int { return global.GetAccountsMaxProfileFiel
 
 // SetAccountsMaxProfileFields safely sets the value for global configuration 'AccountsMaxProfileFields' field
 func SetAccountsMaxProfileFields(v int) { global.SetAccountsMaxProfileFields(v) }
+
+// GetAccountsLinkRecheckInterval safely fetches the Configuration value for state's 'AccountsLinkRecheckInterval' field
+func (st *ConfigState) GetAccountsLinkRecheckInterval() (v time.Duration) {
+	return st.config.AccountsLinkRecheckInterval
+}
+
+// SetAccountsLinkRecheckInterval safely sets the Configuration value for state's 'AccountsLinkRecheckInterval' field
+func (st *ConfigState) SetAccountsLinkRecheckInterval(v time.Duration) {
+	st.config.AccountsLinkRecheckInterval = v
+	st.reloadToViper()
+}
+
+// GetAccountsLinkRecheckInterval safely fetches the value for global configuration 'AccountsLinkRecheckInterval' field
+func GetAccountsLinkRecheckInterval() time.Duration { return global.GetAccountsLinkRecheckInterval() }
+
+// SetAccountsLinkRecheckInterval safely sets the value for global configuration 'AccountsLinkRecheckInterval' field
+func SetAccountsLinkRecheckInterval(v time.Duration) { global.SetAccountsLinkRecheckInterval(v) }
 
 // GetStorageBackend safely fetches the Configuration value for state's 'StorageBackend' field
 func (st *ConfigState) GetStorageBackend() (v string) {

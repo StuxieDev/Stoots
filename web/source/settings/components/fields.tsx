@@ -22,7 +22,9 @@ import { useWithFormContext, FormContext } from "../lib/form/context";
 import { useTextInput } from "../lib/form";
 import { TextInput } from "./form/inputs";
 
-export default function ProfileFields({ field: formField }) {
+// verified holds, by position, whether each saved field's link is
+// verified (its page links back to the profile with rel="me").
+export default function ProfileFields({ field: formField, verified = [] }: { field: any; verified?: boolean[] }) {
 	return (
 		<div className="fields">
 			<FormContext.Provider value={formField.ctx}>
@@ -31,6 +33,7 @@ export default function ProfileFields({ field: formField }) {
 						key={i}
 						index={i}
 						data={data}
+						verified={verified[i] === true}
 					/>
 				))}
 			</FormContext.Provider>
@@ -38,7 +41,7 @@ export default function ProfileFields({ field: formField }) {
 	);
 }
 
-function Field({ index, data }) {
+function Field({ index, data, verified }) {
 	const form = useWithFormContext(index, {
 		name: useTextInput("name", { defaultValue: data.name }),
 		value: useTextInput("value", { defaultValue: data.value })
@@ -58,6 +61,13 @@ function Field({ index, data }) {
 				autoCapitalize="none"
 				spellCheck="false"
 			/>
+			{/* The check mark only applies to the link as saved. */}
+			{verified && form.value.value === data.value &&
+				<span className="verified" title="Verified: this page links back to your profile">
+					<i className="fa fa-check-circle" aria-hidden="true"></i>
+					<span className="sr-only">Verified link</span>
+				</span>
+			}
 		</div>
 	);
 }
