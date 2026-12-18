@@ -141,7 +141,7 @@ func (suite *AccountUpdateTestSuite) TestUpdateAccountBasicForm() {
 	suite.Equal(`pronouns`, apimodelAccount.Fields[0].Name)
 	suite.Equal(`they/them`, apimodelAccount.Fields[0].Value)
 	suite.Equal(`Website`, apimodelAccount.Fields[1].Name)
-	suite.Equal(`<a href="https://example.com" rel="nofollow noreferrer noopener" target="_blank">https://example.com</a>`, apimodelAccount.Fields[1].Value)
+	suite.Equal(`<a href="https://example.com" rel="me nofollow noreferrer noopener" target="_blank">https://example.com</a>`, apimodelAccount.Fields[1].Value)
 }
 
 func (suite *AccountUpdateTestSuite) TestUpdateAccountBasicFormData() {
@@ -167,7 +167,7 @@ func (suite *AccountUpdateTestSuite) TestUpdateAccountBasicFormData() {
 	suite.Equal(`pronouns`, apimodelAccount.Fields[0].Name)
 	suite.Equal(`they/them`, apimodelAccount.Fields[0].Value)
 	suite.Equal(`Website`, apimodelAccount.Fields[1].Name)
-	suite.Equal(`<a href="https://example.com" rel="nofollow noreferrer noopener" target="_blank">https://example.com</a>`, apimodelAccount.Fields[1].Value)
+	suite.Equal(`<a href="https://example.com" rel="me nofollow noreferrer noopener" target="_blank">https://example.com</a>`, apimodelAccount.Fields[1].Value)
 }
 
 func (suite *AccountUpdateTestSuite) TestUpdateAccountBasicJSON() {
@@ -201,7 +201,7 @@ func (suite *AccountUpdateTestSuite) TestUpdateAccountBasicJSON() {
 	suite.Equal(`pronouns`, apimodelAccount.Fields[0].Name)
 	suite.Equal(`they/them`, apimodelAccount.Fields[0].Value)
 	suite.Equal(`Website`, apimodelAccount.Fields[1].Name)
-	suite.Equal(`<a href="https://example.com" rel="nofollow noreferrer noopener" target="_blank">https://example.com</a>`, apimodelAccount.Fields[1].Value)
+	suite.Equal(`<a href="https://example.com" rel="me nofollow noreferrer noopener" target="_blank">https://example.com</a>`, apimodelAccount.Fields[1].Value)
 }
 
 func (suite *AccountUpdateTestSuite) TestUpdateAccountLockForm() {

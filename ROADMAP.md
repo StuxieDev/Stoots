@@ -9,7 +9,6 @@ What's planned for Stoots. Finished items come off this list as the [changelog](
 - [ ] Find and fix outgoing federation stalling or stopping (upstream #4309)
 - [ ] Home timeline only shows replies between people you follow (upstream #3783)
 - [ ] "Forgot password" reset by email (upstream #263)
-- [ ] Verified profile links (`rel="me"`), shown like Mastodon's green tick (upstream #2216, #2352)
 - [ ] A `stoots migrate check` command that reports what a moving GoToSocial server will keep and change before the switch
 
 ## Bugs to fix

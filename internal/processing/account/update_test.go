@@ -223,7 +223,7 @@ func (suite *AccountUpdateTestSuite) TestAccountUpdateWithFields() {
 			},
 			{
 				Name:       "my website",
-				Value:      "<a href=\"https://example.org\" rel=\"nofollow noreferrer noopener\" target=\"_blank\">https://example.org</a>",
+				Value:      "<a href=\"https://example.org\" rel=\"me nofollow noreferrer noopener\" target=\"_blank\">https://example.org</a>",
 				VerifiedAt: (*string)(nil),
 			},
 		}

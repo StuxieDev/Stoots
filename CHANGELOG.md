@@ -8,6 +8,13 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 [Semantic Versioning](https://semver.org) on `0.x.y`; its first stable release will switch to
 [Date Versioning](https://datevers.ing) (`YY.MM.DD`, the UTC release date) for good. All times UTC.
 
+## v0.2.2 — 2026-12-18
+
+### Added
+
+- Verified profile links: a profile field that's just a link gets a green check mark when the page it links to links back to the profile with `rel="me"`, as on Mastodon. Links are checked in the background when a profile is saved or fetched from another server, and keep their check mark while they're unchanged
+- Link-only profile fields are marked `rel="me"`, so other sites and servers can verify them back
+
 ## v0.2.1 — 2026-12-10
 
 ### Added
