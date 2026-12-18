@@ -789,6 +789,10 @@ func (p *clientAPI) UpdateAccount(ctx context.Context, cMsg *messages.FromClient
 		log.Errorf(ctx, "error federating account update: %v", err)
 	}
 
+	// Check any profile links that
+	// aren't verified yet (rel="me").
+	p.federate.VerifyAccountLinks(account)
+
 	return nil
 }
 

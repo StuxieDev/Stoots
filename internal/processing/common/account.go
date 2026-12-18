@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"io"
 	"mime/multipart"
+	"strings"
 
 	"code.superseriousbusiness.org/gopkg/log"
 	"code.superseriousbusiness.org/gotosocial/internal/ap"
@@ -33,6 +34,7 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 	"code.superseriousbusiness.org/gotosocial/internal/media"
 	"code.superseriousbusiness.org/gotosocial/internal/messages"
+	"code.superseriousbusiness.org/gotosocial/internal/relme"
 	"code.superseriousbusiness.org/gotosocial/internal/text"
 	"code.superseriousbusiness.org/gotosocial/internal/typeutils"
 	"code.superseriousbusiness.org/gotosocial/internal/util"
@@ -657,7 +659,9 @@ func (p *Processor) ProcessAccountText(
 		emojis[emoji.ID] = emoji
 	}
 
-	// Process raw fields.
+	// Process raw fields, keeping the previous
+	// ones to carry over their verification.
+	previousFields := account.Fields
 	account.Fields = make([]*gtsmodel.Field, 0, len(account.FieldsRaw))
 	for _, fieldRaw := range account.FieldsRaw {
 		field := &gtsmodel.Field{}
@@ -680,6 +684,13 @@ func (p *Processor) ProcessAccountText(
 		fieldFormatValueResult := p.formatter.FromPlainNoParagraph(ctx, p.parseMention, account.ID, "", fieldRaw.Value)
 		field.Value = fieldFormatValueResult.HTML
 
+		// A value that's just a link is the owner's own
+		// page elsewhere, so mark it rel="me" (as Mastodon
+		// does): that page can then link back and verify.
+		if _, ok := relme.FieldURL(fieldRaw.Value); ok {
+			field.Value = strings.Replace(field.Value, ` rel="`, ` rel="me `, 1)
+		}
+
 		// Retrieve field emojis.
 		for _, emoji := range fieldFormatValueResult.Emojis {
 			emojis[emoji.ID] = emoji
@@ -688,6 +699,10 @@ func (p *Processor) ProcessAccountText(
 		// We're done, append the shiny new field.
 		account.Fields = append(account.Fields, field)
 	}
+
+	// Fields whose value didn't change keep their check
+	// mark; changed links are checked again once saved.
+	relme.CarryOver(previousFields, account.Fields)
 
 	// Update the account's emojis.
 	emojisCount := len(emojis)
@@ -793,8 +808,8 @@ func (p *Processor) UpdateHeader(
 }
 
 // UpdateFields sets FieldsRaw on the given
-// account, and resets account.Fields to an
-// empty slice, ready for further processing.
+// account, ready for ProcessAccountText()
+// to rebuild account.Fields from it.
 func (p *Processor) UpdateFields(
 	account *gtsmodel.Account,
 	fieldsAttributes []apimodel.UpdateField,
@@ -831,8 +846,9 @@ func (p *Processor) UpdateFields(
 		return gtserror.NewErrorBadRequest(err, err.Error())
 	}
 
-	// OK, new raw fields are valid.
+	// OK, new raw fields are valid. account.Fields
+	// is left as it is until ProcessAccountText()
+	// rebuilds it, so unchanged links stay verified.
 	account.FieldsRaw = fieldsRaw
-	account.Fields = make([]*gtsmodel.Field, 0, fieldsLen)
 	return nil
 }

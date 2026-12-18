@@ -253,6 +253,23 @@
 			&:first-child {
 				border-top: 0.1rem solid $gray2;
 			}
+
+			/*
+				A link whose page links back with
+				rel="me" gets a green check mark,
+				like on Mastodon.
+			*/
+			&.verified > dd {
+				color: $green1;
+
+				a {
+					color: $green1;
+				}
+
+				.verified-icon {
+					margin-right: 0.35rem;
+				}
+			}
 		}
 	}
 
