@@ -7,6 +7,7 @@ EXPECT=$(cat << "EOF"
     "account-domain": "peepee",
     "accounts-allow-custom-css": true,
     "accounts-custom-css-length": 5000,
+    "accounts-link-recheck-interval": 43200000000000,
     "accounts-max-profile-fields": 8,
     "accounts-reason-required": false,
     "accounts-registration-backlog-limit": 100,
@@ -317,6 +318,7 @@ STOOTS_INSTANCE_ROBOTS_ALLOW_INDEXING=true \
 STOOTS_INSTANCE_STATS_MODE="baffle" \
 STOOTS_ACCOUNTS_ALLOW_CUSTOM_CSS=true \
 STOOTS_ACCOUNTS_CUSTOM_CSS_LENGTH=5000 \
+STOOTS_ACCOUNTS_LINK_RECHECK_INTERVAL='12h' \
 STOOTS_ACCOUNTS_MAX_PROFILE_FIELDS=8 \
 STOOTS_ACCOUNTS_REGISTRATION_BACKLOG_LIMIT=100 \
 STOOTS_ACCOUNTS_REGISTRATION_DAILY_LIMIT=50 \

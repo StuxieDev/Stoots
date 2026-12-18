@@ -98,6 +98,26 @@ Some examples:
 - Pronouns : she/her
 - My other account : @someone@somewhere.com
 
+##### Verified links
+
+A profile field whose value is just a link (like `https://example.org`) gets a green check mark when the page it links to links back to your profile with `rel="me"`, the same as on Mastodon. It shows that you own that page.
+
+To verify a link, add a link back to your Stoots profile on that page, for example:
+
+```html
+<a rel="me" href="https://example.org/@you">Me on the fediverse</a>
+```
+
+or, in the page's `<head>`:
+
+```html
+<link rel="me" href="https://example.org/@you">
+```
+
+Either your profile's address (`https://example.org/@you`) or your account's ActivityPub address (`https://example.org/users/you`) works. Then save your profile in the settings panel: Stoots checks the link in the background, and the check mark shows on your profile, in apps and in the settings panel shortly after. Many sites have a place for this, such as the "rel=me" or "verification" link on Mastodon, GitHub's social accounts, or a website's own links.
+
+A field keeps its check mark as long as you don't change the link. If you change it, the new link is checked when you save. Stoots also marks link-only fields on your profile `rel="me"`, so other sites and servers can verify them the other way round.
+
 !!! Tip "ListenBrainz integration"
     If you set the key of one of your profile fields to "ListenBrainz" and the value to the URL of your ListenBrainz profile (something like `https://listenbrainz.org/user/your_listenbrainz_username/` -- the slash at the end is important!), then the field will be replaced on the web frontend with whatever you're currently listening to!
     

@@ -251,6 +251,7 @@ function ProfileForm({ data: profile }: ProfileFormProps) {
 				<legend>Profile fields</legend>
 				<ProfileFields
 					field={form.fields}
+					verified={profile?.fields?.map((f) => !!f?.verified_at) ?? []}
 				/>
 			</fieldset>
 

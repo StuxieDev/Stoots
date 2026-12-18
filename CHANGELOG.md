@@ -8,6 +8,17 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 [Semantic Versioning](https://semver.org) on `0.x.y`; its first stable release will switch to
 [Date Versioning](https://datevers.ing) (`YY.MM.DD`, the UTC release date) for good. All times UTC.
 
+## v0.2.3 — 2026-12-18
+
+### Added
+
+- The settings panel shows the green check mark beside a verified profile link, as long as the link hasn't been edited since it was saved
+- An `accounts-link-recheck-interval` setting: how long to wait before checking a remote account's profile link again after it failed to verify. Between 1 and 24 hours, 6 hours by default. Local accounts' links are still checked every time their owner saves their profile
+
+### Changed
+
+- The user guide explains verified links (how to add a `rel="me"` link back so a profile field gets its check mark), and the federation docs describe how Stoots verifies them
+
 ## v0.2.2 — 2026-12-18
 
 ### Added

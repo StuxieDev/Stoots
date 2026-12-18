@@ -59,7 +59,7 @@ What's planned for Stoots. Finished items come off this list as the [changelog](
 
 - [ ] Replace inherited code area by area with Stoots' own, starting with the web pages and settings panel
 - [ ] Our own documentation, rewritten rather than adapted
-- [ ] Rename the internal Go module path
+- [ ] Our own Go module path, `code.stuxie.dev/stoots`, in place of `code.superseriousbusiness.org/gotosocial`: serve the `go-import` page at code.stuxie.dev (pointing at github.com/StuxieDev/Stoots) and rename every import
 
 ## Not planned
 

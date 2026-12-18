@@ -72,4 +72,15 @@ accounts-custom-css-length: 10000
 # Examples: [4, 6, 12]
 # Default: 6
 accounts-max-profile-fields: 6
+
+# Duration. How long to wait before checking a remote account's profile link again
+# after it failed to verify. A profile field that's just a link gets a check mark when
+# the page it links to links back to the profile with rel="me". Remote profiles are
+# checked when they're fetched, and a link that didn't verify isn't fetched again until
+# this long has passed. Local accounts' links are checked whenever their owner saves
+# their profile. Must be between 1h and 24h; values outside that are clamped.
+#
+# Examples: ["1h", "6h", "24h"]
+# Default: "6h"
+accounts-link-recheck-interval: "6h"
 ```

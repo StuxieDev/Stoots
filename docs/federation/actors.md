@@ -140,6 +140,8 @@ You can then use the `next` and `prev` endpoints to page down and up through the
 
 Like Mastodon and other fediverse softwares, Stoots lets users set key/value pairs on their profile; useful for conveying short pieces of information like links, pronouns, age, etc.
 
+Stoots verifies link fields the way Mastodon does, and doesn't federate the result: each server checks for itself. A field whose value is a single link is verified when the linked page has an `<a>` or `<link>` with `rel="me"` pointing at the account's `url` or `id`. Stoots checks remote accounts' links when it fetches their Actor, waiting `accounts-link-recheck-interval` (1 to 24 hours) before trying a link that failed again. Outgoing link-only field values include `rel="me"` on their `<a>`, so other servers and sites can verify them back.
+
 For the sake of compatibility with other implementations, Stoots uses the same schema.org PropertyValue extension that Mastodon uses, present as an `attachment` array value on `actor`s that have fields set. For example, the below JSON shows an account with two PropertyValue fields:
 
 ```json

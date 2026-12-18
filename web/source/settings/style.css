@@ -517,7 +517,14 @@ section.with-sidebar > form {
 			
 			.entry {
 				display: flex;
+				align-items: center;
 				gap: 0.5rem;
+
+				/* A link whose page links back with rel="me". */
+				.verified {
+					color: $green1;
+					font-size: 1.2rem;
+				}
 			}
 		}
 	}

@@ -26,9 +26,11 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"code.superseriousbusiness.org/gopkg/log"
+	"code.superseriousbusiness.org/gotosocial/internal/config"
 	"code.superseriousbusiness.org/gotosocial/internal/db"
 	"code.superseriousbusiness.org/gotosocial/internal/gtscontext"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
@@ -45,6 +47,14 @@ const (
 
 	// timeout for fetching one linked page.
 	timeout = 15 * time.Second
+
+	// The limits of accounts-link-recheck-interval.
+	minRecheck = 1 * time.Hour
+	maxRecheck = 24 * time.Hour
+
+	// maxFailed is how many failed checks are remembered
+	// before old ones (past maxRecheck) are cleared out.
+	maxFailed = 10000
 )
 
 // Client is the HTTP client pages are fetched
@@ -58,12 +68,67 @@ type Client interface {
 type Verifier struct {
 	client    Client
 	userAgent string
+
+	// failed holds when a remote account's link last
+	// failed to verify, by account ID and link, so it
+	// isn't fetched again until the recheck interval
+	// has passed. It's kept in memory only.
+	mu     sync.Mutex
+	failed map[string]time.Time
 }
 
 // New returns a Verifier that fetches pages with
 // the given client, sending the given user agent.
 func New(client Client, userAgent string) *Verifier {
-	return &Verifier{client: client, userAgent: userAgent}
+	return &Verifier{
+		client:    client,
+		userAgent: userAgent,
+		failed:    make(map[string]time.Time),
+	}
+}
+
+// RecheckInterval returns how long to wait before checking a
+// remote account's link again after it failed to verify: the
+// accounts-link-recheck-interval setting, kept between 1 and
+// 24 hours.
+func RecheckInterval() time.Duration {
+	d := config.GetAccountsLinkRecheckInterval()
+	switch {
+	case d < minRecheck:
+		return minRecheck
+	case d > maxRecheck:
+		return maxRecheck
+	default:
+		return d
+	}
+}
+
+// recentlyFailed reports whether the link failed
+// to verify within the recheck interval.
+func (v *Verifier) recentlyFailed(key string, now time.Time) bool {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	at, ok := v.failed[key]
+	return ok && now.Sub(at) < RecheckInterval()
+}
+
+// recordResult remembers a failed check, or
+// forgets an earlier failure once it verifies.
+func (v *Verifier) recordResult(key string, ok bool, now time.Time) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if ok {
+		delete(v.failed, key)
+		return
+	}
+	if len(v.failed) >= maxFailed {
+		for k, at := range v.failed {
+			if now.Sub(at) >= maxRecheck {
+				delete(v.failed, k)
+			}
+		}
+	}
+	v.failed[key] = now
 }
 
 // FieldURL returns the link a field value holds, if the
@@ -291,8 +356,22 @@ func (v *Verifier) VerifyFields(ctx context.Context, account *gtsmodel.Account) 
 			continue
 		}
 
-		if v.Verify(ctx, account, link) {
-			field.VerifiedAt = time.Now()
+		// A remote account's link that failed lately waits
+		// for the recheck interval. A local account's is
+		// checked every time its owner saves the profile.
+		now := time.Now()
+		key := account.ID + " " + link.String()
+		remote := !account.IsLocal()
+		if remote && v.recentlyFailed(key, now) {
+			continue
+		}
+
+		verified := v.Verify(ctx, account, link)
+		if remote {
+			v.recordResult(key, verified, now)
+		}
+		if verified {
+			field.VerifiedAt = now
 			changed = true
 		}
 	}
