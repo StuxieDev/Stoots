@@ -64,11 +64,20 @@ export interface Account {
 	statuses_count: number,
 	last_status_at: string,
 	emojis: CustomEmoji[],
-	fields: [],
+	fields: AccountField[],
 	enable_rss: boolean,
 	role: any,
 	suspended?: boolean,
 	source?: AccountSource;
+}
+
+// A profile field, as the API returns it.
+export interface AccountField {
+	name: string;
+	value: string;
+	// Set when the field's link is verified: its
+	// page links back to the profile with rel="me".
+	verified_at: string | null;
 }
 
 export interface AccountSource {
