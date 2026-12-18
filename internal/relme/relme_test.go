@@ -25,6 +25,7 @@ import (
 	"testing"
 	"time"
 
+	"code.superseriousbusiness.org/gotosocial/internal/config"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 	"code.superseriousbusiness.org/gotosocial/internal/relme"
 )
@@ -162,5 +163,81 @@ func TestCarryOver(t *testing.T) {
 	}
 	if !latest[1].VerifiedAt.IsZero() {
 		t.Error("changed field kept its check mark")
+	}
+}
+
+// counting counts the pages it's asked for.
+type counting struct {
+	pages
+	n int
+}
+
+func (c *counting) Do(r *http.Request) (*http.Response, error) {
+	c.n++
+	return c.pages.Do(r)
+}
+
+func TestRecheckInterval(t *testing.T) {
+	defer config.SetAccountsLinkRecheckInterval(config.GetAccountsLinkRecheckInterval())
+
+	for _, tc := range []struct{ set, want time.Duration }{
+		{0, time.Hour},
+		{30 * time.Minute, time.Hour},
+		{time.Hour, time.Hour},
+		{6 * time.Hour, 6 * time.Hour},
+		{24 * time.Hour, 24 * time.Hour},
+		{48 * time.Hour, 24 * time.Hour},
+	} {
+		config.SetAccountsLinkRecheckInterval(tc.set)
+		if got := relme.RecheckInterval(); got != tc.want {
+			t.Errorf("RecheckInterval() with %v = %v, want %v", tc.set, got, tc.want)
+		}
+	}
+}
+
+func TestRemoteRecheckWaits(t *testing.T) {
+	defer config.SetAccountsLinkRecheckInterval(config.GetAccountsLinkRecheckInterval())
+	config.SetAccountsLinkRecheckInterval(time.Hour)
+
+	client := &counting{pages: pages{}}
+	v := relme.New(client, "stoots-test")
+
+	fields := func() []*gtsmodel.Field {
+		return []*gtsmodel.Field{{Name: "Website", Value: `<a href="https://late.example">https://late.example</a>`}}
+	}
+
+	remote := *account
+	remote.ID = "01REMOTE"
+	remote.Domain = "social.example.org"
+	remote.Fields = fields()
+
+	// The page doesn't link back yet.
+	if v.VerifyFields(context.Background(), &remote) {
+		t.Fatal("verified a link without a link back")
+	}
+	if client.n != 1 {
+		t.Fatalf("fetched %d pages, want 1", client.n)
+	}
+
+	// Now it does, but the failure was within the
+	// recheck interval, so it isn't fetched again.
+	client.pages["https://late.example"] = `<a rel="me" href="https://social.example.org/@leo">me</a>`
+	remote.Fields = fields()
+	if v.VerifyFields(context.Background(), &remote) {
+		t.Fatal("rechecked a remote link within the recheck interval")
+	}
+	if client.n != 1 {
+		t.Fatalf("fetched %d pages, want still 1", client.n)
+	}
+
+	// A local account's link is checked every time.
+	local := *account
+	local.ID = "01LOCAL"
+	local.Fields = fields()
+	if !v.VerifyFields(context.Background(), &local) {
+		t.Fatal("local link wasn't checked")
+	}
+	if client.n != 2 {
+		t.Fatalf("fetched %d pages, want 2", client.n)
 	}
 }

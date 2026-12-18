@@ -91,6 +91,7 @@ var Defaults = Configuration{
 	AccountsAllowCustomCSS:           false,
 	AccountsCustomCSSLength:          10000,
 	AccountsMaxProfileFields:         6,
+	AccountsLinkRecheckInterval:      6 * time.Hour,
 
 	Media: MediaConfiguration{
 		DescriptionMinChars: 0,
