@@ -29,6 +29,7 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/filter/visibility"
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 	"code.superseriousbusiness.org/gotosocial/internal/media"
+	"code.superseriousbusiness.org/gotosocial/internal/relme"
 	"code.superseriousbusiness.org/gotosocial/internal/state"
 	"code.superseriousbusiness.org/gotosocial/internal/transport"
 	"code.superseriousbusiness.org/gotosocial/internal/typeutils"
@@ -89,6 +90,7 @@ type Dereferencer struct {
 	visibility          *visibility.Filter
 	interaction         *interaction.Filter
 	relaying            *relay.Filter
+	relme               *relme.Verifier
 
 	// OnAccountDereference is a hook that gets called on dereference of an account model.
 	// It is plumbed-in to the dereferencer but unused. In time it would be nice to add a
@@ -149,8 +151,25 @@ func NewDereferencer(
 		visibility:          visFilter,
 		interaction:         intFilter,
 		relaying:            relayFilter,
-		handshakes:          make(map[string][]*url.URL),
+		relme: relme.New(
+			transportController.Client(),
+			transportController.UserAgent(),
+		),
+		handshakes: make(map[string][]*url.URL),
 	}
+}
+
+// VerifyAccountLinks queues a check of the account's
+// profile field links in the background: a link to a
+// page that links back with rel="me" is verified.
+func (d *Dereferencer) VerifyAccountLinks(account *gtsmodel.Account) {
+	if !relme.NeedsCheck(account) {
+		return
+	}
+	accountID := account.ID
+	d.state.Workers.Dereference.Queue.Push(func(ctx context.Context) {
+		d.relme.VerifyAccount(ctx, d.state.DB, accountID)
+	})
 }
 
 func (d *Dereferencer) onAccountDereference(ctx context.Context, account *gtsmodel.Account) {

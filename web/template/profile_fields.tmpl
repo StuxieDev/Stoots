@@ -22,9 +22,14 @@
     <h4 class="sr-only">Fields</h4>
     <dl>
         {{- range .account.Fields }}
-        <div class="field" data-name="{{- .Name -}}">
+        <div class="field{{- if .VerifiedAt }} verified{{- end -}}" data-name="{{- .Name -}}">
             <dt>{{- emojify $.account.Emojis (noescape .Name) -}}</dt>
-            <dd>{{- emojify $.account.Emojis (noescape .Value) -}}</dd>
+            <dd>
+                {{- if .VerifiedAt -}}
+                <i class="fa fa-check-circle verified-icon" aria-hidden="true" title="Verified: this page links back to this profile"></i><span class="sr-only">Verified link: </span>
+                {{- end -}}
+                {{- emojify $.account.Emojis (noescape .Value) -}}
+            </dd>
         </div>
         {{- end }}
     </dl>

@@ -129,6 +129,20 @@ func (c *Controller) GetTransport(pubKeyID string, privkey *rsa.PrivateKey) *Tra
 	return transp
 }
 
+// Client returns the plain HTTP client transports are
+// built on, for unsigned requests to ordinary websites
+// (such as checking profile links). It keeps the same
+// protection against private and reserved addresses.
+func (c *Controller) Client() pub.HttpClient {
+	return c.client
+}
+
+// UserAgent returns the user agent
+// the server's requests are sent with.
+func (c *Controller) UserAgent() string {
+	return c.userAgent
+}
+
 // GetTransportForAccount will return the Transport{} instance for given local account.
 // A nil account model will instead return a Transport{} for the local instance account.
 func (c *Controller) GetTransportForAccount(account *gtsmodel.Account) *Transport {

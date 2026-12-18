@@ -35,6 +35,7 @@ import (
 	"code.superseriousbusiness.org/gotosocial/internal/gtsmodel"
 	"code.superseriousbusiness.org/gotosocial/internal/id"
 	"code.superseriousbusiness.org/gotosocial/internal/media"
+	"code.superseriousbusiness.org/gotosocial/internal/relme"
 	"code.superseriousbusiness.org/gotosocial/internal/util"
 	errorsv2 "codeberg.org/gruf/go-errors/v2"
 )
@@ -962,6 +963,10 @@ func (d *Dereferencer) enrichAccount(
 		log.Errorf(ctx, "error fetching remote emojis for account %s: %v", uri, err)
 	}
 
+	// Keep the check mark on profile links
+	// that haven't changed since last time.
+	relme.CarryOver(account.Fields, latestAcc.Fields)
+
 	if account.IsNew() {
 		// Prefer published/created time from
 		// apubAcc, fall back to current time.
@@ -986,6 +991,10 @@ func (d *Dereferencer) enrichAccount(
 			return nil, nil, gtserror.Newf("error updating database: %w", err)
 		}
 	}
+
+	// Check any profile links
+	// that aren't verified yet.
+	d.VerifyAccountLinks(latestAcc)
 
 	return latestAcc, apubAcc, nil
 }
