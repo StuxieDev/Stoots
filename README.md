@@ -5,7 +5,7 @@
 
 **Stoots** is a fast, light, safety-focused [ActivityPub](https://activitypub.rocks/) social network server, written in Go. Run your own corner of the [Fediverse](https://en.wikipedia.org/wiki/Fediverse) and talk with people on Mastodon, Akkoma, Misskey, Pixelfed and every other server that speaks ActivityPub.
 
-Stoots is made by [StuxieDev](https://stuxie.dev).
+Stoots is made by [StuxieDev](https://stuxie.dev). It's a **hard fork of [GoToSocial](https://gotosocial.org)** (you may also see it called a "spite fork"), and [Phanpy](https://github.com/cheeaun/phanpy) is being bundled in as its web app. The original work belongs to their developers: see [Where Stoots comes from](#where-stoots-comes-from).
 
 - **Docs:** [docs.stoots.stuxie.dev](https://docs.stoots.stuxie.dev)
 - **Moving from GoToSocial or another server?** See [Moving to Stoots](https://docs.stoots.stuxie.dev/getting_started/migrating/).
@@ -15,6 +15,7 @@ Stoots is made by [StuxieDev](https://stuxie.dev).
 ## Contents <!-- omit in toc -->
 
 - [What is Stoots?](#what-is-stoots)
+- [Where Stoots comes from](#where-stoots-comes-from)
 - [Features](#features)
 - [Moving to Stoots](#moving-to-stoots)
 - [Installing Stoots](#installing-stoots)
@@ -35,6 +36,19 @@ Stoots is built for many small, friendly, specialist servers where people feel a
 ### Federation
 
 Because Stoots speaks ActivityPub, you can talk not just with people on your own server but with people all over the Fediverse. Your data lives on your server and is shared, as you choose, across a web of servers run by other people. Your server has its own rules and culture, and you'll probably get to know your admins, or be one yourself.
+
+## Where Stoots comes from
+
+Stoots stands on two other projects:
+
+- **[GoToSocial](https://gotosocial.org)** is the server Stoots is built on. Stoots is a hard fork of it, also referred to as a "spite fork": it started from GoToSocial's code and is now developed separately, in its own direction.
+- **[Phanpy](https://github.com/cheeaun/phanpy)** is the web app being bundled into Stoots, so you can read and post from your own server without installing anything else. It isn't in a release yet; until it is, use Phanpy or any other app separately.
+
+**All original work belongs to the GoToSocial and Phanpy developers.** They wrote it, they keep the copyright in it, and their copyright notices and licences stay with their code. StuxieDev only claims the changes and additions made for Stoots.
+
+Over time, Stoots will pivot away from both codebases and replace the inherited code with its own, area by area. The [roadmap](https://github.com/StuxieDev/Stoots/blob/main/ROADMAP.md) tracks that work.
+
+Stoots isn't run or endorsed by either project, so please bring Stoots problems [to us](https://github.com/StuxieDev/Stoots/issues), not to them.
 
 ## Features
 
@@ -73,7 +87,7 @@ Stoots uses roughly 250–350 MiB of RAM and very little CPU, so it's happy on a
 
 ### Backend-first
 
-Stoots doesn't bundle a web app for posting. It serves profile and post pages, a settings panel and a [well-documented API](https://docs.stoots.stuxie.dev/api/swagger/), and you use whichever client you like.
+Stoots doesn't include a web app for posting yet; [Phanpy is on its way](#where-stoots-comes-from). For now it serves profile and post pages, a settings panel and a [well-documented API](https://docs.stoots.stuxie.dev/api/swagger/), and you use whichever client you like.
 
 ## Moving to Stoots
 
@@ -133,7 +147,7 @@ Stoots is **pre-stable** and uses [Semantic Versioning](https://semver.org) on `
 
 ## Licence
 
-Stoots is free software, licensed under the [GNU Affero General Public License v3.0 or later](LICENSE). If you run a modified copy for other people, the licence asks you to offer them its source. Each source file carries its own copyright notice; see [NOTICE.md](NOTICE.md).
+Stoots is free software, licensed under the [GNU Affero General Public License v3.0 or later](LICENSE). If you run a modified copy for other people, the licence asks you to offer them its source. It's a modified version of GoToSocial, © the GoToSocial Authors, under the same licence. Each source file carries its own copyright notice; see [NOTICE.md](NOTICE.md).
 
 The Stoots name, logo and default avatars are © 2026 StuxieDev and aren't covered by the AGPL. Please don't use them for other projects without permission.
 <!--body-2-end-->

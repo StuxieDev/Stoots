@@ -45,7 +45,8 @@ What's planned for Stoots. Finished items come off this list as the [changelog](
 
 ## A Stoots web app
 
-- [ ] Stoots' own web app for reading timelines, posting and notifications, served by the server itself (today you use any Mastodon-compatible app)
+- [ ] Bundle [Phanpy](https://github.com/cheeaun/phanpy) into Stoots, served by the server itself, with its credits and licence
+- [ ] Later, Stoots' own web app in Phanpy's place, for reading timelines, posting and notifications, served by the server itself (today you use any Mastodon-compatible app separately)
 - [ ] Sign in to it the same way as the settings panel, including single sign-on (OIDC)
 - [ ] Works well on phones, installs as an app, and follows the server's theme
 
