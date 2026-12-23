@@ -93,7 +93,7 @@ export default function NewApp() {
 					<HighlightedCode code={callbackURL} lang="url" />
 				</p>
 				<a
-					href="https://docs.stoots.stuxie.dev/user_guide/settings/#applications"
+					href="https://docs.stoots.org/user_guide/settings/#applications"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"

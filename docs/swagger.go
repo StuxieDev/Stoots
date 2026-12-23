@@ -19,7 +19,7 @@
 //
 // This document describes the Stoots HTTP API.
 //
-// For information on how to authenticate with the API using an OAuth access token, see the documentation here: https://docs.stoots.stuxie.dev/api/authentication/.
+// For information on how to authenticate with the API using an OAuth access token, see the documentation here: https://docs.stoots.org/api/authentication/.
 //
 // Available scopes are:
 //

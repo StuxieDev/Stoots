@@ -95,7 +95,7 @@ host: "localhost"
 # DO NOT change this after your server has already run once, or you will break things!
 #
 # Please read the appropriate section of the installation guide before you go messing around with this setting:
-# https://docs.stoots.stuxie.dev/advanced/host-account-domain/
+# https://docs.stoots.org/advanced/host-account-domain/
 #
 # Examples: ["example.org","server.com"]
 # Default: ""
@@ -381,7 +381,7 @@ instance-languages: []
 #                allowed will be able to interact with this instance.
 #
 # For more details on blocklist and allowlist modes, check the documentation at:
-# https://docs.stoots.stuxie.dev/admin/federation_modes
+# https://docs.stoots.org/admin/federation_modes
 #
 # Options: ["blocklist", "allowlist"]
 # Default: "blocklist"
@@ -446,7 +446,7 @@ instance-expose-peers: false
 # will still be able to query these endpoints using an OAuth token.
 #
 # WARNING: Setting to 'true' may result in your instance being targeted by blocklist scrapers.
-# See: https://docs.stoots.stuxie.dev/admin/domain_blocks/#block-announce-bots
+# See: https://docs.stoots.org/admin/domain_blocks/#block-announce-bots
 #
 # Options: [true, false]
 # Default: false
@@ -787,7 +787,7 @@ media-ffmpeg-pool-size: 1
 # how often media cleanup + prune jobs run, while being set to a fairly
 # sensible default (every night @ midnight). For more information on exactly
 # what these settings do, with some customization examples, see the docs:
-# https://docs.stoots.stuxie.dev/admin/media_caching#cleanup
+# https://docs.stoots.org/admin/media_caching#cleanup
 
 # Integer duration.
 # 
@@ -1220,7 +1220,7 @@ tracing-enabled: false
 #
 # For more information, see the Stoots metrics documentation here:
 #
-# https://docs.stoots.stuxie.dev/advanced/metrics/
+# https://docs.stoots.org/advanced/metrics/
 #
 # Default: false
 metrics-enabled: false
@@ -1665,7 +1665,7 @@ advanced-csp-extra-uris: []
 #   ""    -- request header filtering disabled.
 #
 # For more details on block and allow modes, check the documentation at:
-# https://docs.stoots.stuxie.dev/admin/request_filtering_modes
+# https://docs.stoots.org/admin/request_filtering_modes
 #
 # Options: ["block", "allow", ""]
 # Default: ""

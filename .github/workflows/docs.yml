@@ -1,6 +1,6 @@
 name: Docs
 
-# Builds the docs site from docs/ and publishes it to GitHub Pages at docs.stoots.stuxie.dev.
+# Builds the docs site from docs/ and publishes it to GitHub Pages at docs.stoots.org.
 on:
   push:
     branches: [main]
@@ -32,7 +32,7 @@ jobs:
       - name: Build
         run: |
           mkdocs build
-          echo "docs.stoots.stuxie.dev" > site/CNAME
+          echo "docs.stoots.org" > site/CNAME
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

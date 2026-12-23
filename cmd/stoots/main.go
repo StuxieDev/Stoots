@@ -46,7 +46,7 @@ func main() {
 	rootCmd := new(cobra.Command)
 	rootCmd.Use = "stoots"
 	rootCmd.Short = "Stoots - a fediverse social media server"
-	rootCmd.Long = "Stoots - a fediverse social media server\n\nFor help, see: https://docs.stoots.stuxie.dev\n\nCode: https://github.com/StuxieDev/Stoots"
+	rootCmd.Long = "Stoots - a fediverse social media server\n\nFor help, see: https://docs.stoots.org\n\nCode: https://github.com/StuxieDev/Stoots"
 	rootCmd.Version = version
 	rootCmd.SilenceErrors = true
 	rootCmd.SilenceUsage = true

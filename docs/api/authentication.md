@@ -3,7 +3,7 @@
 Using the client API requires authentication. This page documents the general flow for retrieving an authentication token with examples for doing this on the CLI using `curl`.
 
 !!! tip
-    If you want to get an API access token via the settings panel instead, without having to use the command line, see the [Application documentation](https://docs.stoots.stuxie.dev/user_guide/settings/#applications).
+    If you want to get an API access token via the settings panel instead, without having to use the command line, see the [Application documentation](https://docs.stoots.org/user_guide/settings/#applications).
 
 ## Create a new application
 
@@ -27,7 +27,7 @@ The string `urn:ietf:wg:oauth:2.0:oob` is an indication of what is known as out-
     
     In this spirit, "read" is used in the example above, which means that the application will be restricted to only being able to do "read" actions.
     
-    For a list of available scopes, see [the swagger docs](https://docs.stoots.stuxie.dev/api/swagger/).
+    For a list of available scopes, see [the swagger docs](https://docs.stoots.org/api/swagger/).
 
 !!! warning
     Stoots did not support scoped authorization tokens before version 0.19.0, so if you are using a version of Stoots below that, then any token you obtain in this process will be able to perform all actions on your behalf, including admin actions if your account has admin permissions.

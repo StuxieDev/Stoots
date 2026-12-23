@@ -177,7 +177,7 @@ advanced-csp-extra-uris: []
 #   ""    -- request header filtering disabled.
 #
 # For more details on block and allow modes, check the documentation at:
-# https://docs.stoots.stuxie.dev/admin/request_filtering_modes
+# https://docs.stoots.org/admin/request_filtering_modes
 #
 # Options: ["block", "allow", ""]
 # Default: ""
