@@ -436,7 +436,7 @@ definitions:
                 x-go-name: Avatar
             avatar_description:
                 description: Description of this account's avatar, for alt text.
-                example: A cute drawing of a smiling sloth.
+                example: A white S on a pink-to-purple background.
                 type: string
                 x-go-name: AvatarDescription
             avatar_media_id:
@@ -2222,7 +2222,7 @@ definitions:
                 x-go-name: Thumbnail
             thumbnail_description:
                 description: Description of the instance thumbnail.
-                example: picture of a cute lil' friendly sloth
+                example: the Stoots logo
                 type: string
                 x-go-name: ThumbnailDescription
             thumbnail_static:
@@ -2504,7 +2504,7 @@ definitions:
                 description: |-
                     Description of the instance thumbnail.
                     Key/value not set if no description available.
-                example: picture of a cute lil' friendly sloth
+                example: the Stoots logo
                 type: string
                 x-go-name: Description
             thumbnail_static_type:
@@ -2827,7 +2827,7 @@ definitions:
                 x-go-name: Avatar
             avatar_description:
                 description: Description of this account's avatar, for alt text.
-                example: A cute drawing of a smiling sloth.
+                example: A white S on a pink-to-purple background.
                 type: string
                 x-go-name: AvatarDescription
             avatar_media_id:

@@ -71,7 +71,7 @@ type Account struct {
 	// example: https://example.org/media/some_user/avatar/static/avatar.png
 	AvatarStatic string `json:"avatar_static"`
 	// Description of this account's avatar, for alt text.
-	// example: A cute drawing of a smiling sloth.
+	// example: A white S on a pink-to-purple background.
 	AvatarDescription string `json:"avatar_description,omitempty"`
 	// Database ID of the media attachment for this account's avatar image.
 	// Omitted if no avatar uploaded for this account (ie., default avatar).
