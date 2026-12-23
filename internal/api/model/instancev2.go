@@ -118,7 +118,7 @@ type InstanceV2Thumbnail struct {
 	StaticType string `json:"thumbnail_static_type,omitempty"`
 	// Description of the instance thumbnail.
 	// Key/value not set if no description available.
-	// example: picture of a cute lil' friendly sloth
+	// example: the Stoots logo
 	Description string `json:"thumbnail_description,omitempty"`
 	// A hash computed by the BlurHash algorithm, for generating colorful preview thumbnails when media has not been downloaded yet.
 	// Key/value not set if no blurhash available.

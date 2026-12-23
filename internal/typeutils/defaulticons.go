@@ -118,7 +118,7 @@ func (c *Converter) ensureAvatar(account *apimodel.Account) {
 	account.Avatar = avatar
 	account.AvatarStatic = avatar
 
-	const defaultAviDesc = "Grayed-out line drawing of a cute sloth (default avatar)."
+	const defaultAviDesc = "A white S on a pink-to-purple background (default avatar)."
 	account.AvatarDescription = defaultAviDesc
 }
 

@@ -8,6 +8,22 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 [Semantic Versioning](https://semver.org) on `0.x.y`; its first stable release will switch to
 [Date Versioning](https://datevers.ing) (`YY.MM.DD`, the UTC release date) for good. All times UTC.
 
+## v0.2.6 — 2026-12-23
+
+### Changed
+
+- The last mentions of a sloth, left over from GoToSocial, now describe Stoots' own pictures: the maintenance page's logo description, the default avatar's description, the example image descriptions in the settings panel and the API docs. The profile bio example no longer mentions sloths
+
+### Removed
+
+- The tongue twister on the tag page, and "Sloth's home." from the Rain Forest theme's description
+
+## v0.2.5 — 2026-12-23
+
+### Removed
+
+- The pride and trans flag emojis either side of "Powered by Stoots" in the page footer
+
 ## v0.2.4 — 2026-12-23
 
 ### Changed

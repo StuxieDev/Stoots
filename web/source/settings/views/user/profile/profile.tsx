@@ -243,7 +243,7 @@ function ProfileForm({ data: profile }: ProfileFormProps) {
 			<TextArea
 				field={form.note}
 				label="Bio"
-				placeholder="Just trying out Stoots, my pronouns are they/them and I like sloths."
+				placeholder="Just trying out Stoots, my pronouns are they/them and I like long walks."
 				autoCapitalize="sentences"
 				rows={8}
 			/>

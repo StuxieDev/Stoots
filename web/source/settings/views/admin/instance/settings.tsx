@@ -124,7 +124,7 @@ function InstanceSettingsForm({ data: instance }: InstanceSettingsFormProps) {
 						<TextInput
 							field={form.thumbnailDesc}
 							label="Avatar image description"
-							placeholder="A cute drawing of a smiling sloth."
+							placeholder="A white S on a pink-to-purple background."
 							autoCapitalize="sentences"
 						/>
 					</div>
