@@ -10,7 +10,7 @@ Before enabling metrics, [read the guide](../advanced/metrics.md) and ensure you
 
 If you want to expose metrics with (basic) authentication, you'll need to do this with a reverse proxy.
 
-For more information and examples, see the [Stoots metrics documentation](https://docs.stoots.stuxie.dev/advanced/metrics/). 
+For more information and examples, see the [Stoots metrics documentation](https://docs.stoots.org/advanced/metrics/). 
 
 ## Settings
 
@@ -56,7 +56,7 @@ tracing-enabled: false
 #
 # For more information, see the Stoots metrics documentation here:
 #
-# https://docs.stoots.stuxie.dev/advanced/metrics/
+# https://docs.stoots.org/advanced/metrics/
 #
 # Default: false
 metrics-enabled: false

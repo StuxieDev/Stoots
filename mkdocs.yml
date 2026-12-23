@@ -1,5 +1,5 @@
 site_name: Stoots Documentation
-site_url: https://docs.stoots.stuxie.dev
+site_url: https://docs.stoots.org
 theme:
   name: material
   language: en
@@ -11,7 +11,7 @@ theme:
     - header.autohide
     - content.code.copy
     - content.action.edit
-  # Light or dark follows the reader's system setting, like stoots.stuxie.dev; the toggle switches it.
+  # Light or dark follows the reader's system setting, like stoots.org; the toggle switches it.
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default

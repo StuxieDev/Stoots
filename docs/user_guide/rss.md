@@ -14,6 +14,6 @@ When enabled, the RSS feed for your account will be available at `https://[your-
 
 Only your latest 20 Public posts are shared via RSS by default. Replies and reblogs/boosts are not included. Unlisted posts are not included. In other words, the only posts visible via RSS will be the same ones that are visible when you open your profile in a browser.
 
-If you want to see more posts, you can provide our standard set of timeline paging parameters ([as per our swagger documentation](https://docs.stoots.stuxie.dev/api/swagger)) to see beyond the first page.
+If you want to see more posts, you can provide our standard set of timeline paging parameters ([as per our swagger documentation](https://docs.stoots.org/api/swagger)) to see beyond the first page.
 
 You can also access Atom and JSON feeds from this same endpoint, but providing the appropriate request content-type header. i.e. `application/atom+xml` for an Atom feed, or `application/feed+json` for a JSON feed.

@@ -53,21 +53,21 @@ export default function RelayMatchers({
 				// This is a relay subscription.
 				return [
 					"subscription",
-					"https://docs.stoots.stuxie.dev/admin/relay_subscriptions/#relay-matchers",
+					"https://docs.stoots.org/admin/relay_subscriptions/#relay-matchers",
 				];
 			
 			case ('created_by_account_id' in entity):
 				// Must be a relay actor.
 				return [
 					"actor",
-					"https://docs.stoots.stuxie.dev/admin/relay_actors/#relay-matchers",
+					"https://docs.stoots.org/admin/relay_actors/#relay-matchers",
 				];
 			
 			default:
 				// Must be a relay push.
 				return [
 					"push",
-					"https://docs.stoots.stuxie.dev/user_guide/relay_pushes/#relay-matchers",
+					"https://docs.stoots.org/user_guide/relay_pushes/#relay-matchers",
 				];
 		}
 	}, [entity]);

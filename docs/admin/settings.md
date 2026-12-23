@@ -1,6 +1,6 @@
 # Admin Settings Panel
 
-The Stoots admin settings panel uses the [admin API](https://docs.stoots.stuxie.dev/api/swagger/#operations-tag-admin) to manage your instance. It's combined with the [user settings panel](../user_guide/settings.md) and uses the same OAuth mechanism as normal clients (with scope: admin).
+The Stoots admin settings panel uses the [admin API](https://docs.stoots.org/api/swagger/#operations-tag-admin) to manage your instance. It's combined with the [user settings panel](../user_guide/settings.md) and uses the same OAuth mechanism as normal clients (with scope: admin).
 
 ## Setting admin account permissions and logging in
 

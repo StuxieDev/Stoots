@@ -46,7 +46,7 @@ export default function Test({}) {
 					If you do not have SMTP configured for your instance, this will do nothing.
 				</p>
 				<a
-					href="https://docs.stoots.stuxie.dev/configuration/smtp/"
+					href="https://docs.stoots.org/configuration/smtp/"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"

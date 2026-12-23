@@ -31,7 +31,7 @@ export default function RelayActorNew() {
 					<p>
 						You can use this form to create a new relay actor on this instance, which can be used to relay posts to and from (remote) instances.
 						<br/>For help with this form and its various flags, see the documentation section <a
-							href="https://docs.stoots.stuxie.dev/admin/relay_actors/#create-a-relay-actor"
+							href="https://docs.stoots.org/admin/relay_actors/#create-a-relay-actor"
 							target="_blank"
 							rel="noreferrer"
 						>

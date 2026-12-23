@@ -51,7 +51,7 @@ export default function Purge({}) {
 					To prevent refetching of media, you can use a domain limit with a "reject" media policy.
 				</p>
 				<a
-					href="https://docs.stoots.stuxie.dev/admin/media_caching/"
+					href="https://docs.stoots.org/admin/media_caching/"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"

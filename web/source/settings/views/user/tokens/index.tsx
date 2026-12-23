@@ -38,7 +38,7 @@ export default function Tokens() {
 					</strong>
 				</p>
 				<a
-					href="https://docs.stoots.stuxie.dev/user_guide/settings/#access-tokens"
+					href="https://docs.stoots.org/user_guide/settings/#access-tokens"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"

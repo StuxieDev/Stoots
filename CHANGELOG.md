@@ -8,6 +8,12 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 [Semantic Versioning](https://semver.org) on `0.x.y`; its first stable release will switch to
 [Date Versioning](https://datevers.ing) (`YY.MM.DD`, the UTC release date) for good. All times UTC.
 
+## v0.2.4 — 2026-12-23
+
+### Changed
+
+- Stoots' website is now [stoots.org](https://stoots.org) and its docs [docs.stoots.org](https://docs.stoots.org). Every link Stoots shows points there: the page footer and maintenance page, the settings panel's help links, the about page, `stoots --help`, the NodeInfo homepage, the container image's `url` label, the example config and the docs themselves. The old addresses redirect to the same page on the new ones
+
 ## v0.2.3 — 2026-12-18
 
 ### Added

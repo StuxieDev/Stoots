@@ -1,6 +1,6 @@
 # Media Caching and Pruning
 
-Stoots uses the configured [storage backend](https://docs.stoots.stuxie.dev/configuration/storage/) in order to store media (images, videos, etc) uploaded to the instance by local users, as well as to cache media attached to posts and profiles federated in from remote instances.
+Stoots uses the configured [storage backend](https://docs.stoots.org/configuration/storage/) in order to store media (images, videos, etc) uploaded to the instance by local users, as well as to cache media attached to posts and profiles federated in from remote instances.
 
 Media uploaded by local instance users will be kept in storage forever (unless the post or profile it's attached to is deleted), so that it's always available to be served in response to requests coming from remote instances.
 
