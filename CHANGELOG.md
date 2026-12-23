@@ -8,6 +8,12 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 [Semantic Versioning](https://semver.org) on `0.x.y`; its first stable release will switch to
 [Date Versioning](https://datevers.ing) (`YY.MM.DD`, the UTC release date) for good. All times UTC.
 
+## v0.2.7 — 2026-12-23
+
+### Changed
+
+- Every item on the [roadmap](ROADMAP.md) now has a release: 0.3 brings the safety and federation fixes plus the known bugs, 0.4 our own Go module path and a bundled Phanpy, 0.5 to 0.7 moving whole servers (Mastodon, then Akkoma and Pleroma plus merging GoToSocial servers, then Misskey, Sharkey and Iceshrimp), 0.8 everyday features and hosting, 0.9 Stoots' own web app and 0.10 replacing the inherited code and docs
+
 ## v0.2.6 — 2026-12-23
 
 ### Changed
