@@ -49,7 +49,7 @@ export default function RelayActorDetail() {
 					<br/>After changing settings and/or uploading a new avatar or header, be sure to scroll to the bottom of this page and click "Update actor" to confirm your changes.
 				</p>
 				<a
-					href="https://docs.stoots.stuxie.dev/admin/relay_actors"
+					href="https://docs.stoots.org/admin/relay_actors"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"

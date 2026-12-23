@@ -63,7 +63,7 @@ export default function RelayActorsOverview() {
 					on this instance in order to relay posts to and from (remote) instances.
 				</p>
 				<a
-					href="https://docs.stoots.stuxie.dev/admin/relay_actors/"
+					href="https://docs.stoots.org/admin/relay_actors/"
 					target="_blank"
 					className="docslink"
 					rel="noreferrer"

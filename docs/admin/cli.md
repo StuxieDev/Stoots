@@ -11,7 +11,7 @@ Here's the full output of `stoots --help`, without the big list of global config
 ```text
 Stoots - a fediverse social media server
 
-For help, see: https://docs.stoots.stuxie.dev.
+For help, see: https://docs.stoots.org.
 
 Code: https://github.com/StuxieDev/Stoots
 

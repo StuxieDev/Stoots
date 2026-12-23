@@ -33,7 +33,7 @@ instance-languages: []
 #                allowed will be able to interact with this instance.
 #
 # For more details on blocklist and allowlist modes, check the documentation at:
-# https://docs.stoots.stuxie.dev/admin/federation_modes
+# https://docs.stoots.org/admin/federation_modes
 #
 # Options: ["blocklist", "allowlist"]
 # Default: "blocklist"
@@ -98,7 +98,7 @@ instance-expose-peers: false
 # will still be able to query these endpoints using an OAuth token.
 #
 # WARNING: Setting to 'true' may result in your instance being targeted by blocklist scrapers.
-# See: https://docs.stoots.stuxie.dev/admin/domain_blocks/#block-announce-bots
+# See: https://docs.stoots.org/admin/domain_blocks/#block-announce-bots
 #
 # Options: [true, false]
 # Default: false

@@ -52,7 +52,7 @@ COPY --chown=1000:1000 --from=builder /src/web/assets/all_licenses.txt /stoots/w
 
 LABEL org.opencontainers.image.title="Stoots" \
       org.opencontainers.image.description="A fast, light, safety-focused ActivityPub server." \
-      org.opencontainers.image.url="https://docs.stoots.stuxie.dev" \
+      org.opencontainers.image.url="https://docs.stoots.org" \
       org.opencontainers.image.source="https://github.com/StuxieDev/Stoots" \
       org.opencontainers.image.vendor="StuxieDev" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later"

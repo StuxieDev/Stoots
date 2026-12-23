@@ -7,8 +7,8 @@
 
 Stoots is made by [StuxieDev](https://stuxie.dev). It's a **hard fork of [GoToSocial](https://gotosocial.org)** (you may also see it called a "spite fork"), and [Phanpy](https://github.com/cheeaun/phanpy) is being bundled in as its web app. The original work belongs to their developers: see [Where Stoots comes from](#where-stoots-comes-from).
 
-- **Docs:** [docs.stoots.stuxie.dev](https://docs.stoots.stuxie.dev)
-- **Moving from GoToSocial or another server?** See [Moving to Stoots](https://docs.stoots.stuxie.dev/getting_started/migrating/).
+- **Docs:** [docs.stoots.org](https://docs.stoots.org)
+- **Moving from GoToSocial or another server?** See [Moving to Stoots](https://docs.stoots.org/getting_started/migrating/).
 - **Bugs and ideas:** [GitHub issues](https://github.com/StuxieDev/Stoots/issues)
 <!--overview-end-->
 
@@ -59,7 +59,7 @@ Stoots implements the Mastodon client API, so most Mastodon apps work, including
 ### Choose who sees and replies to your posts
 
 - Public, unlisted, followers-only and direct posts.
-- [Interaction policies](https://docs.stoots.stuxie.dev/user_guide/settings/#default-interaction-policies) decide who can reply to, boost or quote your posts.
+- [Interaction policies](https://docs.stoots.org/user_guide/settings/#default-interaction-policies) decide who can reply to, boost or quote your posts.
 - Local-only posts stay on your server, even when boosted.
 
 ### Find people by any of their names
@@ -82,21 +82,21 @@ Stoots uses roughly 250–350 MiB of RAM and very little CPU, so it's happy on a
 - [HTTP signatures](https://datatracker.ietf.org/doc/html/draft-cavage-http-signatures-12) on everything sent and received.
 - Built-in HTTPS with [Let's Encrypt](https://letsencrypt.org/).
 - Two-factor sign-in with any authenticator app.
-- Blocklist, allowlist and federation-mode controls, with [importable and subscribable](https://docs.stoots.stuxie.dev/admin/domain_permission_subscriptions/) domain lists.
+- Blocklist, allowlist and federation-mode controls, with [importable and subscribable](https://docs.stoots.org/admin/domain_permission_subscriptions/) domain lists.
 - Sign in through your own [OpenID Connect](https://openid.net/connect/) provider if you like.
 
 ### Backend-first
 
-Stoots doesn't include a web app for posting yet; [Phanpy is on its way](#where-stoots-comes-from). For now it serves profile and post pages, a settings panel and a [well-documented API](https://docs.stoots.stuxie.dev/api/swagger/), and you use whichever client you like.
+Stoots doesn't include a web app for posting yet; [Phanpy is on its way](#where-stoots-comes-from). For now it serves profile and post pages, a settings panel and a [well-documented API](https://docs.stoots.org/api/swagger/), and you use whichever client you like.
 
 ## Moving to Stoots
 
-- **From GoToSocial:** swap the container image for `ghcr.io/stuxiedev/stoots` and start it. Your settings, database and media carry straight over. See [Moving to Stoots](https://docs.stoots.stuxie.dev/getting_started/migrating/).
+- **From GoToSocial:** swap the container image for `ghcr.io/stuxiedev/stoots` and start it. Your settings, database and media carry straight over. See [Moving to Stoots](https://docs.stoots.org/getting_started/migrating/).
 - **From Mastodon, Akkoma, Misskey and others:** move your account and followers with an account alias and a move, then import your follows, blocks and mutes. Importing a whole server is on the [roadmap](ROADMAP.md).
 
 ## Installing Stoots
 
-See the [installation guide](https://docs.stoots.stuxie.dev/getting_started/installation/).
+See the [installation guide](https://docs.stoots.org/getting_started/installation/).
 
 <!--releases-start-->
 ### Supported platforms

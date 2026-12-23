@@ -36,7 +36,7 @@ const (
 	nodeInfo20Rel                   = "http://nodeinfo.diaspora.software/ns/schema/2.0"
 	nodeInfo21Rel                   = "http://nodeinfo.diaspora.software/ns/schema/2.1"
 	nodeInfoRepo                    = "https://github.com/StuxieDev/Stoots"
-	nodeInfoHomepage                = "https://docs.stoots.stuxie.dev"
+	nodeInfoHomepage                = "https://docs.stoots.org"
 	webfingerProfilePage            = "http://webfinger.net/rel/profile-page"
 	webFingerProfilePageContentType = "text/html"
 	webfingerSelf                   = "self"

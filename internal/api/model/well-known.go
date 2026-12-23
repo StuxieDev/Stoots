@@ -86,7 +86,7 @@ type NodeInfoSoftware struct {
 	Repository string `json:"repository,omitempty"`
 
 	// Homepage for the software. Omitted in version 2.0.
-	// example: https://docs.stoots.stuxie.dev
+	// example: https://docs.stoots.org
 	Homepage string `json:"homepage,omitempty"`
 }
 

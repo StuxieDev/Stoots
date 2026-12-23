@@ -96,7 +96,7 @@ media-ffmpeg-pool-size: 1
 # how often media cleanup + prune jobs run, while being set to a fairly
 # sensible default (every night @ midnight). For more information on exactly
 # what these settings do, with some customization examples, see the docs:
-# https://docs.stoots.stuxie.dev/admin/media_caching#cleanup
+# https://docs.stoots.org/admin/media_caching#cleanup
 
 # Integer duration.
 # 

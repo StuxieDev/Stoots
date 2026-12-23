@@ -43,7 +43,7 @@ export function DomainPermissionExcludeHelpText() {
 export function DomainPermissionExcludeDocsLink() {
 	return (
 		<a
-			href="https://docs.stoots.stuxie.dev/admin/settings/#domain-permission-excludes"
+			href="https://docs.stoots.org/admin/settings/#domain-permission-excludes"
 			target="_blank"
 			className="docslink"
 			rel="noreferrer"

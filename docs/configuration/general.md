@@ -85,7 +85,7 @@ host: "localhost"
 # DO NOT change this after your server has already run once, or you will break things!
 #
 # Please read the appropriate section of the installation guide before you go messing around with this setting:
-# https://docs.stoots.stuxie.dev/advanced/host-account-domain/
+# https://docs.stoots.org/advanced/host-account-domain/
 #
 # Examples: ["example.org","server.com"]
 # Default: ""
