@@ -115,7 +115,7 @@ type InstanceV1 struct {
 	ThumbnailStaticType string `json:"thumbnail_static_type,omitempty"`
 
 	// Description of the instance thumbnail.
-	// example: picture of a cute lil' friendly sloth
+	// example: the Stoots logo
 	ThumbnailDescription string `json:"thumbnail_description,omitempty"`
 
 	// Contact account for the instance.

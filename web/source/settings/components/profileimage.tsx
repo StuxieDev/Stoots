@@ -45,7 +45,7 @@ export default function ProfileImageUpload(props: ProfileImageUploadProps) {
 	const placeholder = useMemo(() => {
 		return headerOrAvatar === "header"
 			? "A green field with pink flowers."
-			: "A cute drawing of a smiling sloth.";
+			: "A white S on a pink-to-purple background.";
 	}, [headerOrAvatar]);
 
 	return (
