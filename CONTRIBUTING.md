@@ -12,6 +12,8 @@ Thanks for helping make Stoots better! Everyone taking part follows the [Code of
 
 **Every bug report and feature request is welcome.** Open a [GitHub issue](https://github.com/StuxieDev/Stoots/issues). For bugs, say which version you're running (shown in your server's footer and at `/api/v1/instance`), what you did, what you expected and what happened instead.
 
+Have a question, need help setting up, or want to talk an idea through before it's ready to be an issue? Start a thread in [GitHub Discussions](https://github.com/StuxieDev/Stoots/discussions). Bugs and feature requests still go in issues, so we can track them.
+
 We work through them in this order:
 
 1. **Security problems**, always first.
