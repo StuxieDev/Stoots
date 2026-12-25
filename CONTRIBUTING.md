@@ -105,6 +105,16 @@ To recompile frontend bundles into `web/assets/dist`:
 yarn --cwd ./web/source build
 ```
 
+#### Checking in Safari's engine (WebKit) on Windows
+
+GNOME Web is a Safari-like browser on the same WebKit engine, and it runs in WSL's Ubuntu. To check the web pages or the settings panel in it, run Stoots (for example the [standalone testrig](#standalone-testrig-with-pinafore)) inside Ubuntu (`wsl -d Ubuntu`), then open it there:
+
+```bash
+epiphany http://localhost:8080/
+```
+
+The window opens on the Windows desktop. It draws without the GPU, so it's slower than a real browser. It's a good first check for CSS, layout and the settings panel's JavaScript, but still try a real iPhone or Mac before relying on it.
+
 #### Live Reloading
 
 For a more convenient development environment, you can run a livereloading version of the bundler alongside the [testrig](#testing).
