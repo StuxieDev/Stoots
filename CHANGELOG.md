@@ -8,6 +8,16 @@ Changed, Fixed, Removed, Security, Deprecated. Stoots is **pre-stable** and uses
 [Semantic Versioning](https://semver.org) on `0.x.y`; its first stable release will switch to
 [Date Versioning](https://datevers.ing) (`YY.MM.DD`, the UTC release date) for good. All times UTC.
 
+## v0.2.8 — 2026-12-25
+
+### Added
+
+- [GitHub Discussions](https://github.com/StuxieDev/Stoots/discussions) is open for questions, help setting up and chat; the README and contributing guide point to it. Bugs and feature requests still go in issues
+
+### Changed
+
+- The repository now has its own social preview image, and its website link points to [stoots.org](https://stoots.org)
+
 ## v0.2.7 — 2026-12-23
 
 ### Changed
